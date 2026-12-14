@@ -9,3 +9,7 @@ export const planTags = id => [
   MODELLED.has(id) ? ['Modélisé avec plan', 'plan-full'] : ['Sans plan', 'plan-missing'],
   ...(HISTORIC_PLAN.has(id) ? [['Plan historique', 'plan-historic']] : [])
 ];
+
+// Armes dont le modèle 3D (src/data/arms3d.js) a été dessiné d'après un plan (plans/moderne/armes/).
+export const WEAPON_MODELLED = new Set(['vickers', 'lewis', 'hotchkiss303', 'hotchkiss8', 'mg08', 'maxim1910', 'c75', 'mg0815']);
+export const weaponPlanTags = id => [WEAPON_MODELLED.has(id) ? ['Modélisé avec plan', 'plan-full'] : ['Sans plan', 'plan-missing']];

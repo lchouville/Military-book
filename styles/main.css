@@ -37,17 +37,29 @@ main{flex:1;min-height:0;overflow:auto;padding:14px 16px}
 #family h2{margin:0;font-size:15px}
 .note{font-size:12px;font-style:italic}
 .rows{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
-.rows li{display:flex;align-items:center;gap:16px;padding:12px;background:var(--btn);border:1px solid var(--grid);border-radius:10px}
-.rows li:nth-child(odd){flex-direction:row-reverse}
+.rows>li{display:flex;align-items:flex-start;gap:16px;padding:12px;background:var(--btn);border:1px solid var(--grid);border-radius:10px}
+.rows>li:nth-child(odd){flex-direction:row-reverse}
 .rows .picture{flex:0 0 33.333%}
 .rows img{display:block;width:100%}
-.rows li>div{flex:1;min-width:0}
-@media (max-width:600px){.rows li,.rows li:nth-child(odd){flex-direction:column;align-items:stretch}.rows .picture{flex:none}}
+.rows svg.view{display:block;width:100%;touch-action:none;cursor:grab}
+.rows svg.view:active{cursor:grabbing}
+.rows .cards{margin-top:8px}
+.mount-group{display:flex;align-items:center;gap:16px;margin-top:10px;padding:10px;background:var(--btn);border:1px solid var(--grid);border-radius:10px}
+.mount-list{flex:1;min-width:0}
+.mount-list ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.mount-list a{color:inherit}
+.mount-group svg.view{flex:0 0 260px;width:260px;height:180px;touch-action:none;cursor:grab}
+.mount-group svg.view:active{cursor:grabbing}
+@media (max-width:600px){.mount-group{flex-direction:column}.mount-group svg.view{width:100%}}
+.rows>li>div{flex:1;min-width:0}
+@media (max-width:600px){.rows>li,.rows>li:nth-child(odd){flex-direction:column;align-items:stretch}.rows .picture{flex:none}}
 .cards{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 .cards a{display:flex;flex-direction:column;height:100%;gap:4px;padding:10px;text-decoration:none;background:var(--btn);border:1px solid var(--grid);border-radius:10px}
 .cards a:hover,.cards a:focus-visible{border-color:var(--ink)}
 .cards .view{width:100%;aspect-ratio:3/2}
 .cards h2{margin:0;font-size:14px}
+.weapons{margin:8px 0;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.weapons a{padding:6px}.weapons h2{font-size:11px}
 .cards p{display:flex;align-items:center;gap:6px;font-size:12px}
 .flag{width:24px;height:16px;border:1px solid var(--grid);flex:none}
 summary{cursor:pointer;margin-top:6px}

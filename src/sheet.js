@@ -35,7 +35,18 @@ export function fillSheet(dl, v) {
     dt.textContent = label;
     if (field === 'type' || field === 'roles') dd.append(...info[field].map(t => Object.assign(document.createElement('span'), { className: 'tag', textContent: t })));
     else if (field === 'plans') dd.append(...planTags(slug(v)).map(([text, kind]) => Object.assign(document.createElement('span'), { className: `tag ${kind}`, textContent: text })));
-    else if (field === 'weapons') dd.append(...carried.map(([id, n]) => Object.assign(document.createElement('a'), { className: 'tag', href: `#armes/${id}`, textContent: (n ? `${n} × ` : '') + WEAPONS[id].name })));
+    else if (field === 'weapons') {
+      dt.className = dd.className = 'wide';
+      const ul = Object.assign(document.createElement('ul'), { className: 'cards weapons' });
+      ul.append(...carried.map(([id, n]) => {
+        const li = document.createElement('li'), a = Object.assign(document.createElement('a'), { href: `#armes/${id}` });
+        const img = Object.assign(document.createElement('img'), { className: 'view', src: `img/arme-${id}.svg`, alt: '', loading: 'lazy', decoding: 'async' });
+        a.append(img, Object.assign(document.createElement('h2'), { textContent: (n ? `${n} × ` : '') + WEAPONS[id].name }));
+        li.append(a);
+        return li;
+      }));
+      dd.append(ul);
+    }
     else if (field === 'arcs') dd.append(...info.arcs.map(text => Object.assign(document.createElement('div'), { textContent: text })));
     else if (field === 'users') { dt.className = dd.className = 'wide'; dd.append(usersGrid(value, INFO[v.m][1])); }
     else dd.textContent = value;

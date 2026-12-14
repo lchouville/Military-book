@@ -12,6 +12,7 @@ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 // Solide convexe : deux contours de même taille reliés par des faces latérales.
 let piece=0;
+let armSeq=0; // identifiant d'exemplaire d'arme : un véhicule qui en porte plusieurs ne doit en isoler qu'un
 function solid(A,B,color,o={}){
   const own=++piece; // pièce d'origine : le contour extérieur se trace autour d'elle, pas autour de chaque face
   const all=[...A,...B],c=[0,1,2].map(i=>all.reduce((s,p)=>s+p[i],0)/all.length);
@@ -99,7 +100,7 @@ const SHAPES={
   // mitrailleuses à eau : gros manchon, bouche courte
   vickers:[[.1,.8,1],[.8,.85,1.15],[.85,1,.35]],
   maxim1910:[[.1,.78,1.15],[.78,.84,.8],[.84,1,.35]],
-  mg08:[[.1,.2,1.1],[.2,.74,.9],[.74,.8,1.1],[.8,1,.35]],
+  mg08:[[.1,.2,1.1],[.2,.74,.9],[.74,.8,1.1],[.8,1,.35,-2]],
   revelli:[[.1,.72,.9],[.72,.77,1],[.77,1,.38]],
   mg0815:[[.1,.18,1],[.18,.72,.85],[.72,.78,1],[.78,1,.35]],
   marlin:[[.1,.72,.45],[.72,1,.62]],
@@ -142,20 +143,25 @@ function rod(a,b,r,col){
   let u=cross(d,Math.abs(d[1])>.9?[1,0,0]:[0,1,0]);const m=Math.hypot(...u);u=u.map(v=>v/m);
   const w=cross(d,u);
   const ring=p=>circle(1,8,(c,s)=>p.map((v,i)=>v+r*(c*u[i]+s*w[i])));
+  const from=faces.length;
   solid(ring(a),ring(b),col);
+  for(const f of faces.slice(from))f.edge=f.edge.map((e,i)=>e&&i%2===0); // pas de trait le long du tube, seulement aux jonctions
 }
 // Arme depuis la rotule « base » vers la direction « dir » (repère du modèle), longueur L, calibre de dessin R
 function weapon(id,base,dir,L,R){
-  const l=Math.hypot(...dir),d=dir.map(v=>v/l),at=(t,dy=0)=>base.map((v,i)=>v+d[i]*L*t+(i===1?dy:0)),from=faces.length;
+  const l=Math.hypot(...dir),d=dir.map(v=>v/l),at=(t,dy=0)=>base.map((v,i)=>v+d[i]*L*t+(i===1?dy:0)),from=faces.length,seq=++armSeq;
+  const mountFrom=faces.length;
   rod(at(-.02),at(.12),R*1.7,BELT);                                  // rotule ou masque
-  for(const [from,to,r] of SHAPES[id])rod(at(from),at(to),R*r,GUN);
+  for(const f of faces.slice(mountFrom))f.armMount=true;
+  for(const [from,to,r,dy=0] of SHAPES[id])rod(at(from,dy),at(to,dy),R*r,GUN);
   if(id==='lewis')rod(at(.22,R*.9),at(.22,R*1.6),R*1.7,BELT);       // chargeur tambour
   if(RECUPERATOR.includes(id))rod(at(.08,-R*1.15),at(.45,-R*1.15),R*.55,BELT);
-  for(const f of faces.slice(from))f.arm=true;                        // aucun détail peint ne se pose sur une arme
+  const back=d.map(v=>-v);                                           // armDir : toujours bouche → arrière, comme fullWeapon
+  for(const f of faces.slice(from)){f.arm=true;f.armId=id;f.armSeq=seq;f.armDir=back}  // aucun détail peint ne se pose sur une arme
 }
 // Arme entière entre sa bouche et son point le plus en arrière (repère du modèle, plan vertical)
 function fullWeapon(id,muzzle,rear){
-  const from=faces.length,parts=ARMS3D[id],ends=parts.flatMap(([kind,a,b])=>kind==='t'?[b]:kind==='s'?[a[0],b[0]]:a.map(q=>q[0]));
+  const from=faces.length,seq=++armSeq,parts=ARMS3D[id],ends=parts.flatMap(([kind,a,b])=>kind==='t'?[b]:kind==='s'?[a[0],b[0]]:a.map(q=>q[0]));
   const d=sub(rear,muzzle),l=Math.hypot(...d),k=l/Math.max(...ends),u=d.map(v=>v/l),v=[-u[1],u[0],0].map(n=>u[0]<0?-n:n);
   const at=(x,y,z)=>muzzle.map((m,i)=>m+k*(x*u[i]+y*v[i]+(i===2?z:0)));
   const COL={steel:GUN,dark:BELT,wood:WOOD,brass:[176,142,70]};
@@ -164,7 +170,7 @@ function fullWeapon(id,muzzle,rear){
     else if(kind==='s')rod(at(...a),at(...b),c*k,COL[c===undefined?'steel':y]);
     else solid(a.map(([x,h])=>at(x,h,c-b)),a.map(([x,h])=>at(x,h,c+b)),COL[y]);
   }
-  for(const f of faces.slice(from))f.arm=true;
+  for(const f of faces.slice(from)){f.arm=true;f.armId=id;f.armSeq=seq;f.armDir=u}
 }
 const AXIS=(axis,len)=>axis===0?[Math.sign(len),0,0]:[0,0,Math.sign(len)];
 // Mitrailleuse et canon, en coordonnées « plan » : axis 0 = x, 2 = z ; le signe de len donne le sens
@@ -505,6 +511,8 @@ function planA7(female){
   part(0,450,0);
   k.slab(k.rect(222,295,64),42,k.rect(231,286,55),6,HULL);
   k.slab(k.rect(240,278,34),6,k.rect(244,274,30),2,HULL2);
+  // Le plan ne montre, à chaque sabord, que le court tronçon de MG 08 qui dépasse de la casemate (le reste —
+  // culasse, poignées — est à l'intérieur) : la longueur du segment donné à gunTo reste celle, visible, du plan.
   for(const s of [-1,1]){
     part(0,120,s*300);
     for(const x of [168,343])k.gunTo([x,82,s*78],[x,82,s*107],3.6);
@@ -1026,7 +1034,7 @@ function planOberschlesien(){
     const arm=faces.length;
     seg([face,y,0],[end,y,0],15,HULL);seg([end-d*10,y,0],[end,y,0],18,HULL2);seg([end,y,0],[tip,y,0],6,GUN);
     seg([face+d*14,y,-21],[face+d*14,y,21],6,BELT);
-    for(const f of faces.slice(arm))f.arm=true;
+    const seq=++armSeq;for(const f of faces.slice(arm)){f.arm=true;f.armId=ARMS.mg;f.armSeq=seq}
   };
   mount(442,357,342,322);
   part(300,300,0);lathe(951,18,402,121,300,121,HULL);lathe(951,18,300,121,286,108,HULL2);lathe(951,18,286,108,276,72,HULL2);
@@ -1189,7 +1197,7 @@ function planLancia1Z(){
     prof([[face-14,y-34],[face+30,y-34],[face+30,y+34],[face-14,y+34]],z-30,z+30,HULL2);
     const from=faces.length;
     seg([face,y,z],[end,y,z],17,BELT);seg([end,y,z],[end+26,y,z],21,METAL);seg([end,y,z],[end-20,y,z],7,GUN);
-    for(const f of faces.slice(from))f.arm=true;
+    const seq=++armSeq;for(const f of faces.slice(from)){f.arm=true;f.armId=ARMS.mg;f.armSeq=seq}
   };
   // Tourelle basse à deux mitrailleuses, sur sa couronne
   part(0,420,0);lathe(1262,24,320,256,280,256,HULL2);lathe(1262,24,280,242,160,242,HULL);lathe(1262,24,160,242,133,118,HULL);
@@ -1249,7 +1257,7 @@ function planWhite(amd50){
   // Canon de 37 vers l'avant, mitrailleuse à l'opposé
   part(-300,330,0);prof([[992,200],[1018,200],[1018,262],[992,262]],-34,34,HULL2);
   gunTo([1005,218,0],[882,218,0],14,true);
-  {const from=faces.length;seg([1005,245,0],[890,245,0],7,GUN);for(const f of faces.slice(from))f.arm=true}
+  {const from=faces.length,seq=++armSeq;seg([1005,245,0],[890,245,0],7,GUN);for(const f of faces.slice(from)){f.arm=true;f.armId=ARMS.mg;f.armSeq=seq}}
   part(300,330,0);prof([[1488,206],[1514,206],[1514,258],[1488,258]],-30,30,HULL2);gunTo([1500,232,0],[1722,232,0],8);
   return faces.splice(0);
 }
@@ -1289,7 +1297,7 @@ function planLaffly80(){
   for(const x of [800,908])seg([x,86,T],[x,78,T],14,HULL2);
   // Canon-mitrailleuse de 13,2 mm vers l'avant
   part(-300,300,0);prof([[692,140],[716,140],[716,176],[692,176]],T-42,T+12,HULL2);
-  {const from=faces.length;seg([712,155,T-15],[640,155,T-15],11,BELT);seg([640,155,T-15],[540,155,T-15],7,GUN);seg([540,155,T-15],[516,155,T-15],12,GUN);seg([712,168,T-15],[655,168,T-15],4,BELT);for(const f of faces.slice(from))f.arm=true}
+  {const from=faces.length,seq=++armSeq;seg([712,155,T-15],[640,155,T-15],11,BELT);seg([640,155,T-15],[540,155,T-15],7,GUN);seg([540,155,T-15],[516,155,T-15],12,GUN);seg([712,168,T-15],[655,168,T-15],4,BELT);for(const f of faces.slice(from)){f.arm=true;f.armId=ARMS.mg;f.armSeq=seq}}
   // Mitrailleuse arrière
   part(300,300,0);seg([925,145,T+30],[950,145,T+36],18,HULL2);gunTo([940,145,T+34],[1024,143,T+52],6);
   // Crochets arrière
@@ -1362,12 +1370,12 @@ function planGunCarrier(crane){
     seg([400,345,-92],[400,345,92],20,BELT);
     // Obusier de 6 pouces : tube court et épais, culasse, berceau et frein de recul, volant de pointage
     part(-320,200,0);
-    const from=faces.length;
+    const from=faces.length,seq=++armSeq;
     seg([117,256,0],[150,256,0],27,BELT);seg([150,256,0],[330,256,0],24,GUN);seg([330,256,0],[480,256,0],32,GUN);
     prof([[480,222],[548,222],[548,292],[480,292]],-36,36,BELT);
     seg([128,304,0],[480,304,0],19,BELT);prof([[300,276],[345,276],[345,300],[300,300]],-26,26,BELT);
     seg([320,240,-52],[320,226,-52],5,BELT);seg([320,228,-76],[320,228,-28],6,BELT);
-    for(const f of faces.slice(from))f.arm=true;
+    for(const f of faces.slice(from)){f.arm=true;f.armId=ARMS.canon;f.armSeq=seq}
   }
   // Auvent à poulie, au-dessus de la plate-forme
   part(0,430,0);
@@ -2796,6 +2804,13 @@ export function weaponFaces(id) {
   part(0, 0, 0);
   fullWeapon(id, [-130, 0, 0], [130, 0, 0]);
   return faces.splice(0);
+}
+
+// Une arme telle que montée sur un véhicule précis (monture comprise), un seul exemplaire même si le véhicule en porte
+// plusieurs : chaque appel à weapon()/fullWeapon() marque ses faces du même armSeq, on garde celles du premier.
+export function mountedWeaponFaces(key, male, id) {
+  let seq;
+  return buildModel(key, male).filter(f => f.armId === id && (seq ??= f.armSeq, f.armSeq === seq));
 }
 
 // Logo : le FT posé sur un tome d'encyclopédie (dos côté +z, tranche des pages à l'avant).

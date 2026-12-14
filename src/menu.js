@@ -1,6 +1,6 @@
 // Menu principal (une carte par famille) et page de famille.
 import { fillSheet, families as texts } from './sheet.js';
-import { planTags } from './data/plans.js';
+import { planTags, weaponPlanTags } from './data/plans.js';
 import { showWeapon } from './weapons.js';
 import { INFO, TYPES, FAMILY, FAMILY_NAMES, ORDER, NATION_WORDS, single, slug, nation, plain } from './data/tanks.js';
 import { WEAPONS } from './data/weapons.js';
@@ -13,6 +13,7 @@ const period = list => unique(list.map(v => INFO[v.m][1]).filter(Boolean)).filte
 const types = list => unique(list.flatMap(v => TYPES[v.m]));
 const chips = list => `<p class="tags">${list.map(t => `<span class="tag">${t}</span>`).join('')}</p>`;
 const plans = v => `<p class="tags">${planTags(slug(v)).map(([text, kind]) => `<span class="tag ${kind}">${text}</span>`).join('')}</p>`;
+const weaponPlans = id => `<p class="tags">${weaponPlanTags(id).map(([text, kind]) => `<span class="tag ${kind}">${text}</span>`).join('')}</p>`;
 const flag = (n, year) => `<p>${flagSVG(n, year)}${n}</p>`;
 
 const KINDS = { canon: 'Canon', mg: 'Mitrailleuse' };
@@ -22,7 +23,7 @@ const weaponEntries = () => Object.entries(WEAPONS)
   .map(([id, arm]) => {
     const card = document.createElement('li');
     card.innerHTML = `<a href="#armes/${id}"><img class="view" src="img/arme-${id}.svg" alt="" loading="lazy" decoding="async">`
-      + `<h2>${arm.name}</h2>${flag(arm.nation, arm.year)}<p>${arm.year}</p>${chips([KINDS[arm.kind]])}</a>`;
+      + `<h2>${arm.name}</h2>${flag(arm.nation, arm.year)}<p>${arm.year}</p>${chips([KINDS[arm.kind]])}${weaponPlans(id)}</a>`;
     const words = plain(`${arm.name} ${arm.calibre} ${KINDS[arm.kind]} ${NATION_WORDS[arm.nation]}`).split(/[^a-z0-9*]+/).filter(Boolean);
     return { card, items: [{ words, nation: arm.nation, year: arm.year, tags: [KINDS[arm.kind]] }] };
   });

@@ -69,7 +69,7 @@ function hull(pts){
   }
   return out;
 }
-export function view(yawD,pitchD,k,ox,oy,root,id){
+export function view(yawD,pitchD,k,ox,oy,root,id,thin=1){
   const a=yawD*Math.PI/180,p=pitchD*Math.PI/180;
   const ca=Math.cos(a),sa=Math.sin(a),cp=Math.cos(p),sp=Math.sin(p);
   const R=[ca,0,sa],U=[sa*sp,cp,-ca*sp],V=[-sa*cp,sp,ca*cp];
@@ -108,7 +108,7 @@ export function view(yawD,pitchD,k,ox,oy,root,id){
       if(!shape)pieces.set(f.piece??f,shape=[]);
       for(const q of f.pts)shape.push([ox+dot(R,q)*k,oy-dot(U,q)*k]);
       out+='<path d="'+d+'" fill="'+c+'" stroke="'+c+'" stroke-width=".5"/>';
-      if(edges)out+='<path d="'+edges+'" fill="none" stroke="'+rgb(INK,1)+'" stroke-width="'+Math.max(.9,Math.min(2.2,k*3.2))+'" stroke-linecap="round"/>';
+      if(edges)out+='<path d="'+edges+'" fill="none" stroke="'+rgb(INK,1)+'" stroke-width="'+Math.max(.9,Math.min(2.2,k*3.2))*thin+'" stroke-linecap="round"/>';
     }
     walk(toward?t.front:t.back);
   })(root);
@@ -117,7 +117,7 @@ export function view(yawD,pitchD,k,ox,oy,root,id){
   // bien moins coûteux à tracer que le bord de toutes ses faces.
   let outline='';
   for(const shape of pieces.values())outline+='M'+hull(shape).map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'Z';
-  const w=Math.max(2.5,Math.min(9,k*13));
+  const w=Math.max(2.5,Math.min(9,k*13))*thin;
   return'<path d="'+outline+'" fill="'+rgb(INK,1)+'" stroke="'+rgb(INK,1)+'" stroke-width="'+w+'" stroke-linejoin="round"/>'+out;
 }
 // Vignette 3/4, cadrée sur la projection du modèle
@@ -130,5 +130,5 @@ export function thumbnail(v,yaw=35,pitch=20,width=300,height=200){
     x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
   }
   const k=Math.min((width-10)/(x1-x0),(height-10)/(y1-y0));
-  return view(yaw,pitch,k,width/2-(x0+x1)/2*k,height/2-(y0+y1)/2*k,build(faces),v.m);
+  return view(yaw,pitch,k,width/2-(x0+x1)/2*k,height/2-(y0+y1)/2*k,build(faces),v.m,v.thin??1);
 }
