@@ -3684,12 +3684,12 @@ export function batteryFaces(uni, id, cat, trail) {
     for (const [x, z] of [[-80, 0], [50, 70], [50, -70]]) bar([0, 46, 0], [x, 2, z], 3.5);
     rod([-80, 0, -6], [-80, 3, 6], 6, BELT, 6, 8);
   }
-  const hy = Math.max(rear[1], 62), stand = (x, z, hands, ph) => person([x, 80, z], [x, 129, z], [-1, 0],
+  const hy = Math.max(rear[1], 62), stand = (x, z, hands, ph) => crew && person([x, 80, z], [x, 129, z], [-1, 0],
     [[[x - 10, 46, z], [x - 22 * ph, ph > 0 ? 4 : 10, z]], [[x + 8, 44, z], [x + 22 * ph, ph > 0 ? 10 : 4, z]]], hands);
   const bx = rear[0];
   stand(bx + 26, 32, [[bx + 8, hy - 12, 16], [bx + 2, hy - 2, 5]], 1);                       // pointeur, à la culasse
   stand(bx + 32, -32, [[bx + 2, hy + 2, -4], [bx + 8, hy - 8, -14]], -1);                    // chargeur
-  const bearer = (x, z, ph) => { const h = [[x - 10, 96, z + 10], [x + 8, 88, z - 12]]; bar(h[0], h[1], 3.6, BRASS); stand(x, z, h, ph); };
+  const bearer = (x, z, ph) => { if (!crew) return; const h = [[x - 10, 96, z + 10], [x + 8, 88, z - 12]]; bar(h[0], h[1], 3.6, BRASS); stand(x, z, h, ph); };
   bearer(bx + 96, -24, 1);                                                                    // pourvoyeur, un obus dans les bras
   if (len > 120) stand(bx + 130, 50, [[bx + 130, 73, 71], [bx + 130, 73, 29]], -1);           // chef de pièce
   if (len > 400) bearer(bx + 160, 40, 1);
@@ -3706,12 +3706,15 @@ export function mountedWeaponFaces(key, male, id) {
 }
 
 // Logo : le FT posé sur un tome d'encyclopédie (dos côté +z, tranche des pages à l'avant).
-export function logoFaces() {
+const LOGO = { gunK: 3, gunRot: 0, gunX: -20, manRot: 0, manX: -620 };
+// extra : { gun, soldier } = faces d'une pièce et d'un soldat (en cm), posés sur le livre à côté du char.
+export function logoFaces(extra = {}) {
   const tank = buildModel('ftOc', false), pts = tank.flatMap(f => f.pts);
   const lo = [0, 1, 2].map(i => Math.min(...pts.map(p => p[i]))), hi = [0, 1, 2].map(i => Math.max(...pts.map(p => p[i])));
   const COVER = [150, 52, 46], PAGES = [236, 228, 204], LINE = [176, 160, 128], GOLD = [222, 180, 84];
   const LABEL = [48, 62, 84], RIBBON = [52, 92, 150];
-  const x0 = lo[0] - 50, x1 = hi[0] - 60, z0 = lo[2] - 70, z1 = hi[2] + 70, top = lo[1], bottom = top - 290;
+  const SIDE = extra.gun || extra.soldier ? 700 : 0;   // largeur de livre ajoutée du côté du dos, où se tiennent les figurants
+  const x0 = lo[0] - 50, x1 = hi[0] - 60, z0 = lo[2] - 70, z1 = hi[2] + 70 + SIDE, top = lo[1], bottom = top - 290;
   const spine = z1 - 45, mid = (top + bottom) / 2;
   const cuboid = (ax, bx, ay, by, az, bz, color, outline = true) => {
     const ring = y => [[ax, y, az], [bx, y, az], [bx, y, bz], [ax, y, bz]], from = faces.length;
@@ -3745,5 +3748,16 @@ export function logoFaces() {
   cuboid(x0 - 10, x0 - 2, bottom - 90, bottom + 40, rz, rz + 65, RIBBON);
   cuboid(x0 - 2, x0 + 33, bottom + 40, bottom + 52, rz, rz + 65, RIBBON);
   // Pas de traits noirs sur le livre : les aplats ombrés suffisent, seul le contour extérieur reste.
-  return [...tank, ...faces.splice(0).map(f => ({ ...f, edge: f.edge.map(() => false) }))];
+  const book = faces.splice(0).map(f => ({ ...f, edge: f.edge.map(() => false) }));
+  // Pose des figurants (cm → unités du char), pieds sur le plat supérieur, tournés de rot autour de la verticale.
+  const put = (fs, k, rot, cx, cz) => {
+    const all = fs.flatMap(f => f.pts), c = Math.cos(rot), s = Math.sin(rot);
+    const mx = (Math.min(...all.map(p => p[0])) + Math.max(...all.map(p => p[0]))) / 2, my = Math.min(...all.map(p => p[1])), mz = (Math.min(...all.map(p => p[2])) + Math.max(...all.map(p => p[2]))) / 2;
+    const T = p => { const x = (p[0] - mx) * k, z = (p[2] - mz) * k; return [cx + x * c + z * s, top + (p[1] - my) * k, cz - x * s + z * c]; };
+    return fs.map(f => { const pts = f.pts.map(T), n = [f.n[0] * c + f.n[2] * s, f.n[1], -f.n[0] * s + f.n[2] * c]; return { ...f, pts, n, d: dot(n, pts[0]) }; });
+  };
+  const cast = [];
+  if (extra.gun) cast.push(...put(extra.gun, LOGO.gunK, LOGO.gunRot, LOGO.gunX, hi[2] + 400));
+  if (extra.soldier) cast.push(...put(extra.soldier, 4, LOGO.manRot, LOGO.manX, hi[2] + 400));
+  return [...tank, ...book, ...cast];
 }

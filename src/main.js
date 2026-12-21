@@ -301,7 +301,7 @@ function route(){
   for(const page of [accueil,menu,family,arsenal,liste,soldats])if(!page.hidden)page.scrollTop=scroll.get(page)||0;
   if(v){key=v.m;male=v.male;show();return}
   setSpin(false);
-  document.title=onFamily?family.querySelector('h1').textContent:onArsenal?'Armement':onSoldats?'Soldats et uniformes':onListe?'Liste des véhicules':'Encyclopédie des blindés';
+  document.title=onFamily?family.querySelector('h1').textContent:onArsenal?'Armement':onSoldats?'Soldats et uniformes':onListe?'Liste des véhicules':'Encyclopédie militaire';
 }
 addEventListener('hashchange',route);
 route();
