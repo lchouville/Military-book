@@ -10,7 +10,7 @@ import { flagSVG } from './data/flags.js';
 import { typeIcon, typeRank } from './data/icons.js';
 import { eras as uniformEras, outfit, ROLES, soldierId } from './data/uniforms.js';
 
-const DOMAINS = [['Blindé', true], ['Aérien', false], ['Naval', false]]; // seul le blindé a des véhicules au catalogue
+const DOMAINS = [['Blindé', true], ['Infanterie', true], ['Armement', true], ['Aérien', false], ['Naval', false]]; // aérien et naval : pas encore de fiches
 // Étape 2 : segment d'URL, libellé, icône ; le nom du domaine sert au filtre (vide = tous)
 export const KINDS_URL = [['all', 'Tous les types', '🌐'], ['blindé', 'Blindé', '🛡️'], ['aerien', 'Aérien', '✈️'], ['naval', 'Naval', '⚓'], ['soldat', 'Soldat', '🪖']];
 const PAGE = 18; // cartes chargées à chaque fois qu'on atteint le bas
@@ -158,7 +158,7 @@ function catalogue(root, matches, entries, [noun, none, each]) {
     // Vue groupée : une recherche ou un filtre qui ne vise qu'une partie d'une famille montre ces versions seules
     const split = new Set(!grouping ? [] : entries.filter(e => !e.single && e.items.some(pass) && !e.items.every(pass)).map(e => e.items[0].family));
     for (const { card, items, single: version } of entries) {
-      if (!!version !== (flat || split.has(items[0].family))) { card.hidden = true; continue; }
+      if (items[0].m && !!version !== (flat || split.has(items[0].family))) { card.hidden = true; continue; }   // seuls les véhicules ont une vue groupée ou non
       const found = items.filter(pass);
       const ok = found.length > 0;
       total += found.length;
@@ -168,9 +168,11 @@ function catalogue(root, matches, entries, [noun, none, each]) {
       hits.push(...found);
     }
     showRelated(hits, flat);
-    const vehicles = each && `${total} ${each(total > 1 ? 's' : '')}`;
+    const nVehicles = hits.filter(i => i.m).length, onlyVehicles = nVehicles === hits.length;   // soldats et armes mêlés aux véhicules : le compte parle alors de fiches
+    const vehicles = each && nVehicles && `${nVehicles} ${each(nVehicles > 1 ? 's' : '')}`;
+    const nounNow = onlyVehicles ? noun : 'fiche', nVehiclesNone = '';
     root.querySelector('.count').textContent = !count ? none
-      : flat ? vehicles : `${families.size} ${noun}${families.size > 1 ? 's' : ''}${vehicles ? ` · ${vehicles}` : ''}`;
+      : flat ? vehicles || nVehiclesNone : `${families.size} ${nounNow}${families.size > 1 ? 's' : ''}${vehicles ? ` · ${vehicles}` : ''}`;
     // Réobserver relance le chargement si le bas est toujours visible.
     bottom.unobserve(more);
     if (count > limit) bottom.observe(more);
@@ -241,7 +243,9 @@ export function initMenu(versions, matches) {
     };
   });
   const versionEntry = v => ({ card: card(v, [v], `#${slug(v)}`, v.name), items: [item(v)], single: true });
-  const preset = catalogue(document.getElementById('menu'), matches, grouped.flatMap((family, i) => [family, ...families[i].map(versionEntry)]), ['famille', 'Aucun véhicule ne correspond.', s => `véhicule${s} modélisé${s}`]);
+  // Soldats et armes, mêlés aux véhicules : le domaine (Blindé, Infanterie, Armement) les départage
+  const others = soldierEntries().map(e => ({ ...e, items: e.items.map(i => ({ ...i, domain: i.tags.includes('Arme') ? 'Armement' : 'Infanterie' })) }));
+  const preset = catalogue(document.getElementById('menu'), matches, [...grouped.flatMap((family, i) => [family, ...families[i].map(versionEntry)]), ...others], ['famille', 'Aucune fiche ne correspond.', s => `véhicule${s} modélisé${s}`]);
   initMenu.soldats = catalogue(document.getElementById('soldats'), matches, soldierEntries(), ['carte', 'Aucun soldat ni arme ne correspond.']);
   catalogue(document.getElementById('arsenal'), matches, weaponEntries(), ['arme', 'Aucune arme ne correspond.']);
 

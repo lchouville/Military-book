@@ -3706,14 +3706,14 @@ export function mountedWeaponFaces(key, male, id) {
 }
 
 // Logo : le FT posé sur un tome d'encyclopédie (dos côté +z, tranche des pages à l'avant).
-const LOGO = { gunK: 3, gunRot: 0, gunX: -20, manRot: 0, manX: -620 };
+const LOGO = { tint: .45, gunInk: .6, gunK: 2.6, gunRot: -25 * Math.PI / 180, minArea: 30, gunX: -420, manRot: 0, manX: -620 };
 // extra : { gun, soldier } = faces d'une pièce et d'un soldat (en cm), posés sur le livre à côté du char.
 export function logoFaces(extra = {}) {
   const tank = buildModel('ftOc', false), pts = tank.flatMap(f => f.pts);
   const lo = [0, 1, 2].map(i => Math.min(...pts.map(p => p[i]))), hi = [0, 1, 2].map(i => Math.max(...pts.map(p => p[i])));
   const COVER = [150, 52, 46], PAGES = [236, 228, 204], LINE = [176, 160, 128], GOLD = [222, 180, 84];
   const LABEL = [48, 62, 84], RIBBON = [52, 92, 150];
-  const SIDE = extra.gun || extra.soldier ? 700 : 0;   // largeur de livre ajoutée du côté du dos, où se tiennent les figurants
+  const SIDE = extra.gun || extra.soldier ? 900 : 0;   // largeur de livre ajoutée du côté du dos, où se tiennent les figurants
   const x0 = lo[0] - 50, x1 = hi[0] - 60, z0 = lo[2] - 70, z1 = hi[2] + 70 + SIDE, top = lo[1], bottom = top - 290;
   const spine = z1 - 45, mid = (top + bottom) / 2;
   const cuboid = (ax, bx, ay, by, az, bz, color, outline = true) => {
@@ -3750,14 +3750,16 @@ export function logoFaces(extra = {}) {
   // Pas de traits noirs sur le livre : les aplats ombrés suffisent, seul le contour extérieur reste.
   const book = faces.splice(0).map(f => ({ ...f, edge: f.edge.map(() => false) }));
   // Pose des figurants (cm → unités du char), pieds sur le plat supérieur, tournés de rot autour de la verticale.
-  const put = (fs, k, rot, cx, cz) => {
+  const area = f => { let n = [0, 0, 0]; f.pts.forEach((p, i) => { n = n.map((v, j) => v + cross(p, f.pts[(i + 1) % f.pts.length])[j]); }); return Math.hypot(...n) / 2; };
+  const put = (fs, k, rot, cx, cz, ink = 1) => {
+    fs = fs.filter(f => area(f) >= LOGO.minArea);   // l'icône reste lisible sans rayons ni rivets : fichier bien plus léger
     const all = fs.flatMap(f => f.pts), c = Math.cos(rot), s = Math.sin(rot);
     const mx = (Math.min(...all.map(p => p[0])) + Math.max(...all.map(p => p[0]))) / 2, my = Math.min(...all.map(p => p[1])), mz = (Math.min(...all.map(p => p[2])) + Math.max(...all.map(p => p[2]))) / 2;
     const T = p => { const x = (p[0] - mx) * k, z = (p[2] - mz) * k; return [cx + x * c + z * s, top + (p[1] - my) * k, cz - x * s + z * c]; };
-    return fs.map(f => { const pts = f.pts.map(T), n = [f.n[0] * c + f.n[2] * s, f.n[1], -f.n[0] * s + f.n[2] * c]; return { ...f, pts, n, d: dot(n, pts[0]) }; });
+    return fs.map(f => { const pts = f.pts.map(T), n = [f.n[0] * c + f.n[2] * s, f.n[1], -f.n[0] * s + f.n[2] * c]; return { ...f, pts, n, d: dot(n, pts[0]), ink }; });
   };
   const cast = [];
-  if (extra.gun) cast.push(...put(extra.gun, LOGO.gunK, LOGO.gunRot, LOGO.gunX, hi[2] + 400));
+  if (extra.gun) cast.push(...put(extra.gun, LOGO.gunK, LOGO.gunRot, LOGO.gunX, hi[2] + 70 + SIDE * .77 - 180, LOGO.gunInk));
   if (extra.soldier) cast.push(...put(extra.soldier, 4, LOGO.manRot, LOGO.manX, hi[2] + 400));
-  return [...tank, ...book, ...cast];
+  return [...tank, ...book, ...cast].map(f => ({ ...f, tint: LOGO.tint }));   // traits de bordure : la couleur de la face, assombrie
 }

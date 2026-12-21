@@ -106,10 +106,10 @@ export function view(yawD,pitchD,k,ox,oy,root,id,ghost,thin=1){
       }
       flush();
       let shape=pieces.get(f.piece??f);
-      if(!shape)pieces.set(f.piece??f,shape=[]);
+      if(!shape){pieces.set(f.piece??f,shape=[]);shape.ink=f.ink??1;shape.col=f.tint?rgb(colors.get(f.color)||f.color,f.tint):rgb(INK,1)}   // tint : trait de la couleur de la face, assombrie, au lieu de l'encre noire
       for(const q of f.pts)shape.push([ox+dot(R,q)*k,oy-dot(U,q)*k]);
       out+='<path d="'+d+'" fill="'+c+'" stroke="'+c+'" stroke-width=".5"/>';
-      if(edges)out+='<path d="'+edges+'" fill="none" stroke="'+rgb(INK,1)+'" stroke-width="'+Math.max(.9,Math.min(2.2,k*3.2))*thin+'" stroke-linecap="round"/>';
+      if(edges)out+='<path d="'+edges+'" fill="none" stroke="'+(f.tint?rgb(colors.get(f.color)||f.color,f.tint):rgb(INK,1))+'" stroke-width="'+Math.max(.9,Math.min(2.2,k*3.2))*thin*(f.ink??1)+'" stroke-linecap="round"/>';
     }
     walk(toward?t.front:t.back);
   })(root);
@@ -117,10 +117,12 @@ export function view(yawD,pitchD,k,ox,oy,root,id,ghost,thin=1){
   if(ghost)return'<g opacity=".22">'+out+'</g>';
   // Gros contour extérieur, dessiné sous le modèle : l'enveloppe de chaque pièce (convexe) suffit,
   // bien moins coûteux à tracer que le bord de toutes ses faces.
-  let outline='';
-  for(const shape of pieces.values())outline+='M'+hull(shape).map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'Z';
+  const outlines=new Map();   // un tracé par épaisseur de contour (ink), voir logoFaces
+  for(const shape of pieces.values())outlines.set(shape.ink+'|'+shape.col,{ink:shape.ink,col:shape.col,d:(outlines.get(shape.ink+'|'+shape.col)?.d||'')+'M'+hull(shape).map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'Z'});
   const w=Math.max(2.5,Math.min(9,k*13))*thin;
-  return'<path d="'+outline+'" fill="'+rgb(INK,1)+'" stroke="'+rgb(INK,1)+'" stroke-width="'+w+'" stroke-linejoin="round"/>'+out;
+  let under='';
+  for(const {ink,col,d} of outlines.values())under+='<path d="'+d+'" fill="'+col+'" stroke="'+col+'" stroke-width="'+w*ink+'" stroke-linejoin="round"/>';
+  return under+out;
 }
 // Vignette 3/4, cadrée sur la projection du modèle
 export function thumbnail(v,yaw=35,pitch=20,width=300,height=200){
