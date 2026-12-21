@@ -16,10 +16,10 @@ export const EXTRA={
   t18:'1 canon de 37 mm et 1 mitrailleuse jumelée Fedorov de 6,5 mm.',su18:'1 canon régimentaire de 76,2 mm.',
   willieT:'Tourelle factice et fixe portant une mitrailleuse ; canon Vickers de 2 livres prévu, jamais monté.',
   mkD:'5 mitrailleuses Lewis.',a7M:'1 canon de 57 mm et 6 mitrailleuses MG 08.',
-  medB:'4 mitrailleuses Hotchkiss.',whip:'4 mitrailleuses Hotchkiss.',
+  medB:'4 mitrailleuses Hotchkiss sur rotules (jusqu’à 7 emplacements sur les premiers exemplaires).',medC:'4 mitrailleuses Hotchkiss sur 5 rotules (5 mitrailleuses selon certaines sources).',whip:'4 mitrailleuses Hotchkiss.',
   sch:'1 canon court de 75 mm et 2 mitrailleuses Hotchkiss.',
   sc1:'1 canon de 75 mm et 4 mitrailleuses Hotchkiss.',sc2:'1 canon de 75 mm et 4 mitrailleuses Hotchkiss.',
-  scA:'1 canon de 194 mm, avec son véhicule à munitions.',
+  scA:'1 canon de 194 mm, avec son véhicule à munitions.',sc220:'1 obusier de 220 mm Saint-Chamond.',sc280:'1 mortier de 280 mm Schneider.',
   lk2:'1 mitrailleuse en tourelle (version du plan, devenue le Strv m/21 suédois).',
   mk8:'2 canons de 6 livres et 7 mitrailleuses (version britannique).',
   kw:'4 canons de 77 mm et 7 mitrailleuses MG 08 prévus.',obs:'1 canon de 37 ou 57 mm et 2 mitrailleuses MG 08 (projet).',
@@ -54,11 +54,14 @@ export const INFO={
   a7L:['Überlandwagen, transporteur sur châssis A7V',1917,'a7v uberlandwagen ravitaillement'],
   mkD:['Mark IV femelle D51 « Deborah »',1917,'mk4 iv 4 cambrai flesquieres'],
   medB:['Medium Mark B',1918,'whippet moyen'],
+  medC:['Medium Mark C « Hornet »',1918,'whippet moyen hornet frelon tritton'],
   whip:['Medium Mark A « Whippet »',1917,'moyen levrier'],
   sch:['Char Schneider CA1',1916,'ca-1','France'],
   sc1:['Char Saint-Chamond M1, toit plat',1917,'st chamond','France'],
   sc2:['Char Saint-Chamond M2, toit à deux pentes',1918,'st chamond','France'],
   scA:['Canon automoteur Saint-Chamond de 194 mm',1918,'st chamond artillerie gpf 1917','France'],
+  sc220:['Obusier automoteur Saint-Chamond de 220 mm',1917,'st chamond artillerie affut chenilles','France'],
+  sc280:['Mortier automoteur Saint-Chamond de 280 mm',1918,'st chamond artillerie schneider affut chenilles','France'],
   a7M:['Sturmpanzerwagen A7V n° 506 « Mephisto »',1918,'a7v 506'],
   lk2:['Leichter Kampfwagen LK II',1918,'lk2 leger','Allemagne'],
   kw:['K-Wagen, super-lourd inachevé',1918,'kwagen k wagen','Allemagne'],
@@ -115,18 +118,35 @@ export const TYPES={
   willie:['Prototype'],willieT:['Prototype'],mk1:['Char lourd'],mk2:['Char lourd'],mk3:['Char lourd'],mk4:['Char lourd'],mark5:['Char lourd'],mk5s:['Char lourd'],mk8:['Char lourd'],mkD:['Char lourd'],
   ftR:['Char léger'],ftOm:['Char léger'],ftOc:['Char léger'],ftGm:['Char léger'],ftGc:['Char léger'],ft75:['Char léger'],ft75c:['Char léger'],ft31:['Char léger'],ftProj:['Char léger'],t18:['Char léger'],su18:['Canon automoteur','Prototype'],ftTSF:['Char léger','Char radio'],m17m:['Char léger'],m17c:['Char léger'],m17tsf:['Char léger','Char radio'],m17a1:['Char léger'],
   a7:['Char lourd'],a7F:['Char lourd'],a7M:['Char lourd'],a7U:['Char lourd','Prototype'],a7L:['Transporteur'],
-  medB:['Char moyen'],whip:['Char moyen'],sch:['Char moyen'],sc1:['Char lourd'],sc2:['Char lourd'],scA:['Canon automoteur'],
+  medB:['Char moyen'],medC:['Char moyen'],whip:['Char moyen'],sch:['Char moyen'],sc1:['Char lourd'],sc2:['Char lourd'],scA:['Canon automoteur'],sc220:['Canon automoteur','Prototype'],sc280:['Canon automoteur'],
   lk2:['Char léger','Prototype'],kw:['Char super-lourd','Prototype'],obs:['Char moyen','Prototype'],fi2:['Char lourd'],f21:['Char léger'],f30:['Char léger'],tsar:['Prototype']
 };
 console.assert(Object.keys(INFO).every(m=>TYPES[m]),'type manquant dans TYPES');
 // Variante -> version la plus connue de sa famille, seule affichée dans le menu.
 export const FAMILY={
+  sc220:'scA',sc280:'scA',
   willieT:'willie',
   mk1:'mk4',mk2:'mk4',mk3:'mk4',mark5:'mk4',mk5s:'mk4',mk8:'mk4',mkD:'mk4',
   ftR:'ftOc',ftOm:'ftOc',ftGm:'ftOc',ftGc:'ftOc',ft75:'ftOc',ft75c:'ftOc',ft31:'ftOc',ftProj:'ftOc',su18:'t18',ftTSF:'ftOc',m17c:'m17m',m17tsf:'m17m',m17a1:'m17m',
   c2bis:'c2',c2L:'c2',lz1:'lzm',gcg:'gc1',wam15:'wam',wl50:'wam',wl80:'wam',a7F:'a7',a7M:'a7',a7U:'a7',a7L:'a7',sc2:'sc1',f30:'f21',garN:'gar',mk9:'mk4',auKeg:'auPut',au3:'au2',min37:'min14',rr20:'rr14',rr20a:'rr14',rr24:'rr14',rr21i:'rr14',pgAM:'pgAC'
 };
-export const FAMILY_NAMES={gc1:'Gun Carrier Mark I',wam:'White et White-Laffly',lzm:'Ansaldo-Lancia',pgAC:'Peugeot blindée',c2:'Char 2C',gar:'Garford-Putilov',auPut:'Austin-Putilov',au2:'Automitrailleuse Austin',min14:'Automitrailleuse Minerva',rr14:'Rolls-Royce blindée',willie:'Little Willie',mk4:'Chars Mark',ftOc:'Renault FT',a7:'Sturmpanzerwagen A7V',sc1:'Char Saint-Chamond',f21:'Fiat 3000',m17m:'M1917',t18:'T-18'};
+// Génération = objectifs et techniques de conception, pas date de sortie :
+//  1re GM : franchir les tranchées, appuyer l'infanterie, résister aux balles, allure lente
+//  Entre-deux-guerres : expérimenter la vitesse, la reconnaissance, la mécanisation de l'artillerie, les tourelles multiples
+//  2de GM : duel entre blindés et antichars, blindage épais et puissance de feu (surtout les lourds)
+//  Guerre froide : char de bataille polyvalent, protection NBC, conduite de tir ; Moderne : électronique, réseau, protection active
+export const ERAS=[['1re Guerre mondiale',1918],['Entre-deux-guerres',1938],['2de Guerre mondiale',1945],['Guerre froide',1991],['Moderne',Infinity]];
+const [WW1,INTERWAR,WW2]=ERAS.map(([name])=>name);
+// Engins dont la conception ne suit pas leur date ; les autres prennent la génération de l'année de leur famille
+const OWN_ERA={
+  f21:WW1,f30:WW1,t18:WW1,  // char léger d'appui d'infanterie sur le modèle du FT
+  wl80:INTERWAR,            // reconnaissance rapide, arme antiblindage
+  c2L:WW2                   // surblindé contre les canons antichars
+};
+export const era=m=>OWN_ERA[m]||ERAS.find(([,until])=>INFO[FAMILY[m]||m][1]<=until)[0];
+export const FAMILY_NAMES={
+  medB:'Medium Mark B',medC:'Medium Mark C',whip:'Medium Mark A',sch:'Schneider CA1',scA:'Automoteurs Saint-Chamond',lk2:'LK II',kw:'K-Wagen',obs:'Oberschlesien',
+  fi2:'Fiat 2000',lanch:'Lanchester',wh17:'White M1917',ev4:'Ehrhardt E-V/4',a5p:'Büssing A5P',ford3:'Ford 3 tonnes',tsar:'Char Tsar',gc1:'Gun Carrier Mark I',wam:'White et White-Laffly',lzm:'Ansaldo-Lancia',pgAC:'Peugeot blindée',c2:'Char 2C',gar:'Garford-Putilov',auPut:'Austin-Putilov',au2:'Automitrailleuse Austin',min14:'Automitrailleuse Minerva',rr14:'Rolls-Royce blindée',willie:'Little Willie',mk4:'Chars Mark',ftOc:'Renault FT',a7:'Sturmpanzerwagen A7V',sc1:'Char Saint-Chamond',f21:'Fiat 3000',m17m:'M1917',t18:'T-18'};
 export const single=m=>!['mk1','mk2','mk3','mk4','mark5','mk5s'].includes(m);
 export const slug=v=>single(v.m)?v.m:v.m+(v.male?'-male':'-femelle');
 export const nation=m=>INFO[m][3]?INFO[m][3]:m.startsWith('ft')?'France':m.startsWith('a7')?'Allemagne':'Royaume-Uni';
@@ -134,16 +154,12 @@ export const nation=m=>INFO[m][3]?INFO[m][3]:m.startsWith('ft')?'France':m.start
 export const plain=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 export const NATION_WORDS={'Royaume-Uni':'royaume-uni britannique anglais','France':'france français','Allemagne':'allemagne allemand','Italie':'italie italien','Russie':'russie russe','URSS':'urss soviétique russe','États-Unis':'états-unis américain usa','Suède':'suède suédois','Belgique':'belgique belge'};
 export const ORDER=Object.keys(NATION_WORDS);
-// Lignée : le FT et les chars qui en dérivent. Chercher le nom de l'un les fait tous ressortir.
-const LINEAGES=[
-  [['ftOc','m17m','f21','t18'],'renault ft ft-17 ft17 m1917 fiat 3000 t-18 t18 ms-1 su-18 su18'],
-  [['au2','auPut'],'austin putilov kegresse'],
-  [['wam','wh17'],'white laffly']
-];
+// Familles issues d'une même base : la recherche ne les mélange pas, le menu les propose en dessous
+const LINEAGES=[['ftOc','m17m','f21','t18'],['au2','auPut'],['wam','wh17']];
+export const base=m=>{const f=FAMILY[m]||m;return LINEAGES.find(ids=>ids.includes(f))?.[0]||f};
 const words=t=>plain(t).split(/[^a-z0-9*]+/).filter(Boolean);
 // Les numéros (chiffres ou romains) doivent correspondre exactement, le reste par début de mot
-export const matches=(v,q)=>words(q).every(t=>/^([ivx]+|\d)\*?$/.test(t)?v.words.some(w=>w===t||w===t+'*'):v.words.some(w=>w.startsWith(t)))
-  ||LINEAGES.some(([ids,names])=>ids.includes(FAMILY[v.m]||v.m)&&words(q).every(t=>words(names).some(w=>w.startsWith(t))));
+export const matches=(v,q)=>words(q).every(t=>/^([ivx]+|\d)\*?$/.test(t)?v.words.some(w=>w===t||w===t+'*'):v.words.some(w=>w.startsWith(t)));
 export const fullName=(m,male)=>INFO[m][0]+(single(m)?'':male?', mâle':', femelle')+(INFO[m][1]?' ('+INFO[m][1]+')':''); // année 0 = inconnue
 export function armament(m,male){
   if(m==='willie')return 'Non armé.';

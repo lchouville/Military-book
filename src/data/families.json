@@ -254,7 +254,20 @@
       [
         "Wikipédia (en) : Medium Mark B",
         "https://en.wikipedia.org/wiki/Medium_Mark_B"
-      ]
+      ],
+      ["Tank Encyclopedia : Medium Mark B", "https://tanks-encyclopedia.com/ww1/uk/medium-mark-b/"],
+      ["Wikimedia Commons : coupe d’époque", "https://commons.wikimedia.org/wiki/File:MediumB.jpg"]
+    ]
+  },
+  "medC": {
+    "history": [
+      "Apprenant que Walter Wilson dessine le Medium B, William Tritton fait étudier par William Rigby un char moyen rival : une longue caisse en losange, une casemate haute à l’avant avec tourelleau de guet, et un compartiment moteur séparé assez grand pour un six cylindres Ricardo. Les plans sont acceptés le 19 avril 1918 et le prototype « Hornet » est terminé en août.",
+      "Commandé à 200 puis 600 exemplaires, il n’est pas livré avant l’armistice : 36 machines en cours sont terminées et 14 assemblées avec les pièces restantes. La version à canon de 57 mm reste sur plans. Le Medium C ne combat pas ; il paraît au défilé de la victoire de 1919, est envoyé à Glasgow puis à Liverpool en maintien de l’ordre, et cède la place aux Vickers à partir de 1924–1925."
+    ],
+    "sources": [
+      ["Wikipédia (en) : Medium Mark C", "https://en.wikipedia.org/wiki/Medium_Mark_C"],
+      ["Tank Encyclopedia : Medium Mark C Hornet", "https://tanks-encyclopedia.com/ww1/uk/medium-mark-c/"],
+      ["Wikimedia Commons : coupe d’époque", "https://commons.wikimedia.org/wiki/File:MedMarkC.jpg"]
     ]
   },
   "sch": {
@@ -285,7 +298,8 @@
   "scA": {
     "history": [
       "Conçu en 1918 par le colonel Rimailho, cet automoteur associe un canon de 194 mm, dérivé du 155 GPF, à un affût chenillé. Un second véhicule porte les munitions et le groupe électrogène qui alimente les moteurs des deux engins.",
-      "Produit à partir de 1918, il reste en service entre les deux guerres ; des exemplaires sont capturés et réutilisés par l’Allemagne pendant la Seconde Guerre mondiale."
+      "Produit à partir de 1918, il reste en service entre les deux guerres ; des exemplaires sont capturés et réutilisés par l’Allemagne pendant la Seconde Guerre mondiale.",
+      "Le même affût-chenilles reçoit d’autres pièces. L’obusier de 220 mm est essayé à Saint-Chamond, à Bourges puis à Verdun en 1918, mais sa commande est annulée à l’armistice. Le mortier de 280 mm Schneider, commandé à 25 exemplaires en mars 1918, est livré en 1919."
     ],
     "sources": [
       [
@@ -295,7 +309,10 @@
       [
         "Wikipédia (fr) : Canon de 194 GPF",
         "https://fr.wikipedia.org/wiki/Canon_de_194_GPF"
-      ]
+      ],
+      ["Base documentaire des artilleurs : l’artillerie automotrice", "https://artillerie.asso.fr/basart/article.php3?id_article=1310"],
+      ["Wikipédia (en) : mortier de 280 sur affût-chenilles", "https://en.wikipedia.org/wiki/Mortier_280_mm_TR_de_Schneider_sur_aff%C3%BBt-chenilles_St_Chamond"],
+      ["Armedconflicts : obusier de 220 mm Saint-Chamond", "https://www.armedconflicts.com/Obusier-220-mm-modele-1917-sur-affut-chenilles-Saint-Chamond-t103706"]
     ]
   },
   "lk2": {

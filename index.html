@@ -10,38 +10,77 @@
 <script type="module" src="src/main.js"></script>
 </head>
 <body>
-<main id="menu">
+<main id="accueil">
 <h1 class="brand"><img src="favicon.svg" alt="" width="96" height="96">Encyclopédie des blindés</h1>
-<p><a href="#armes">Fiches d’armement →</a></p>
+<p><a href="#armes">Fiches d’armement →</a> · <a href="#soldats">Soldats et uniformes →</a> · <a href="#liste">Liste des véhicules →</a></p>
+<section><h2>1 · Quel pays ?</h2><div class="choices nations"></div></section>
+<section class="step2" hidden><h2>2 · Quel type de véhicule ?</h2><div class="choices domains"></div></section>
+</main>
+<main id="menu" hidden>
+<a href="#">← Changer de pays ou de type</a>
+<h1 class="brand"><img src="favicon.svg" alt="" width="96" height="96">Encyclopédie des blindés</h1>
+<p><a href="#armes">Fiches d’armement →</a> · <a href="#liste">Liste des véhicules (catalogue et à ajouter) →</a></p>
 <form class="filters" role="search">
 <label>Recherche <input name="q" type="search" placeholder="whippet, fiat, canon…"></label>
-<label>Nation <select name="nation"><option value="">Toutes</option></select></label>
 <label>De <input name="from" type="number"></label>
 <label>à <input name="to" type="number"></label>
 <button type="reset">Réinitialiser</button>
-<fieldset class="tags"><legend>Types</legend></fieldset>
+<fieldset class="tags nations"><legend>Pays</legend></fieldset>
+<fieldset class="tags domains"><legend>Domaine</legend></fieldset>
+<fieldset class="tags types"><legend>Types</legend></fieldset>
+<fieldset class="tags eras"><legend>Génération</legend></fieldset>
 </form>
 <p class="count" role="status"></p>
 <ul class="cards"></ul>
 <div class="more"></div>
+<section class="related" hidden><h2>Issu de la même base</h2><ul class="cards"></ul></section>
 </main>
 <main id="arsenal" hidden>
-<a href="#">← Tous les véhicules</a>
+<a href="#vehicules">← Tous les véhicules</a>
 <h1>Armement</h1>
 <form class="filters" role="search">
 <label>Recherche <input name="q" type="search" placeholder="hotchkiss, 75, lewis…"></label>
-<label>Nation <select name="nation"><option value="">Toutes</option></select></label>
 <label>De <input name="from" type="number"></label>
 <label>à <input name="to" type="number"></label>
 <button type="reset">Réinitialiser</button>
-<fieldset class="tags"><legend>Types</legend></fieldset>
+<fieldset class="tags nations"><legend>Nation</legend></fieldset>
+<fieldset class="tags types"><legend>Types</legend></fieldset>
 </form>
 <p class="count" role="status"></p>
 <ul class="cards"></ul>
 <div class="more"></div>
 </main>
+<main id="soldats" hidden>
+<a href="#">← Accueil</a>
+<h1>Soldats et uniformes</h1>
+<p>Un soldat par nation, époque et rôle, sans arme ; les armes sont mêlées à la liste (bouton « Arme » pour ne voir qu’elles). Les teintes sont des approximations.</p>
+<form class="filters" role="search">
+<label>Recherche <input name="q" type="search" placeholder="aviateur, feldgrau, lewis…"></label>
+<label>De <input name="from" type="number"></label>
+<label>à <input name="to" type="number"></label>
+<button type="reset">Réinitialiser</button>
+<fieldset class="tags nations"><legend>Pays</legend></fieldset>
+<fieldset class="tags types"><legend>Rôle</legend></fieldset>
+</form>
+<p class="count" role="status"></p>
+<ul class="cards"></ul>
+<div class="more"></div>
+</main>
+<main id="liste" hidden>
+<a href="#vehicules">← Tous les véhicules</a>
+<h1>Liste des véhicules</h1>
+<p>✅ au catalogue · 🟡 famille incomplète · ➕ à ajouter, à revérifier à la source. Après 1938, les ➕ viennent du wiki War Thunder. L’« info » d’une famille est la part d’information trouvée sur ses membres (fiche du site, texte du wiki, source citée) ; la priorité en découle.</p>
+<div class="sticky"><div class="tabs"></div><svg class="timeline" role="img" aria-label="Position dans la liste, par époque"></svg></div>
+<form class="filters" role="search">
+<label>Recherche <input name="q" type="search" placeholder="t-34, france, canon…"></label>
+<label>État <select name="status"><option value="">Tous</option><option value="✅">✅ Au catalogue</option><option value="➕">➕ À ajouter</option></select></label>
+<button type="reset">Réinitialiser</button>
+</form>
+<div class="prio"></div>
+<div class="body"></div>
+</main>
 <main id="family" hidden>
-<a class="back" href="#">← Tous les véhicules</a>
+<a class="back" href="#vehicules">← Tous les véhicules</a>
 <h1></h1>
 <p></p>
 <div class="history"></div>
@@ -55,14 +94,22 @@
 <div class="field"><input id="search" type="text" role="combobox" aria-expanded="false" aria-controls="list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Rechercher : whippet, fiat, saint-chamond, russie…"><button id="toggle" type="button" tabindex="-1" aria-label="Ouvrir la liste">▾</button></div>
 <ul id="list" role="listbox" aria-label="Versions" hidden></ul>
 </div>
-<h1 id="name">Little Willie, prototype (1915)</h1><p id="arms">Non armé.</p><p>Glisser pour tourner, molette ou pincement pour zoomer. En mode 4 vues, glisser déplace le plan.</p><details id="info" class="sheet" hidden><summary>Fiche technique</summary><dl></dl><p class="note">Sources en bas de la page de la famille.</p></details></header>
+<h1 id="name">Little Willie, prototype (1915)</h1><svg id="time" class="timeline" role="img" aria-label="Position dans la chronologie du catalogue"></svg><p id="arms">Non armé.</p><p>Glisser pour tourner, molette ou pincement pour zoomer. En mode 4 vues, glisser déplace le plan.</p><details id="info" class="sheet" hidden><summary>Fiche technique</summary><dl></dl><p class="note">Sources en bas de la page de la famille.</p></details></header>
+<div id="aim" hidden>
+<label>Élément <select id="part"></select></label>
+<label>Direction <input id="yaw" type="range" step=".5"><output></output></label>
+<label>Site <input id="pitch" type="range" step=".5"><output></output></label>
+<button id="rest" type="button">Position d’origine</button>
+<small id="limits"></small>
+</div>
 <svg id="s" role="img" aria-label="Modèle 3D du char Little Willie" tabindex="0"></svg>
 <nav>
 <button data-v="35,20">3/4</button><button data-v="0,0">Côté</button><button data-v="0,90">Dessus</button><button data-v="90,0">Avant</button><button data-v="-90,0">Arrière</button>
 <button id="sheet" aria-pressed="false">4 vues (plan)</button>
 <label>Éclaté <input id="explode" type="range" min="0" max="100" value="0"></label>
-<button id="spin" aria-pressed="false">Rotation auto</button><span style="display:flex;gap:6px"><button id="minus" aria-label="Dézoomer">−</button><button id="plus" aria-label="Zoomer">+</button></span>
+<button id="inside" aria-pressed="false" title="Voir à travers la coque">Intérieur</button><button id="spin" aria-pressed="false">Rotation auto</button><button id="roll" aria-pressed="false" hidden>Rouler</button><label hidden>Vitesse <input id="speed" type="range" min="-100" max="100" value="40" title="Négatif : marche arrière"></label><span style="display:flex;gap:6px"><button id="minus" aria-label="Dézoomer">−</button><button id="plus" aria-label="Zoomer">+</button></span>
 </nav>
+<small id="insideNote"></small>
 </div>
 </body>
 </html>

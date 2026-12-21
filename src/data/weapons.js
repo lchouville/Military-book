@@ -5,28 +5,35 @@
 const en = page => ['Wikipédia (en)', 'https://en.wikipedia.org/wiki/' + encodeURI(page.replaceAll(' ', '_'))];
 
 export const WEAPONS = {
-  sixLong: { name: 'Canon de 6 livres Hotchkiss (long)', kind: 'canon', year: 1883, designed: '1883', produced: 'à partir de 1884', served: '1885–1990', users: 'Royaume-Uni, France, Italie, Espagne, Portugal, Grèce, Danemark, Islande, Finlande, Russie, Japon, Chine, Thaïlande, États-Unis, Mexique, Cuba, Argentine, Brésil, Chili, Pérou, Uruguay, Venezuela', nation: 'Royaume-Uni', calibre: '57 mm', mass: '372 à 385 kg (tube et culasse)', length: '2,5 m', barrel: '40 calibres (2,26 m)', velocity: '554 m/s', rate: '25 coups/min', range: '3 660 m',
+  sixLong: { family: 'Canon de 6 livres Hotchkiss', name: 'Canon de 6 livres Hotchkiss (long)', kind: 'canon', year: 1883, designed: '1883', produced: 'à partir de 1884', served: '1885–1990', users: 'Royaume-Uni, France, Italie, Espagne, Portugal, Grèce, Danemark, Islande, Finlande, Russie, Japon, Chine, Thaïlande, États-Unis, Mexique, Cuba, Argentine, Brésil, Chili, Pérou, Uruguay, Venezuela', nation: 'Royaume-Uni', calibre: '57 mm', mass: '372 à 385 kg (tube et culasse)', length: '2,5 m', barrel: '40 calibres (2,26 m)', velocity: '554 m/s', rate: '25 coups/min', range: '3 660 m',
     history: 'Canon naval introduit en 1885, devenu l’un des premiers canons de char sur les mâles des Mark I à III. Trop long, son tube risquait de heurter le sol : il est remplacé en 1917 par une version courte.',
     sources: [en('QF 6-pounder Hotchkiss')] },
-  sixShort: { name: 'Canon de 6 livres 6 cwt (court)', kind: 'canon', year: 1917, served: '1917–1944', users: 'Royaume-Uni', nation: 'Royaume-Uni', calibre: '57 mm', length: '1,52 m', barrel: '23 calibres (1,32 m)', velocity: '411 m/s', range: '6 675 m',
+  sixShort: { family: 'Canon de 6 livres Hotchkiss', name: 'Canon de 6 livres 6 cwt (court)', kind: 'canon', year: 1917, served: '1917–1944', users: 'Royaume-Uni', nation: 'Royaume-Uni', calibre: '57 mm', length: '1,52 m', barrel: '23 calibres (1,32 m)', velocity: '411 m/s', range: '6 675 m',
     history: 'Version raccourcie du 6 livres naval, mise au point pour les sponsons à partir du Mark IV (janvier 1917).',
     sources: [en('QF 6-pounder 6 cwt Hotchkiss')] },
   vickers: { name: 'Mitrailleuse Vickers', kind: 'mg', year: 1912, designed: '1912', served: '1912–1968', users: 'Royaume-Uni et son empire, France (commande de 2 000 en 1914), Italie (commande), États-Unis (12 125 reçues en France), Russie, Pays-Bas (achat en 1918), Portugal (production locale), Roumanie, Belgique, Pologne, Grèce, Finlande (dont livraisons britanniques), Lettonie, URSS (capture sur la Lettonie, 1940), Allemagne (capture, 1918), République espagnole (fournies par l’URSS, la Bolivie et le Paraguay), Éthiopie (achat), Paraguay (dont captures sur la Bolivie), Bolivie, Chine, Turquie et d’autres', nation: 'Royaume-Uni', calibre: '.303 (7,7 mm)', mass: '15 à 23 kg (ensemble complet)', length: '1,12 m', barrel: '71 cm', velocity: '744 à 770 m/s selon la munition', rate: '450 à 500 coups/min', range: '2 000 m pratique, 4 115 m au maximum (tir indirect)', feed: 'bandes de 250 cartouches', cooling: 'eau',
     history: 'Mitrailleuse à refroidissement par eau en service dans l’armée britannique d’avant la Première Guerre mondiale aux années 1960, aussi montée sur des chars.',
     sources: [en('Vickers machine gun')] },
-  hotchkiss303: { name: 'Mitrailleuse Hotchkiss Mk I* (.303)', kind: 'mg', year: 1901, designed: '1901', produced: '1909–1918 (Saint-Denis, Lyon, Coventry)', served: '1909–1945', users: 'France, Royaume-Uni, Australie, Nouvelle-Zélande, Inde britannique, Irlande, Belgique, Italie, Espagne, Grèce, Suède, Russie, Empire ottoman, Perse, Chine, États-Unis, Mexique, Brésil', nation: 'Royaume-Uni', calibre: '.303 (7,7 mm)', mass: '12 kg', length: '1,23 m', barrel: '64 cm', rate: '400 à 600 coups/min', range: '3 800 m au maximum', feed: 'bandes rigides de 30 ou bandes souples', cooling: 'air',
+  // Arme d'origine, montée sur aucun véhicule du catalogue : sert de tête de famille
+  hotchkiss1909: { family: 'Hotchkiss M1909', name: 'Mitrailleuse légère Hotchkiss M1909 (à crosse)', kind: 'mg', year: 1901, designed: '1901', produced: '1909–1918 (Saint-Denis, Lyon, Coventry)', served: '1909–1945', nation: 'France', cooling: 'air', feed: 'bandes rigides de 30 ou bandes souples',
+    history: 'Mitrailleuse légère à crosse de bois. Pour leurs chars, les Britanniques en tirent la Mk I*, à poignée-pistolet au lieu de la crosse.',
+    sources: [en('Hotchkiss M1909 Benét–Mercié machine gun')] },
+  hotchkiss303: { family: 'Hotchkiss M1909', name: 'Mitrailleuse Hotchkiss Mk I* (.303)', kind: 'mg', year: 1901, designed: '1901', produced: '1909–1918 (Saint-Denis, Lyon, Coventry)', served: '1909–1945', users: 'France, Royaume-Uni, Australie, Nouvelle-Zélande, Inde britannique, Irlande, Belgique, Italie, Espagne, Grèce, Suède, Russie, Empire ottoman, Perse, Chine, États-Unis, Mexique, Brésil', nation: 'Royaume-Uni', calibre: '.303 (7,7 mm)', mass: '12 kg', length: '1,23 m', barrel: '64 cm', rate: '400 à 600 coups/min', range: '3 800 m au maximum', feed: 'bandes rigides de 30 ou bandes souples', cooling: 'air',
     history: 'Mitrailleuse légère française M1909. La variante Mk I*, à poignée-pistolet au lieu de la crosse, est largement utilisée dans les chars britanniques.',
     sources: [en('Hotchkiss M1909 Benét–Mercié machine gun')] },
   lewis: { name: 'Mitrailleuse Lewis', kind: 'mg', year: 1911, designed: '1911', produced: '1913–1942', served: '1914–1953', users: 'Royaume-Uni et son empire, Belgique, France, Italie, Pays-Bas, Norvège, Portugal, Pologne, Roumanie, Russie puis URSS, Japon (production locale), États-Unis, Finlande (capture sur la Russie), Allemagne (plus de 10 000 capturées en 14-18, d’autres en 1940), Chine (achat), Irlande, Estonie, Lettonie, Lituanie, Tchécoslovaquie, Mexique, Israël et d’autres', nation: 'Royaume-Uni', calibre: '.303 (7,7 mm)', mass: '12,7 kg', length: '1,28 m', barrel: '67 cm', velocity: '744 m/s', rate: '500 à 600 coups/min', range: '805 m pratique, 3 200 m au maximum', feed: 'chargeur tambour de 47 ou 97 cartouches', cooling: 'air, sous un large manchon',
     history: 'Retenue sur le Mark IV pour ses chargeurs compacts. La ventilation du char inversait le flux d’air dans son manchon et renvoyait chaleur et fumées au visage du tireur ; la Hotchkiss l’a ensuite remplacée.',
     sources: [en('Lewis gun')] },
-  hotchkiss8: { name: 'Mitrailleuse Hotchkiss modèle 1914', kind: 'mg', year: 1914, designed: '1914 (famille Hotchkiss : 1897)', produced: '1914–1920', served: '1914 – années 1960', users: 'France, Belgique, Italie, Espagne, Portugal, Grèce, Pologne, Roumanie, Tchécoslovaquie, Yougoslavie, Finlande, Norvège, Suède, Turquie, URSS, États-Unis, Japon, Chine, Éthiopie, Allemagne (capture), Mexique, Brésil, Chili, Pérou, Uruguay, Venezuela, Salvador', nation: 'France', calibre: '8 mm Lebel', mass: '23,6 kg', length: '1,27 m', barrel: '77 cm', velocity: '724 m/s', rate: '450 à 600 coups/min', range: '3 800 m au maximum', feed: 'bandes rigides de 24 ou 30 cartouches, bande articulée de 249 (250 à partir de 1917)', cooling: 'air, ailettes sur le canon',
-    history: 'Mitrailleuse standard de l’armée française dans la seconde moitié de la Grande Guerre, montée sur tous les chars et automitrailleuses français de l’époque.',
+  hotchkiss8: { family: 'Hotchkiss modèle 1914', name: 'Mitrailleuse Hotchkiss modèle 1914', kind: 'mg', year: 1914, designed: '1914 (famille Hotchkiss : 1897)', produced: '1914–1920', served: '1914 – années 1960', users: 'France, Belgique, Italie, Espagne, Portugal, Grèce, Pologne, Roumanie, Tchécoslovaquie, Yougoslavie, Finlande, Norvège, Suède, Turquie, URSS, États-Unis, Japon, Chine, Éthiopie, Allemagne (capture), Mexique, Brésil, Chili, Pérou, Uruguay, Venezuela, Salvador', nation: 'France', calibre: '8 mm Lebel', mass: '23,6 kg', length: '1,27 m', barrel: '77 cm', velocity: '724 m/s', rate: '450 à 600 coups/min', range: '3 800 m au maximum', feed: 'bandes rigides de 24 ou 30 cartouches, bande articulée de 249 (250 à partir de 1917)', cooling: 'air, ailettes sur le canon',
+    history: 'Mitrailleuse standard de l’armée française dans la seconde moitié de la Grande Guerre, montée sur les chars et automitrailleuses français de l’époque.',
+    sources: [en('Hotchkiss Mle 1914 machine gun')] },
+  hotchkiss8T: { family: 'Hotchkiss modèle 1914', name: 'Hotchkiss modèle 1914 de char (bande de 250)', kind: 'mg', year: 1917, designed: '1917 (bande articulée)', users: 'France', nation: 'France', calibre: '8 mm Lebel', barrel: '77 cm', feed: 'bande articulée de 250 cartouches', cooling: 'air, ailettes sur le canon',
+    history: 'La bande rigide de 24 cartouches était trop petite pour un tireur seul à l’intérieur d’un char. Une bande articulée de 250 cartouches, adoptée en 1917, équipe les chars français de l’époque.',
     sources: [en('Hotchkiss Mle 1914 machine gun')] },
   sa18: { name: 'Canon de 37 mm SA 18 Puteaux', kind: 'canon', year: 1917, designed: '1917 (1918 selon Wikipédia en français)', served: '1917 – années 1980', users: 'France, Pologne', nation: 'France', calibre: '37 mm', mass: '88 à 110 kg', length: '0,88 m', barrel: '21 calibres (0,78 m)', velocity: '367 à 600 m/s', rate: '10 coups/min (15 au maximum)', range: '400 m pratique, 2 500 m maximum',
     history: 'Canon à culasse semi-automatique, dérivé du SA 16. Armement des chars légers et automitrailleuses français, dont le Renault FT.',
     sources: [en('Puteaux SA 18'), ['Wikipédia (fr)', 'https://fr.wikipedia.org/wiki/Canon_de_37_mm_SA_18']] },
-  fm2429: { name: 'Fusil-mitrailleur FM 24/29', kind: 'mg', year: 1924, designed: '1920–1924', produced: '1925 – années 1960', served: '1925 – années 1960 (gendarmerie jusqu’en 2006)', users: 'France, Finlande (livraison), Allemagne (capture), Pologne, Liban', nation: 'France', calibre: '7,5 × 54 mm', mass: '8,9 kg', length: '1,08 m', barrel: '50 cm', velocity: '830 m/s', rate: '450 coups/min', feed: 'chargeur de 25 cartouches par le dessus', range: '1 250 m pratique',
+  fm2429: { family: 'FM 24/29 et Reibel MAC 31', name: 'Fusil-mitrailleur FM 24/29', kind: 'mg', year: 1924, designed: '1920–1924', produced: '1925 – années 1960', served: '1925 – années 1960 (gendarmerie jusqu’en 2006)', users: 'France, Finlande (livraison), Allemagne (capture), Pologne, Liban', nation: 'France', calibre: '7,5 × 54 mm', mass: '8,9 kg', length: '1,08 m', barrel: '50 cm', velocity: '830 m/s', rate: '450 coups/min', feed: 'chargeur de 25 cartouches par le dessus', range: '1 250 m pratique',
     history: 'Fusil-mitrailleur de la manufacture de Châtellerault, étudié sous la direction du lieutenant-colonel Reibel pour remplacer le Chauchat. Il connaît le feu au Rif en 1926 et passe à la cartouche de 7,5 × 54 mm en 1929.',
     sources: [en('FM 24/29 light machine gun')] },
   h132: { name: 'Mitrailleuse Hotchkiss de 13,2 mm modèle 1929', kind: 'mg', year: 1929, designed: '1929 (projet commencé en 1922)', users: 'France, Belgique, Pologne, Grèce, Roumanie, Espagne, Yougoslavie, Allemagne (capture)', nation: 'France', calibre: '13,2 mm', mass: '37,5 kg', length: '1,67 m', barrel: '1 m', velocity: '800 m/s', rate: '450 coups/min', feed: 'chargeur courbe de 30 cartouches ou bande rigide de 15', range: '7 200 m au maximum',
@@ -38,7 +45,7 @@ export const WEAPONS = {
   bl60: { name: 'Canon BL de 60 livres', kind: 'canon', year: 1904, designed: '1903–1905', produced: '1 773 canons pendant la guerre', served: '1905–1944', users: 'Royaume-Uni et son empire, États-Unis (achat, 1919), Russie, URSS', nation: 'Royaume-Uni', calibre: '127 mm', mass: '4,4 à 4,7 t (Mk I)', barrel: '4,3 m (Mk I)', velocity: '630 m/s (Mk I)', range: '9 400 à 11 200 m (Mk I)',
     history: 'Canon de campagne lourd conçu pour la traction hippomobile comme mécanique. Il sert sur tous les grands théâtres de la Grande Guerre et reste en ligne jusqu’au début de la Seconde.',
     sources: [en('BL 60-pounder gun')] },
-  mac31: { name: 'Mitrailleuse Reibel MAC 31', kind: 'mg', year: 1931, designed: '1931 (dérivée du FM 24/29)', users: 'France, Allemagne (capture), Bulgarie, Croatie, Hongrie, Israël, Italie, Liban, Chine, Tchad', nation: 'France', calibre: '7,5 mm', mass: '11,8 kg', length: '1,03 m', barrel: '60 cm', velocity: '830 m/s (balle C)', feed: 'chargeur tambour latéral de 150 cartouches', cooling: 'air, canon très épais', rate: '450 coups/min',
+  mac31: { family: 'FM 24/29 et Reibel MAC 31', name: 'Mitrailleuse Reibel MAC 31', kind: 'mg', year: 1931, designed: '1931 (dérivée du FM 24/29)', users: 'France, Allemagne (capture), Bulgarie, Croatie, Hongrie, Israël, Italie, Liban, Chine, Tchad', nation: 'France', calibre: '7,5 mm', mass: '11,8 kg', length: '1,03 m', barrel: '60 cm', velocity: '830 m/s (balle C)', feed: 'chargeur tambour latéral de 150 cartouches', cooling: 'air, canon très épais', rate: '450 coups/min',
     history: 'Mitrailleuse de char et de fortification dérivée du fusil-mitrailleur FM 24/29. Elle réarme les Renault FT mitrailleurs, dits FT modifié 31.',
     sources: [en('Reibel machine gun'), ['Wikipédia (fr)', 'https://fr.wikipedia.org/wiki/MAC_31']] },
   hps: { name: 'Canon de 37 mm Hotchkiss-PS', kind: 'canon', year: 1928, designed: '1928', users: 'URSS', nation: 'URSS', calibre: '37 mm', barrel: '20 calibres (0,74 m) pour le canon Hotchkiss d’origine', rate: '10 à 12 coups/min',
@@ -65,6 +72,12 @@ export const WEAPONS = {
   ob155: { name: 'Canon court de 155 mm Schneider 155 S', kind: 'canon', year: 1922, designed: 'étude prescrite en décembre 1922', served: 'essais sur le Char 2C bis jusqu’en 1934', users: 'France', nation: 'France', calibre: '155 mm', barrel: '23 calibres', velocity: '200 m/s', range: '2 400 m', rate: '1 coup toutes les 5 minutes avec son monte-charge (essais de 1928)',
     history: 'Canon court conçu pour détruire des ouvrages que le 75 ne pouvait pas entamer. Il tire l’obus allongé de 155 mm modèle 1914, à douille métallique, de 43 kg. Sa culasse à coin vertical s’ouvre par un levier ; il recule de 32,5 cm avec un effort maximal de 18,2 t, et pointe en site de −5° à +20°. Essayé en tourelle moulée avec un monte-charge, il se révèle mal équilibré et trop lent. Aucun dessin de la pièce n’a été trouvé : seule sa longueur est reprise des données, le reste du modèle 3D est supposé.',
     sources: [['Wikipédia (fr) : FCM 2C', 'https://fr.wikipedia.org/wiki/FCM_2C']] },
+  ob220: { name: 'Obusier de 220 mm Saint-Chamond modèle 1917', kind: 'canon', year: 1917, designed: '1917', users: 'France', nation: 'France', calibre: '220 mm', velocity: '500 m/s', rate: '2 coups/min', range: '13 500 m maximum',
+    history: 'Obusier étudié par les Forges et Aciéries de la Marine et d’Homécourt pour leur affût-chenilles, essayé en 1918. La commande est annulée le 12 novembre 1918.',
+    sources: [['Base documentaire des artilleurs', 'https://artillerie.asso.fr/basart/article.php3?id_article=1310']] },
+  mo280: { name: 'Mortier de 280 mm Schneider modèle 1914', kind: 'canon', year: 1912, designed: '1912 (prototype pour la Russie)', served: '1915–1945', users: 'France, Allemagne (capture)', nation: 'France', calibre: '279,4 mm', barrel: '12 calibres (3,35 m)', velocity: '418 m/s', rate: '2 coups/min', range: '10 950 m',
+    history: 'Mortier de siège issu d’un accord entre Schneider et Poutilov, livré à l’armée française à partir d’août 1915, puis monté sur l’affût-chenilles Saint-Chamond.',
+    sources: [en('Mortier 280 mm TR de Schneider sur affût-chenilles St Chamond')] },
   gpf194: { name: 'Canon de 194 mm GPF', kind: 'canon', year: 1918, designed: '1918', produced: '1918–1919', served: '1920–1942', users: 'France, Italie, Allemagne', nation: 'France', calibre: '194 mm', mass: '29 600 kg', barrel: '42 calibres (6,57 m)', velocity: '640 m/s (725 à partir de 1921)', range: '18 300 m (20 800 à partir de 1921)',
     history: 'Dérivé du 155 mm GPF et dessiné par Louis Filloux, monté sur le premier canon automoteur chenillé français.',
     sources: [en('Canon de 194 GPF')] },
@@ -128,8 +141,8 @@ export const MOUNTS = {
   ev4: [['mg08', 3, 'tourelle tournante et trappes ; une source en compte deux en batterie et une de réserve']],
   a5p: [['mg08', 3, 'à déplacer entre dix trappes ; MG 08 ou MG 15nA']],
   pgAC: [['sa18', 1, 'pivot sous bouclier']], pgAM: [['hotchkiss8', 1, 'sur le pivot du canon']],
-  c2: [['c75', 1, 'tourelle avant'], ['hotchkiss8', 4, '3 en rotule (avant et flancs), 1 en tourelle arrière']],
-  c2bis: [['ob155', 1, 'tourelle avant, site −5° à +20°'], ['hotchkiss8', 1, 'tourelle arrière']], c2L: [['c75', 1, 'tourelle avant'], ['hotchkiss8', 4, '3 en rotule (avant et flancs), 1 en tourelle arrière']], 
+  c2: [['c75', 1, 'tourelle avant'], ['hotchkiss8T', 4, '3 en rotule (avant et flancs), 1 en tourelle arrière']],
+  c2bis: [['ob155', 1, 'tourelle avant, site −5° à +20°'], ['hotchkiss8T', 1, 'tourelle arrière']], c2L: [['c75', 1, 'tourelle avant'], ['hotchkiss8T', 4, '3 en rotule (avant et flancs), 1 en tourelle arrière']], 
   auPut: [['maxim1910', 2, 'une par tourelle']], auKeg: [['maxim1910', 2, 'une par tourelle']], 
   au2: [['maxim1910', 2, 'une par tourelle']], au3: [['maxim1910', 2, 'une par tourelle']], 
   min14: [['hotchkiss303', 1, 'modèle 1909 ; calibre de cette version non précisé par la source']], min37: [['sa18', 1]], 
@@ -144,11 +157,11 @@ export const MOUNTS = {
   'mark5-male': [['sixShort', 2], ['hotchkiss303', 4]], 'mark5-femelle': [['hotchkiss303', 6]],
   'mk5s-male': [['sixShort', 2], ['hotchkiss303', 4]], 'mk5s-femelle': [['hotchkiss303', 6]],
   mk8: [['sixShort', 2], ['hotchkiss303', 7, 'version britannique']], mkD: [['lewis', 5]],
-  medB: [['hotchkiss303', 4]], whip: [['hotchkiss303', 4]],
-  sch: [['bs75', 1, '60° en direction, site −10° à +30°'], ['hotchkiss8', 2, '106° en direction, site −45° à +20°']],
-  sc1: [['tr75', 1], ['hotchkiss8', 4]], sc2: [['c75', 1, '6° en direction : au-delà, tout le char pivote'], ['hotchkiss8', 4]],
-  scA: [['gpf194', 1, '55° en direction, site 0° à +40°']],
-  ftR: [['hotchkiss8', 1, ft]], ftOm: [['hotchkiss8', 1, ft]], ftGm: [['hotchkiss8', 1, ft]],
+  medB: [['hotchkiss303', 4]], medC: [['hotchkiss303', 4]], whip: [['hotchkiss303', 4]],
+  sch: [['bs75', 1, '60° en direction, site −10° à +30°'], ['hotchkiss8T', 2, '106° en direction, site −45° à +20°']],
+  sc1: [['tr75', 1], ['hotchkiss8T', 4]], sc2: [['c75', 1, '6° en direction : au-delà, tout le char pivote'], ['hotchkiss8T', 4]],
+  scA: [['gpf194', 1, 'fixe en direction (le véhicule pivote), site 0° à +40°']], sc220: [['ob220', 1, 'site jusqu’à +60°']], sc280: [['mo280', 1, 'site +10° à +60°']],
+  ftR: [['hotchkiss8T', 1, ft]], ftOm: [['hotchkiss8T', 1, ft]], ftGm: [['hotchkiss8T', 1, ft]],
   ftOc: [['sa18', 1, ft]], ftGc: [['sa18', 1, ft]], ft75: [['bs75', 1]], ft75c: [['bs75', 1]], ft31: [['mac31', 1, ft]],
   t18: [['hps', 1, 'tourelle, 35° en direction, site −8° à +30°'], ['fedorov', 1, 'jumelée, en rotule'], ['dt', 1, 'remplace la Fedorov à partir du modèle 1929']], su18: [['c76', 1]],
   // mg08 : seul un court tronçon dépasse du sabord sur ces châssis — le mantelet greffé sur la fiche doit donc
@@ -157,7 +170,7 @@ export const MOUNTS = {
   a7F: [['mg08', 8, '', .12]], a7U: [['nordenfelt57', 2], ['mg0815', 4, 'nombre incertain : les sources donnent 3 ou 4']],
   kw: [['kw77', 4, 'prévus : dans chaque nacelle, l’un vers l’avant, l’autre vers l’arrière'], ['mg08', 7, '', .12]], obs: [['mg08', 2]],
   lk2: [['kspm14', 1, 'tourelle (version suédoise Strv m/21)']],
-  fi2: [['c65', 1], ['revelli', 7, 'environ 110° pour chacune des quatre mitrailleuses d’angle']],
+  fi2: [['c65', 1], ['revelli', 7, '±50° en direction et −5° à +20° en site pour chacune (environ 110° pour les quatre d’angle)']],
   f21: [['revelli', 2]], f30: [['vt37', 1, '360° (tourelle), site −10° à +20°']], tsar: [['tsar76', 2, 'prévus, montage non attesté'], ['maxim1910']]
 };
 
@@ -172,4 +185,44 @@ const DEFAULT = { mg: [['a7', 'mg08'], ['lk', 'mg08'], ['kw', 'mg08'], ['obs', '
 export function loadout(m, male) {
   const named = kind => mounts(m, male).find(([id]) => WEAPONS[id].kind === kind)?.[0] || DEFAULT[kind].find(([prefix]) => m.startsWith(prefix))[1];
   return { mg: named('mg'), canon: named('canon') };
+}
+
+// Débattement par rapport à la position dessinée, en degrés : [min, max], 0 = pas de mouvement propre (c'est la tourelle qui pointe).
+// Seules les valeurs déjà citées dans MOUNTS sont reprises ; « 60° en direction » est lu comme ±30°. null = valeur logique par défaut.
+const ftArc = pitch => ({ yaw: 0, pitch });
+const ARCS = {
+  ford3: { marlin: { yaw: [-10.5, 10.5] } },
+  // sept Revelli en rotule : 50° de chaque côté, site −5° à +20° (panzerserra.blogspot.com, févr. 2023)
+  fi2: { revelli: { yaw: [-50, 50], pitch: [-5, 20] } },
+  'mk4-male': { sixShort: { yaw: [-50, 50] } },
+  sch: { bs75: { yaw: [-30, 30], pitch: [-10, 30] }, hotchkiss8T: { yaw: [-53, 53], pitch: [-45, 20] } },
+  sc2: { c75: { yaw: [-3, 3] } },
+  // pièces sur tourillons horizontaux de l'affût-chenilles : fixes en direction, elles ne font que se lever
+  // (une ancienne note parlait de 55° en direction ; l'affût n'oriente pas la pièce : tout le véhicule pivote)
+  scA: { gpf194: { yaw: 0, pitch: [0, 40] } },
+  sc220: { ob220: { yaw: 0, pitch: [null, 60] } }, sc280: { mo280: { yaw: 0, pitch: [10, 60] } },
+  c2bis: { ob155: { yaw: 0, pitch: [-5, 20] } },
+  t18: { hps: { yaw: [-17.5, 17.5], pitch: [-8, 30] } },
+  f30: { vt37: { yaw: 0, pitch: [-10, 20] } },
+  ftR: { hotchkiss8T: ftArc([-20, 35]) }, ftOm: { hotchkiss8T: ftArc([-20, 35]) }, ftGm: { hotchkiss8T: ftArc([-20, 35]) },
+  ftOc: { sa18: ftArc([-20, 35]) }, ftGc: { sa18: ftArc([-20, 35]) }, ft31: { mac31: ftArc([-20, 35]) }
+};
+// Débattements déduits par analogie avec un montage identique et sourcé (étiquetés « logique »)
+const SPONSON = { yaw: [-50, 50] }; // les canons de 6 livres en sponson des Mark : 100° au total d'après le Mark IV
+const ANALOG = {
+  'mk1-male': { sixLong: SPONSON }, 'mk2-male': { sixLong: SPONSON }, 'mk3-male': { sixLong: SPONSON },
+  'mark5-male': { sixShort: SPONSON }, 'mk5s-male': { sixShort: SPONSON }, mk8: { sixShort: SPONSON },
+  sc1: { tr75: { yaw: [-3, 3] } },  // même montage que le Saint-Chamond M2 : au-delà, tout le char pivote
+  gc1: { bl6: { yaw: 0, pitch: [null, 45] } } // obusier sur sa plate-forme, tourillons sur axe horizontal : il se lève, la direction se prend avec le véhicule
+};
+// Sans source : rotule de mitrailleuse ou masque de canon, valeurs plausibles
+const LOGIC = { mg: { yaw: [-20, 20], pitch: [-10, 20] }, canon: { yaw: [-10, 10], pitch: [-5, 20] } };
+export function arc(m, male, id) {
+  const pick = table => (table[`${m}-${male ? 'male' : 'femelle'}`] || table[m] || {})[id], sourced = pick(ARCS) || {}, analog = pick(ANALOG) || {}, out = {};
+  for (const axis of ['yaw', 'pitch']) {
+    const v = sourced[axis] ?? analog[axis], fromSource = sourced[axis] !== undefined;
+    out[axis] = v === 0 ? null : (v || [null, null]).map((x, i) => x ?? LOGIC[WEAPONS[id].kind][axis][i]);
+    out[axis + 'Src'] = v === 0 ? '' : !v || !fromSource ? 'logique' : v.every(x => x != null) ? 'historique' : 'en partie logique';
+  }
+  return out;
 }

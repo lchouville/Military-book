@@ -1,11 +1,38 @@
 // Géométrie des modèles 3D (récupérée de l'artefact « Chars en 3D »).
-import { EXTRA } from '../data/tanks.js';
-import { loadout } from '../data/weapons.js';
+import { EXTRA, INFO, nation } from '../data/tanks.js';
+import { uniform } from '../data/uniforms.js';
+import { loadout, arc, WEAPONS } from '../data/weapons.js';
 import { ARMS3D } from '../data/arms3d.js';
+import { clearance } from './clearance.js';
 
 const P=(x,y,z)=>[x-720,260-y,z];
 const faces=[];
 let move=[0,0,0];
+// Articulations du modèle en cours : une face porte la liste des joints qui la déplacent, du plus intérieur au plus extérieur
+let JOINTS=[],KEY='',MALE=false;
+const tag=(from,j)=>{for(const f of faces.slice(from))f.rig=[...(f.rig||[]),j];JOINTS.push(j)};
+// Tourelle ou coupole : tourne autour d'un axe vertical passant par pivot
+// Élément qui bascule d'avant en arrière autour d'un axe horizontal
+const tilt=(from,label,pivot,pitch,src)=>{if(KEY)tag(from,{id:JOINTS.length,label,pivot,axis:[0,0,1],yaw:null,pitch,src})};
+const srcOf=j=>[j.yaw&&j.yawSrc,j.pitch&&j.pitchSrc].filter(Boolean).join(' / ');
+const turn=(from,label,pivot,yaw,src)=>{
+  // Une arme prise dans sa tourelle (canon ou mitrailleuse sous mantelet) ne peut que se lever : c'est la tourelle qui la dirige (sauf débattement sourcé)
+  // Elle garde un lien `carrier` vers la tourelle : sa direction est celle de la tourelle (amplitude comprise)
+  if(!KEY)return;
+  const t={id:JOINTS.length,label,pivot,axis:[0,0,1],yaw,pitch:null,src};
+  for(const j of new Set(faces.slice(from).flatMap(f=>f.rig||[])))if(j.weapon){
+    if(j.yaw&&j.yawSrc==='logique'){j.yaw=null;j.src=srcOf(j)}
+    if(!j.yaw&&!j.carrier)j.carrier=t;
+  }
+  tag(from,t)};
+// Arme : pivote autour de sa rotule, dir = sens du tube
+function aim(from,id,pivot,dir){
+  if(!KEY)return;
+  const a=arc(KEY,MALE,id),h=Math.hypot(dir[0],dir[2])||1;
+  if(!a.yaw&&!a.pitch)return; // arme embarquée ou calée : aucun mouvement propre
+  tag(from,{id:JOINTS.length,label:WEAPONS[id].name,weapon:id,pivot,rest:Math.atan2(dir[1],h)*180/Math.PI,axis:cross([dir[0]/h,0,dir[2]/h],[0,1,0]),yaw:a.yaw,pitch:a.pitch,yawSrc:a.yawSrc,pitchSrc:a.pitchSrc,
+    src:[a.yaw&&a.yawSrc,a.pitch&&a.pitchSrc].filter(Boolean).join(' / ')});
+}
 const part=(x,y,z)=>{move=[x,y,z]};
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -15,6 +42,7 @@ let piece=0;
 let armSeq=0; // identifiant d'exemplaire d'arme : un véhicule qui en porte plusieurs ne doit en isoler qu'un
 function solid(A,B,color,o={}){
   const own=++piece; // pièce d'origine : le contour extérieur se trace autour d'elle, pas autour de chaque face
+  const wind=o.cap===FRAME?Math.sign(A.reduce((t,p,i)=>{const q=A[(i+1)%A.length];return t+p[0]*q[1]-q[0]*p[1]},0)):0; // sens de la chenille
   const all=[...A,...B],c=[0,1,2].map(i=>all.reduce((s,p)=>s+p[i],0)/all.length);
   const add=(pts,col,edge)=>{
     let n=[0,0,0];
@@ -22,7 +50,7 @@ function solid(A,B,color,o={}){
     const l=Math.hypot(...n);if(l<1e-6)return;
     n=n.map(v=>v/l);
     if(dot(n,sub(pts[0],c))<0)n=n.map(v=>-v);
-    faces.push({pts,n,d:dot(n,pts[0]),color:col,piece:own,move,track:o.cap===FRAME?(pts===A||pts===B?'cap':'pad'):o.cap===WOOD&&(pts===A||pts===B)?'spokes':'',edge:edge||pts.map(()=>true)});
+    faces.push({pts,n,d:dot(n,pts[0]),color:col,piece:own,move,wind,track:o.cap===FRAME?(pts===A||pts===B?'cap':'pad'):o.cap===WOOD&&(pts===A||pts===B)?'spokes':'',edge:edge||pts.map(()=>true)});
   };
   A.forEach((p,i)=>{
     if(o.skip&&o.skip.includes(i))return;
@@ -132,45 +160,64 @@ const SHAPES={
   nordenfelt57:[[0,.5,1.1],[.5,.93,.7],[.93,1,.9]],
   ob155:[[0,.55,1.35],[.55,.9,1.15],[.9,1,1.3]],
   gpf194:[[0,.3,1.4],[.3,.65,1],[.65,1,.75]],
+  ob220:[[0,.4,1.4],[.4,.8,1.1],[.8,1,.8]],mo280:[[0,.4,1.4],[.4,.8,1.2],[.8,1,.9]],
   bl6:[[0,.55,1.45],[.55,1,1.75]],
   bl60:[[0,.5,.95],[.5,.94,1.3],[.94,1,1.5]]
 };
-const RECUPERATOR=['c75','nordenfelt57','sixShort','tr75']; // cylindre de frein sous le tube
+const RECUPERATOR=['sa18','c75','nordenfelt57','sixShort','tr75']; // cylindre de frein sous le tube
+SHAPES.hotchkiss8T=SHAPES.hotchkiss8;SHAPES.hotchkiss1909=SHAPES.hotchkiss303;
 let ARMS={mg:'hotchkiss303',canon:'sixShort'};
 // Cylindre à 8 pans entre deux points, en coordonnées du modèle
-function rod(a,b,r,col){
+function rod(a,b,r,col,r2=r,n=8){
   let d=sub(b,a);const l=Math.hypot(...d);d=d.map(v=>v/l);
   let u=cross(d,Math.abs(d[1])>.9?[1,0,0]:[0,1,0]);const m=Math.hypot(...u);u=u.map(v=>v/m);
   const w=cross(d,u);
-  const ring=p=>circle(1,8,(c,s)=>p.map((v,i)=>v+r*(c*u[i]+s*w[i])));
+  const ring=(p,q)=>circle(1,n,(c,s)=>p.map((v,i)=>v+q*(c*u[i]+s*w[i])));
   const from=faces.length;
-  solid(ring(a),ring(b),col);
-  for(const f of faces.slice(from))f.edge=f.edge.map((e,i)=>e&&i%2===0); // pas de trait le long du tube, seulement aux jonctions
+  solid(ring(a,r),ring(b,r2),col);
+  if(n===8)for(const f of faces.slice(from))f.edge=f.edge.map((e,i)=>e&&i%2===0); // pas de trait le long du tube, seulement aux jonctions
+
 }
 // Arme depuis la rotule « base » vers la direction « dir » (repère du modèle), longueur L, calibre de dessin R
+let WLOG=[];
 function weapon(id,base,dir,L,R){
   const l=Math.hypot(...dir),d=dir.map(v=>v/l),at=(t,dy=0)=>base.map((v,i)=>v+d[i]*L*t+(i===1?dy:0)),from=faces.length,seq=++armSeq;
   const mountFrom=faces.length;
-  rod(at(-.02),at(.12),R*1.7,BELT);                                  // rotule ou masque
+  rod(at(-.03),at(.02),R*1.25,BELT);rod(at(.02),at(.08),R*1.7,BELT);rod(at(.08),at(.13),R*1.3,BELT); // rotule en bulbe : bague, boule, collet
   for(const f of faces.slice(mountFrom))f.armMount=true;
   for(const [from,to,r,dy=0] of SHAPES[id])rod(at(from,dy),at(to,dy),R*r,GUN);
   if(id==='lewis')rod(at(.22,R*.9),at(.22,R*1.6),R*1.7,BELT);       // chargeur tambour
   if(RECUPERATOR.includes(id))rod(at(.08,-R*1.15),at(.45,-R*1.15),R*.55,BELT);
-  const back=d.map(v=>-v);                                           // armDir : toujours bouche → arrière, comme fullWeapon
-  for(const f of faces.slice(from)){f.arm=true;f.armId=id;f.armSeq=seq;f.armDir=back}  // aucun détail peint ne se pose sur une arme
+  const back=d.map(v=>-v);for(const f of faces.slice(from)){f.arm=true;f.armId=id;f.armSeq=seq;f.armDir=back}                        // aucun détail peint ne se pose sur une arme
+  if(KEY)WLOG.push({id,base,d,L,R,face:faces[from]}); // face : sa liste d'articulations (arme puis tourelle) sert à la partie vue de l'intérieur
+  const pv=at(.05);aim(from,id,pv,d);                                 // centre de la rotule
+  const j=JOINTS[JOINTS.length-1];if(j&&j.pivot===pv)j.mount={base,d,R:R*1.7,dp:L*.05}; // sert à percer l'embrasure dans la plaque
 }
 // Arme entière entre sa bouche et son point le plus en arrière (repère du modèle, plan vertical)
-function fullWeapon(id,muzzle,rear){
+// anchor : point où poser l'axe des tourillons dessinés (la pièce entière est décalée jusqu'à lui)
+// behind : n'ajoute que les éléments situés derrière cette abscisse (cm depuis la bouche) : la partie que l'arme déjà en place ne montre pas
+let NOBELT=false;   // vrai dans les scènes avec tireurs : elles dessinent leur propre bande
+function fullWeapon(id,muzzle,rear,pivot,anchor,behind){
   const from=faces.length,seq=++armSeq,parts=ARMS3D[id],ends=parts.flatMap(([kind,a,b])=>kind==='t'?[b]:kind==='s'?[a[0],b[0]]:a.map(q=>q[0]));
-  const d=sub(rear,muzzle),l=Math.hypot(...d),k=l/Math.max(...ends),u=d.map(v=>v/l),v=[-u[1],u[0],0].map(n=>u[0]<0?-n:n);
-  const at=(x,y,z)=>muzzle.map((m,i)=>m+k*(x*u[i]+y*v[i]+(i===2?z:0)));
+  const d=sub(rear,muzzle),l=Math.hypot(...d),k=l/Math.max(...ends),u=d.map(v=>v/l),vv=sub([0,1,0],u.map(n=>n*u[1])),v=vv.map(n=>n/(Math.hypot(...vv)||1)),w=u[0]>1e-6?cross(u,v):cross(v,u); // côté : +z pour toute arme dans un plan vertical x-y, comme avant
+  const at=(x,y,z)=>muzzle.map((m,i)=>m+k*(x*u[i]+y*v[i]+z*w[i]));
   const COL={steel:GUN,dark:BELT,wood:WOOD,brass:[176,142,70]};
-  for(const [kind,a,b,c,y,z,m] of parts){
+  for(let [kind,a,b,c,y,z,m] of parts){
+    if(NOBELT&&z==='belt')continue;
+    if(behind!==undefined){
+      const mid=kind==='t'?(a+b)/2:kind==='s'?(a[0]+b[0])/2:a.reduce((t,q)=>t+q[0],0)/a.length;
+      if(kind==='t'){if(b<=behind)continue;a=Math.max(a,behind)}else if(mid<behind)continue;
+    }
     if(kind==='t')rod(at(a,y,z),at(b,y,z),c*k,COL[m]);
     else if(kind==='s')rod(at(...a),at(...b),c*k,COL[c===undefined?'steel':y]);
     else solid(a.map(([x,h])=>at(x,h,c-b)),a.map(([x,h])=>at(x,h,c+b)),COL[y]);
   }
-  for(const f of faces.slice(from)){f.arm=true;f.armId=id;f.armSeq=seq;f.armDir=u}
+  for(const f of faces.slice(from)){f.arm=true;f.armId=id;f.armSeq=seq;f.armDir=d.map(v=>-v)}
+  // Pivot : l'axe des tourillons dessinés ; sans tourillons (mitrailleuse), à 40 % de la longueur depuis la bouche
+  const tr=parts.find(([kind,a,b])=>kind==='s'&&a[0]===b[0]&&a[1]===b[1]&&a[2]===-b[2]);
+  const p0=pivot||(tr?at(tr[1][0],tr[1][1],0):muzzle.map((m,i)=>m+d[i]*.4));
+  if(anchor){const shift=sub(anchor,p0);for(const f of faces.slice(from)){f.pts=f.pts.map(p=>p.map((v,i)=>v+shift[i]));f.d=dot(f.n,f.pts[0])}}
+  aim(from,id,anchor||p0,d.map(v=>-v));
 }
 const AXIS=(axis,len)=>axis===0?[Math.sign(len),0,0]:[0,0,Math.sign(len)];
 // Mitrailleuse et canon, en coordonnées « plan » : axis 0 = x, 2 = z ; le signe de len donne le sens
@@ -324,8 +371,8 @@ function buildFT(m){
     for(let i=0;i<top.length-1;i++)solid(ring(top[i]),ring(top[i+1]),HULL,{noA:i>0,noB:i<top.length-2});
     part(120,420,0);prof([[414,18],[424,18],[584,126],[574,130]],-13,13,HULL2);        // volet arrière en long
     // Tourelleau d'observation
-    part(0,620,0);
-    lathe(362,12,25,37,-18,29,HULL);lathe(362,12,-18,34,-25,33,HULL2);lathe(362,12,-25,33,-34,15,HULL);
+    const q1=faces.length;part(0,620,0);
+    lathe(362,12,25,37,-18,29,HULL);lathe(362,12,-18,34,-25,33,HULL2);lathe(362,12,-25,33,-34,15,HULL);turn(q1,'Tourelleau d\'observation',C(362,0,0),[-180,180],'logique');
     // Rotule, canon et son frein au-dessus
     part(-230,200,0);drum(70,96,147,0,29,HULL2);drum(62,72,147,0,20,HULL2);
     part(-420,200,0);drum(32,70,136,0,6,GUN);
@@ -335,11 +382,11 @@ function buildFT(m){
     const low=[[178,-35],[178,35],[215,80],[300,80],[316,50],[316,-50],[300,-80],[215,-80]];
     const high=[[205,-30],[205,30],[228,66],[296,66],[308,42],[308,-42],[296,-66],[228,-66]];
     part(0,230,0);lathe(250,24,123,72,118,72,HULL2);
-    part(0,340,0);solid(low.map(([x,z])=>C(x,118,z)),high.map(([x,z])=>C(x,27,z)),HULL);
+    const q2=faces.length;part(0,340,0);solid(low.map(([x,z])=>C(x,118,z)),high.map(([x,z])=>C(x,27,z)),HULL);
     part(0,560,0);lathe(268,12,27,24,20,20,HULL2);
     part(-280,340,0);drum(176,200,88,-18,23,HULL2);
     part(-420,340,0);drum(132,182,66,-18,7,GUN);
-    weapon(ARMS.canon,P(gx(178),gy(90),-18*FTK),[-1,0,0],gx(50),19);
+    weapon(ARMS.canon,P(gx(178),gy(90),-18*FTK),[-1,0,0],gx(50),19);turn(q2,'Tourelle',C(247,0,0),[-180,180],'logique');
   }else if(tsf){
     const block=(x0,x1,y0,y1,z0,z1)=>{const q=[[x0,z0],[x0,z1],[x1,z1],[x1,z0]];solid(q.map(([x,z])=>C(x,y0,z)),q.map(([x,z])=>C(x,y1,z)),HULL)};
     const round=(r,y0,y1,col)=>solid(circle(r,16,(u,v)=>C(300+u,y0,42+v)),circle(r*.86,16,(u,v)=>C(300+u,y1,42+v)),col);
@@ -350,16 +397,18 @@ function buildFT(m){
     const round=m==='ftR',girod=m[2]==='G'||m==='ft31',n=round?20:girod?24:8,R=round?75:girod?76:80;
     part(0,230,0);lathe(258,24,123,76,118,76,HULL2);
     part(0,340,0);
-    const cast=faces.length;
+    const cast=faces.length,t0=cast;
     if(girod){lathe(258,n,118,R,90,R-5,HULL,{noB:true});lathe(258,n,90,R-5,52,52,HULL)}
     else{lathe(258,n,118,R,64,R*.76,HULL,{noB:true});lathe(258,n,64,R*.76,50,R*.6,HULL,{noA:true})}
     if(round||girod)smooth(cast);
     // Tourelleau « champignon », décalé vers l'arrière
+    const c0=faces.length;
     part(0,560,0);
     lathe(277,16,girod?52:50,31,37,31,HULL2);
     const dome=faces.length;
     lathe(277,16,37,36,27,35,HULL,{noB:true});lathe(277,16,27,35,18,30,HULL,{noA:true,noB:true});lathe(277,16,18,30,12,16,HULL,{noA:true});
     smooth(dome,true);
+    turn(c0,'Coupole',C(277,0,0),[-180,180],'logique');
     // Masque et armement
     const front=girod?186:182;
     part(-280,340,0);
@@ -369,6 +418,8 @@ function buildFT(m){
     const muzzle=us?front-8:front+4;
     if(gunType==='canon')cannon(gx(muzzle),gy(92),0,140);
     else if(gunType)gun(gx(muzzle),gy(92),0,0,-140);
+    const turretEnd=()=>turn(t0,'Tourelle',C(258,0,0),[-180,180],m[0]==='f'?'historique':'logique');
+    if(m!=='ftProj')turretEnd();
     if(m==='ftProj'){
       // Mât en treillis posé sur la tourelle, sa tête (détail du profil), projecteur et coffre sur la queue
       const bar=(a,b,r=4)=>rod(C(...a),C(...b),r*FTK,BELT);
@@ -385,6 +436,7 @@ function buildFT(m){
       prof([[232,-400],[280,-400],[308,-416],[280,-432],[232,-432]],-14,14,HULL);
       bar([255,-432,0],[255,-448,0],4);
       prof([[218,-455],[290,-455],[290,-447],[218,-447]],-7,7,HULL2);
+      turretEnd();
       part(420,260,0);
       prof([[605,150],[642,150],[642,172],[605,172]],-24,24,HULL2);
       solid(circle(26,14,(u,v)=>C(668+u,134+v,-20)),circle(26,14,(u,v)=>C(668+u,134+v,20)),HULL);
@@ -394,7 +446,9 @@ function buildFT(m){
   return faces.splice(0);
 }
 // Train de roulement du FT dessiné sur le flanc de chaque chenille, relatif à son contour
-function ftRunningGear(f,add,solidIdler){
+function ftRunningGear(f,put,solidIdler){
+  let spin=null;
+  const add=(b,pts,color,line)=>put(b,pts,color,line,spin&&{spin});
   const xs=f.pts.map(p=>p[0]),ys=f.pts.map(p=>p[1]),z=f.pts[0][2];
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const at=([x,y])=>[x0+(x-14)/521*(x1-x0),y1-(y-170)/164*(y1-y0),z];
@@ -411,10 +465,13 @@ function ftRunningGear(f,add,solidIdler){
   for(const x of [138,167,250,280,323,353,394,423]){disc(x,311,12,METAL,12);disc(x,311,4,SLOT,8,false)} // bogies
   poly([[52,258],[398,257],[398,268],[381,281],[398,296],[404,303],[126,303],[58,276]],FRAME);        // flasque
   for(const x of [150,200,250,300,350])disc(x,297,2.5,SLOT,6,false);
+  spin=[...at([86,246]).slice(0,2),60*(x1-x0)/521];
   disc(86,246,60,METAL,26);disc(86,246,52,PAD,26);disc(86,246,34,METAL,18);    // roue folle
   if(!solidIdler)for(let k=0;k<8;k++){const a=k*Math.PI/4+.35;disc(86+43*Math.cos(a),246+43*Math.sin(a),6,SLOT,8)}
   disc(86,246,11,FRAME,10);disc(86,246,4,SLOT,8,false);
+  spin=null;
   poly([[86,241],[214,241],[214,249],[86,249]],FRAME);                          // tendeur
+  spin=[...at([486,261]).slice(0,2),44*(x1-x0)/521];
   poly(circle(1,28,(u,v)=>[u,v]).map(([u,v],i)=>[486+u*(i%2?36:44),261+v*(i%2?36:44)]),METAL); // barbotin
   disc(486,261,30,SLOT,20);
   for(let k=0;k<6;k++){const a=k*Math.PI/3,c=Math.cos(a),s=Math.sin(a);poly([[486-s*4,261+c*4],[486+c*32-s*3,261+s*32+c*3],[486+c*32+s*3,261+s*32-c*3],[486+s*4,261-c*4]],METAL,false)}
@@ -618,10 +675,10 @@ function planLK(){
   part(0,230,0);
   const m=(x,w,t,b)=>[x,w,w,t,b];
   k.loft([m(432,42,106,166),m(442,50,79,167),m(468,60,77,170),m(568,60,77,177),m(590,57,100,180),m(622,48,170,182)],HULL);
-  part(0,470,0);
+  const r1=faces.length;part(0,470,0);
   k.lathe(522,10,77,45,50,44,HULL);k.lathe(522,10,50,44,43,40,HULL2);
   k.lathe(540,12,43,26,32,25,HULL);
-  part(-300,470,0);k.gunTo([481,64,0],[447,64,0],4);
+  part(-300,470,0);k.gunTo([481,64,0],[447,64,0],4);turn(r1,'Tourelle',k.at(522,0,0),[-180,180],'logique');
   part(330,0,0);k.prof([[612,166],[663,174],[663,178],[606,186]],-9,9,BELT);
   return faces.splice(0);
 }
@@ -644,7 +701,7 @@ function planFiat(canon){
   part(420,60,0);k.prof([[1108,436],[1230,455],[1220,500],[1100,492]],-66,66,HULL);
   k.seg([1215,555,-66],[1215,555,66],9,BELT);k.seg([1150,605,-66],[1150,605,66],9,BELT);
   // Tourelle octogonale et tourelleau décalé à gauche
-  part(0,380,0);
+  const r2=faces.length;part(0,380,0);
   const base=[[375,-45],[420,-125],[515,-150],[610,-120],[678,-45],[678,45],[610,120],[515,150],[420,125],[375,45]];
   k.slab(base,382,base.map(([x,z])=>[532+(x-532)*.85,z*.86]),232,HULL);
   part(0,560,0);round(573,48,48,232,48,196,HULL2);const dome=faces.length;round(573,48,66,196,60,184,HULL);round(573,48,60,184,40,172,HULL);round(573,48,40,172,16,167,HULL);
@@ -659,17 +716,21 @@ function planFiat(canon){
     k.prof([[368,288],[396,286],[397,348],[370,348]],-48,48,HULL2);
     for(const z of [-20,20])k.gunTo([374,319,z],[226,319,z],8.5);
   }
+  turn(r2,'Tourelle',k.at(527,0,0),[-180,180],canon?'historique':'logique');
   return faces.splice(0);
 }
 
 // ---- Automitrailleuses : roue commune (pneu, puis jante peinte sur ses deux faces) ----
-function roadWheel(k,x,y,r,z0,z1,style){
+let WHEELS=[];
+function roadWheel(k,x,y,r,z0,z1,style,spare){
   const from=faces.length,ring=z=>circle(r,24,(u,v)=>k.at(x+u,y+v,z));
   solid(ring(z0),ring(z1),BELT);
-  for(const f of faces.slice(from))if(f.pts.length===24)f.wheel=style;
+  for(const f of faces.slice(from))if(f.pts.length===24){f.wheel=style;f.spare=spare}
+  WHEELS.push({faces:faces.slice(from),spare});
 }
-function wheelDecor(f,add){
+function wheelDecor(f,put){
   const [cx,cy]=[0,1].map(i=>f.pts.reduce((t,p)=>t+p[i],0)/f.pts.length),z=f.pts[0][2],r=Math.hypot(f.pts[0][0]-cx,f.pts[0][1]-cy);
+  const add=(b,pts,color,line)=>put(b,pts,color,line,f.spare?undefined:{spin:[cx,cy,r]});
   const disc=(q,color,dx=0,dy=0,n=24,line=true)=>add(f,ngon(r*q,n).map(([u,v])=>[cx+dx+u,cy+dy+v,z]),color,line);
   if(f.wheel==='disc'){
     disc(.8,METAL);disc(.72,HULL);
@@ -681,8 +742,9 @@ function wheelDecor(f,add){
     for(let i=0;i<12;i++){const a=i*Math.PI/6,c=Math.cos(a),n=Math.sin(a),w=r*.07;add(f,[[cx-w*n,cy+w*c,z],[cx+r*.73*c-w*n*.6,cy+r*.73*n+w*c*.6,z],[cx+r*.73*c+w*n*.6,cy+r*.73*n-w*c*.6,z],[cx+w*n,cy-w*c,z]],spoke,false)}
     disc(.24,spoke);disc(.1,SLOT);
   }else{ // fils
-    disc(.8,SLOT);disc(.72,PAD);
-    for(let i=0;i<16;i++){const a=i*Math.PI/8,c=Math.cos(a),n=Math.sin(a),w=r*.018;add(f,[[cx-w*n,cy+w*c,z],[cx+r*.73*c,cy+r*.73*n,z],[cx+w*n,cy-w*c,z]],SLOT,false)}
+    // roue à fils : le fond est vide (on voit à travers), les rayons fins sont clairs, deux fois plus nombreux, décalés comme des fils croisés
+    disc(.8,SLOT);disc(.72,HOLE);
+    for(let i=0;i<32;i++){const a=i*Math.PI/16,c=Math.cos(a),n=Math.sin(a),w=r*.012,off=i%2?.1:-.1;add(f,[[cx-w*n+off*r*.2*c,cy+w*c+off*r*.2*n,z],[cx+r*.73*c,cy+r*.73*n,z],[cx+w*n+off*r*.2*c,cy-w*c+off*r*.2*n,z]],METAL,false)}
     disc(.22,METAL);disc(.08,SLOT);
   }
 }
@@ -709,7 +771,7 @@ function planRolls(v){
   for(const s of [-1,1]){
     part(0,0,s*190);roadWheel(k,210,492,115,s*176,s*222,style);
     roadWheel(k,1166,488,115,s*160,s*196,style);roadWheel(k,1166,488,115,s*204,s*240,style);  // roues arrière jumelées
-    part(0,0,s*320);roadWheel(k,800,old?345:340,115,s*180,s*220,style);                       // roues de secours
+    part(0,0,s*320);roadWheel(k,800,old?345:340,115,s*180,s*220,style,true);                       // roues de secours
   }
   // Radiateur blindé : deux volets en V, puis capot à arête
   part(-260,0,0);
@@ -726,14 +788,14 @@ function planRolls(v){
   const tail=[[1030,-175],[1143,0],[1030,175]];slab(tail,215,tail,184,HULL);
   prof([[1030,215],[1060,215],[1060,300],[1030,430]],-140,140,HULL2);
   // Tourelle : cylindre coupé par deux pans de toit inclinés vers les côtés
-  part(0,420,0);
+  const r3=faces.length;part(0,420,0);
   const top=old?40:22;
   admiraltyTurret(k,913,187,85,176,old?112:107,top);
   const hatch=[[835,-40],[870,-75],[960,-75],[995,-40],[995,40],[960,75],[870,75],[835,40]];
   slab(hatch,top,hatch,top-10,HULL2);
-  if(v==='rr20a'||v==='rr24'){part(0,560,0);k.lathe(935,14,top-10,58,top-52,54,HULL);k.lathe(935,14,top-52,54,top-62,30,HULL2)} // tourelleau du chef
+  if(v==='rr20a'||v==='rr24'){const rc=faces.length;part(0,560,0);k.lathe(935,14,top-10,58,top-52,54,HULL);k.lathe(935,14,top-52,54,top-62,30,HULL2);turn(rc,'Tourelleau du chef',k.at(935,0,0),[-180,180],'logique')} // tourelleau du chef
   else seg([990,top,-45],[990,top-30,-45],5,BELT);
-  part(-320,420,0);gunTo([728,106,0],[596,106,0],7);
+  part(-320,420,0);gunTo([728,106,0],[596,106,0],7);turn(r3,'Tourelle',k.at(913,0,0),[-180,180],'logique');
   // Garde-boue avant en arc, puis marchepied
   const arc=[[88,362],[140,338],[215,333],[285,352],[335,395],[378,490]];
   for(const s of [-1,1]){
@@ -791,16 +853,16 @@ function planRollsIndian(){
   prof([[1850,452],[1884,440],[2040,688],[2004,706]],-186,186,HULL2);                       // volet arrière rapporté
   part(260,0,0);prof([[1890,862],[1975,862],[1975,990],[1890,990]],-206,206,HULL2);
   // Tourelle en dôme, quatre rotules et coupole
-  part(0,420,0);
+  const r5=faces.length;part(0,420,0);
   for(const [y0,r0,y1,r1] of [[412,322,394,322],[394,314,325,308],[325,308,250,278],[250,278,190,222],[190,222,146,128]])lathe(1400,16,y0,r0,y1,r1,HULL);
-  part(0,580,0);
-  for(const [y0,r0,y1,r1] of [[146,122,126,116],[126,108,92,100],[92,100,64,74],[64,74,48,36]])lathe(1392,14,y0,r0,y1,r1,y0===146?HULL2:HULL);
+  const r4=faces.length;part(0,580,0);
+  for(const [y0,r0,y1,r1] of [[146,122,126,116],[126,108,92,100],[92,100,64,74],[64,74,48,36]])lathe(1392,14,y0,r0,y1,r1,y0===146?HULL2:HULL);turn(r4,'Coupole',k.at(1392,0,0),[-180,180],'logique');
   for(const [x,z] of [[1160,170],[1160,-170],[1600,222],[1600,-222]]){
     const d=[x-1400,z],l=Math.hypot(...d),p=q=>[1400+d[0]/l*q,300,d[1]/l*q];
     part(d[0]*.6,420,d[1]*.6);seg(p(255),p(306),55,HULL2);seg(p(306),p(318),38,HULL);
   }
   // Mitrailleuses dans les deux rotules avant
-  for(const s of [-1,1]){part(-360,420,s*80);gunTo([1112,300,s*170],[955,300,s*170],12)}
+  for(const s of [-1,1]){part(-360,420,s*80);gunTo([1112,300,s*170],[955,300,s*170],12)}turn(r5,'Tourelle',k.at(1400,0,0),[-180,180],'logique');
   for(const s of [-1,1]){
     // Garde-boue en arc, avant et arrière
     for(const arc of [[[50,830],[105,752],[175,708],[255,696],[345,714],[420,768],[482,850],[540,912]],
@@ -889,7 +951,7 @@ function planPeugeot(canon){
   const cap=[[1712,-322],[1762,-322],[1762,322],[1712,322]];slab(cap,15,cap,5,HULL);
   // Arme entière sur son pied : 4,34 px par cm
   const [id,muzzle,y,len,pivot]=canon?[ARMS.canon,1182,196,443,1408]:[ARMS.mg,1140,180,551,1440];
-  part(0,300,0);fullWeapon(id,at(muzzle,y,0),at(muzzle+len,y,0));
+  part(0,300,0);fullWeapon(id,at(muzzle,y,0),at(muzzle+len,y,0),at(pivot,y,0));
   part(0,120,0);seg([pivot,790,0],[pivot,y+62,0],22,HULL2);seg([pivot,792,0],[pivot,770,0],70,HULL2);
   for(const s of [-1,1])seg([pivot,y+62,0],[pivot,y,s*44],11,HULL2);
   // Garde-boue, et coffre sous la porte gauche seulement
@@ -938,10 +1000,10 @@ function planBussing(){
     for(let i=0;i<arc.length-1;i++){const [[a,ya],[b,yb]]=[arc[i],arc[i+1]];prof([[cx+a,ya],[cx+b,yb],[cx+b,yb+12],[cx+a,ya+12]],s*114,s*183,HULL2)}
   }
   // Tourelle, masque et mitrailleuse
-  part(0,330,0);lathe(723,20,142,124,47,124,HULL);
+  const r6=faces.length;part(0,330,0);lathe(723,20,142,124,47,124,HULL);
   prof([[575,70],[620,70],[620,108],[575,108]],-50,50,HULL2);
   for(const z of [-18,18])seg([723,47,z],[723,36,z],3,BELT);seg([723,36,-18],[723,36,18],3,BELT);
-  gunTo([600,92,0],[520,92,0],7);
+  gunTo([600,92,0],[520,92,0],7);turn(r6,'Tourelle',k.at(723,0,0),[-180,180],'logique');
   // Mitrailleuses de flanc : celle de gauche est sur le rendu, la droite est la troisième des sources
   for(const s of [-1,1]){part(0,140,s*240);prof([[795,195],[835,195],[835,229],[795,229]],s*158,s*170,HULL2);gunTo([815,212,s*150],[815,212,s*230],7)}
   // Phares aux deux bouts, marchepieds sous les portes (décalés d'un flanc à l'autre)
@@ -1026,7 +1088,7 @@ function planOberschlesien(){
        [[616,-223],[865,-223],[906,-138],[906,138],[865,223],[616,223],[575,138],[575,-138]],288,HULL);
   part(0,300,0);lathe(762,20,288,215,232,190,HULL);
   // Deux tourelles de mitrailleuse sur l'axe, à l'avant et à l'arrière
-  part(-300,300,0);lathe(562,18,412,120,262,120,HULL);lathe(562,18,262,120,248,108,HULL2);lathe(562,18,248,108,238,72,HULL2);
+  const r7=faces.length;part(-300,300,0);lathe(562,18,412,120,262,120,HULL);lathe(562,18,262,120,248,108,HULL2);lathe(562,18,248,108,238,72,HULL2);
   // Chaque mitrailleuse : masque percé sur la tourelle, manchon rond sur pivot, bouche
   const mount=(face,y,end,tip)=>{
     const d=Math.sign(end-face),from=faces.length;
@@ -1035,16 +1097,17 @@ function planOberschlesien(){
     seg([face,y,0],[end,y,0],15,HULL);seg([end-d*10,y,0],[end,y,0],18,HULL2);seg([end,y,0],[tip,y,0],6,GUN);
     seg([face+d*14,y,-21],[face+d*14,y,21],6,BELT);
     const seq=++armSeq;for(const f of faces.slice(arm)){f.arm=true;f.armId=ARMS.mg;f.armSeq=seq}
+    aim(arm,ARMS.mg,k.at(face,y,0),sub(k.at(end,y,0),k.at(face,y,0)));
   };
-  mount(442,357,342,322);
-  part(300,300,0);lathe(951,18,402,121,300,121,HULL);lathe(951,18,300,121,286,108,HULL2);lathe(951,18,286,108,276,72,HULL2);
-  mount(1072,324,1168,1186);
+  mount(442,357,342,322);turn(r7,'Tourelle avant',k.at(562,0,0),[-180,180],'logique');
+  const r8=faces.length;part(300,300,0);lathe(951,18,402,121,300,121,HULL);lathe(951,18,300,121,286,108,HULL2);lathe(951,18,286,108,276,72,HULL2);
+  mount(1072,324,1168,1186);turn(r8,'Tourelle arrière',k.at(951,0,0),[-180,180],'logique');
   // Tourelle principale, canon, volet arrière et tourelleau
-  part(0,520,0);lathe(762,20,232,183,82,183,HULL);
+  const r9=faces.length;part(0,520,0);lathe(762,20,232,183,82,183,HULL);
   prof([[566,128],[596,128],[596,228],[566,228]],-56,56,HULL2);
   gunTo([585,178,0],[425,178,0],13,true);
   prof([[938,115],[950,115],[950,220],[938,220]],-56,56,HULL2);
-  part(0,720,0);lathe(830,12,82,54,52,54,HULL);lathe(830,12,52,54,38,45,HULL);lathe(830,12,38,45,30,24,HULL2);
+  const r10=faces.length;part(0,720,0);lathe(830,12,82,54,52,54,HULL);lathe(830,12,52,54,38,45,HULL);lathe(830,12,38,45,30,24,HULL2);turn(r10,'Tourelleau',k.at(830,0,0),[-180,180],'logique');turn(r9,'Tourelle principale',k.at(762,0,0),[-180,180],'logique');
   // Extérieur d'après l'illustration : disques des roues motrices (à la place de la roue de la coupe), goulottes à boue
   const disc=Array.from({length:20},(_,i)=>[948+114*Math.cos(i*Math.PI/10),537+114*Math.sin(i*Math.PI/10)]);
   for(const s of [-1,1]){
@@ -1078,7 +1141,7 @@ function planLancia(){
     part(0,0,s*240);roadWheel(k,252,555,130,s*188,s*232,'disc');
     roadWheel(k,1172,555,130,s*160,s*205,'disc');roadWheel(k,1172,555,130,s*209,s*254,'disc');
   }
-  part(0,0,-340);for(const [a,b] of [[-157,-199],[-203,-245]])roadWheel(k,698,408,130,a,b,'disc');
+  part(0,0,-340);for(const [a,b] of [[-157,-199],[-203,-245]])roadWheel(k,698,408,130,a,b,'disc',true);
   seg([698,408,-150],[698,408,-160],40,BELT);
   prof([[700,545],[782,545],[782,592],[700,592]],-150,-95,HULL2);
   // Capot, phare, garde-boue avant
@@ -1122,12 +1185,13 @@ function planLancia(){
     for(const f of faces.slice(start))f.edge=f.edge.map((e,i)=>{const p=f.pts[i],q=f.pts[(i+1)%f.pts.length];return e&&Math.abs(p[2]-q[2])<1e-6&&rim.has(key(p))&&rim.has(key(q))&&Math.hypot(p[0]-q[0],p[1]-q[1])>1&&out.some(([x,y],j)=>j<9&&[[out[j],out[j+1]],[inn[j],inn[j+1]]].some(([m,n])=>[key(at(...m,0)),key(at(...n,0))].sort().join()===[key(p),key(q)].sort().join()))});
   }
   // Tourelle ronde à toit conique, deux mitrailleuses en avant
-  part(0,380,0);lathe(1022,24,192,208,160,208,HULL2);lathe(1022,24,160,204,52,204,HULL);lathe(1022,24,52,204,26,78,HULL);
+  const r11=faces.length;part(0,380,0);lathe(1022,24,192,208,160,208,HULL2);lathe(1022,24,160,204,52,204,HULL);lathe(1022,24,52,204,26,78,HULL);
   for(const s of [-1,1]){
     part(-240,380,s*130);
     prof([[838,64],[880,64],[880,150],[838,150]],s*92,s*146,HULL2);
     gunTo([850,126,s*118],[712,126,s*118],8);
   }
+  turn(r11,'Tourelle',k.at(1022,0,0),[-180,180],'logique');
   // La troisième mitrailleuse, en rotule à l'arrière
   part(300,100,0);seg([1470,250,0],[1492,250,0],26,HULL2);gunTo([1482,250,0],[1608,250,0],8);
   // Coffre et crochet arrière
@@ -1198,15 +1262,16 @@ function planLancia1Z(){
     const from=faces.length;
     seg([face,y,z],[end,y,z],17,BELT);seg([end,y,z],[end+26,y,z],21,METAL);seg([end,y,z],[end-20,y,z],7,GUN);
     const seq=++armSeq;for(const f of faces.slice(from)){f.arm=true;f.armId=ARMS.mg;f.armSeq=seq}
+    aim(from,ARMS.mg,k.at(face,y,z),sub(k.at(end,y,z),k.at(face,y,z)));
   };
   // Tourelle basse à deux mitrailleuses, sur sa couronne
-  part(0,420,0);lathe(1262,24,320,256,280,256,HULL2);lathe(1262,24,280,242,160,242,HULL);lathe(1262,24,160,242,133,118,HULL);
-  for(const s of [-1,1]){part(-260,420,s*140);mg(1050,238,s*140,906)}
+  const r12=faces.length;part(0,420,0);lathe(1262,24,320,256,280,256,HULL2);lathe(1262,24,280,242,160,242,HULL);lathe(1262,24,160,242,133,118,HULL);
+  for(const s of [-1,1]){part(-260,420,s*140);mg(1050,238,s*140,906)}turn(r12,'Tourelle basse',k.at(1262,0,0),[-180,180],'logique');
   // Tourelle haute à toit incliné, une mitrailleuse
-  part(0,640,0);
+  const r13=faces.length;part(0,640,0);
   const ring=y=>Array.from({length:18},(_,i)=>{const a=(i+.5)*Math.PI/9,x=1266+112*Math.cos(a);return at(x,y(x),112*Math.sin(a))});
   solid(ring(()=>135),ring(x=>Math.max(14,50-(x-1160)*.2)),HULL);
-  part(-260,640,0);mg(1160,116,0,1008);
+  part(-260,640,0);mg(1160,116,0,1008);turn(r13,'Tourelle haute',k.at(1266,0,0),[-180,180],'logique');
   // Crochet et feu arrière
   part(300,0,0);for(const s of [-1,1])seg([1740,720,s*110],[1830,725,s*110],12,BELT);
   return faces.splice(0);
@@ -1216,15 +1281,15 @@ function planLancia1Z(){
 const WH=()=>planKit(110,1795,895);
 // Tôle de garde-boue qui suit une ligne brisée
 const fender=(k,pts,z0,z1,e=14)=>{for(let i=0;i<pts.length-1;i++){const [[a,ya],[b,yb]]=[pts[i],pts[i+1]];k.prof([[a,ya],[b,yb],[b,yb+e],[a,ya+e]],z0,z1,HULL2)}};
-function planWhite(amd50){
+function planWhite(amd50,wheel='disc'){
   const k=WH(),{prof,loft,seg,gunTo,lathe,at}=k;
   part(0,-130,0);
   for(const s of [-1,1])prof([[150,700],[1780,700],[1780,735],[150,735]],s*70,s*110,BELT);
   seg([325,722,-215],[325,722,215],14,BELT);seg([1625,722,-200],[1625,722,200],16,BELT);seg([1625,722,-35],[1625,722,35],44,BELT);seg([900,745,0],[1625,722,0],13,BELT);
   prof([[1090,710],[1330,710],[1310,762],[1120,762]],-75,75,HULL2);
   for(const s of [-1,1]){
-    part(0,0,s*260);roadWheel(k,325,722,176,s*215,s*282,'disc');
-    roadWheel(k,1625,722,176,s*196,s*260,'disc');roadWheel(k,1625,722,176,s*266,s*330,'disc');
+    part(0,0,s*260);roadWheel(k,325,722,176,s*215,s*282,wheel);
+    roadWheel(k,1625,722,176,s*196,s*260,wheel);roadWheel(k,1625,722,176,s*266,s*330,wheel);
     part(0,0,s*400);
     fender(k,[[150,598],[230,533],[350,508],[440,540],[510,620],[540,745]],s*195,s*308);
     fender(k,[[1420,745],[1440,630],[1520,542],[1625,515],[1740,542],[1820,620],[1835,700]],s*175,s*356);
@@ -1250,7 +1315,7 @@ function planWhite(amd50){
   if(amd50){seg([225,412,0],[225,372,0],8,HULL2);lamp(190,362,0,40)}
   else for(const s of [-1,1]){part(-280,40,s*200);lamp(222,478,s*190,46)}
   // Tourelle : couronne, ceinture et toit en arête transversale
-  part(0,330,0);lathe(1253,24,292,272,278,272,HULL2);lathe(1253,16,280,250,196,250,HULL);
+  const r14=faces.length;part(0,330,0);lathe(1253,24,292,272,278,272,HULL2);lathe(1253,16,280,250,196,250,HULL);
   const ring=(a,b,y)=>Array.from({length:16},(_,i)=>{const t=(i+.5)*Math.PI/8;return at(1253+a*Math.cos(t),y,b*Math.sin(t))});
   solid(ring(250,250,196),ring(66,205,38),HULL);
   for(const s of [-1,1]){part(0,520,s*90);prof([[1203,28],[1303,28],[1303,38],[1203,38]],s*14,s*150,HULL2)}   // trappes du toit
@@ -1258,7 +1323,7 @@ function planWhite(amd50){
   part(-300,330,0);prof([[992,200],[1018,200],[1018,262],[992,262]],-34,34,HULL2);
   gunTo([1005,218,0],[882,218,0],14,true);
   {const from=faces.length,seq=++armSeq;seg([1005,245,0],[890,245,0],7,GUN);for(const f of faces.slice(from)){f.arm=true;f.armId=ARMS.mg;f.armSeq=seq}}
-  part(300,330,0);prof([[1488,206],[1514,206],[1514,258],[1488,258]],-30,30,HULL2);gunTo([1500,232,0],[1722,232,0],8);
+  part(300,330,0);prof([[1488,206],[1514,206],[1514,258],[1488,258]],-30,30,HULL2);gunTo([1500,232,0],[1722,232,0],8);turn(r14,'Tourelle',k.at(1253,0,0),[-180,180],'logique');
   return faces.splice(0);
 }
 // ---- Laffly-Vincennes AMD 80 : cotes en pixels de son plan ----
@@ -1292,14 +1357,14 @@ function planLaffly80(){
   const spare=(d,r)=>Array.from({length:24},(_,i)=>{const t=i*Math.PI/12;return at(1122+r*.9*Math.cos(t)+.43*d,278+r*.43*Math.cos(t)-.9*d,r*Math.sin(t))});
   solid(spare(-22,100),spare(20,100),BELT);solid(spare(20,58),spare(24,58),HULL2);
   // Tourelle à pans, décalée vers la droite
-  const T=-25,plan=(x0,x1,x2,x3,x4,a,b,c)=>[[x0,T-a],[x1,T-b],[x2,T-b],[x3,T-c],[x4,T],[x3,T+c],[x2,T+b],[x1,T+b],[x0,T+a]];
+  const r15=faces.length;const T=-25,plan=(x0,x1,x2,x3,x4,a,b,c)=>[[x0,T-a],[x1,T-b],[x2,T-b],[x3,T-c],[x4,T],[x3,T+c],[x2,T+b],[x1,T+b],[x0,T+a]];
   part(0,300,0);slab(plan(712,775,868,925,965,74,116,86),202,plan(716,780,862,908,932,58,92,68),86,HULL);
   for(const x of [800,908])seg([x,86,T],[x,78,T],14,HULL2);
   // Canon-mitrailleuse de 13,2 mm vers l'avant
   part(-300,300,0);prof([[692,140],[716,140],[716,176],[692,176]],T-42,T+12,HULL2);
-  {const from=faces.length,seq=++armSeq;seg([712,155,T-15],[640,155,T-15],11,BELT);seg([640,155,T-15],[540,155,T-15],7,GUN);seg([540,155,T-15],[516,155,T-15],12,GUN);seg([712,168,T-15],[655,168,T-15],4,BELT);for(const f of faces.slice(from)){f.arm=true;f.armId=ARMS.mg;f.armSeq=seq}}
+  {const from=faces.length,seq=++armSeq;seg([712,155,T-15],[640,155,T-15],11,BELT);seg([640,155,T-15],[540,155,T-15],7,GUN);seg([540,155,T-15],[516,155,T-15],12,GUN);seg([712,168,T-15],[655,168,T-15],4,BELT);for(const f of faces.slice(from)){f.arm=true;f.armId=ARMS.canon;f.armSeq=seq}aim(from,'h132',k.at(712,155,T-15),[-1,0,0])}
   // Mitrailleuse arrière
-  part(300,300,0);seg([925,145,T+30],[950,145,T+36],18,HULL2);gunTo([940,145,T+34],[1024,143,T+52],6);
+  part(300,300,0);seg([925,145,T+30],[950,145,T+36],18,HULL2);gunTo([940,145,T+34],[1024,143,T+52],6);turn(r15,'Tourelle',k.at(838,0,T),[-180,180],'logique');
   // Crochets arrière
   for(const s of [-1,1]){part(300,0,s*100);seg([1250,440,s*80],[1290,445,s*80],9,BELT)}
   return faces.splice(0);
@@ -1325,9 +1390,9 @@ function planWhiteUS(){
   part(0,80,0);loft([[710,125,125,215,485],[890,160,150,88,485],[1250,160,150,88,485],[1445,158,150,275,485]],HULL);
   part(0,0,300);seg([780,205,168],[780,440,168],5,BELT);prof([[740,205],[850,222],[850,232],[740,215]],160,172,BELT);
   // Tourelle d'un seul servant, projecteur à droite
-  part(0,300,0);lathe(1115,18,88,118,-6,118,HULL);lathe(1115,18,-6,112,-14,104,HULL2);
+  const r16=faces.length;part(0,300,0);lathe(1115,18,88,118,-6,118,HULL);lathe(1115,18,-6,112,-14,104,HULL2);
   part(0,480,-90);seg([1090,-10,-72],[1090,-40,-72],7,BELT);seg([1068,-60,-72],[1108,-60,-72],33,HULL2);seg([1064,-60,-72],[1068,-60,-72],26,METAL);
-  part(-260,300,0);prof([[984,18],[1004,18],[1004,62],[984,62]],-28,28,HULL2);gunTo([992,40,0],[905,40,0],7);
+  part(-260,300,0);prof([[984,18],[1004,18],[1004,62],[984,62]],-28,28,HULL2);gunTo([992,40,0],[905,40,0],7);turn(r16,'Tourelle',k.at(1115,0,0),[-180,180],'logique');
   return faces.splice(0);
 }
 
@@ -1350,15 +1415,15 @@ function planGunCarrier(crane){
     // Version de relevage : plus de kiosques, plate-forme couverte et chèvre à main
     part(0,150,0);prof([[305,364],[1000,342],[1000,380],[305,402]],-147,147,HULL);
     part(-200,300,0);
-    for(const s of [-1,1])seg([560,370,s*135],[120,-20,0],13,HULL2);
-    seg([120,-20,0],[120,150,0],4,BELT);seg([120,150,0],[120,185,0],16,BELT);
+    const q4=faces.length;for(const s of [-1,1])seg([560,370,s*135],[120,-20,0],13,HULL2);
+    seg([120,-20,0],[120,150,0],4,BELT);seg([120,150,0],[120,185,0],16,BELT);tilt(q4,'Chèvre de levage',k.at(560,370,0),[-10,20],'logique');
     seg([120,-20,0],[860,360,0],4,BELT);seg([860,360,-40],[860,360,40],34,BELT);
   }else{
     // Deux kiosques sur l'avant des chenilles
     for(const s of [-1,1]){
       part(-150,220,s*200);prof([[372,368],[476,12],[668,12],[668,356]],s*150,s*252,HULL);
       // Roues du canon, déposées et accrochées aux flancs
-      part(0,0,s*430);roadWheel(k,826,330,145,s*262,s*300,'wood');
+      part(0,0,s*430);roadWheel(k,826,330,145,s*262,s*300,'wood',true);
       prof([[672,372],[980,366],[980,384],[672,390]],s*254,s*308,HULL2);
     }
     // Rampes de chargement relevées : elles dépassent à l'avant et portent l'affût
@@ -1376,6 +1441,7 @@ function planGunCarrier(crane){
     seg([128,304,0],[480,304,0],19,BELT);prof([[300,276],[345,276],[345,300],[300,300]],-26,26,BELT);
     seg([320,240,-52],[320,226,-52],5,BELT);seg([320,228,-76],[320,228,-28],6,BELT);
     for(const f of faces.slice(from)){f.arm=true;f.armId=ARMS.canon;f.armSeq=seq}
+    aim(from,'bl6',k.at(330,256,0),[-1,0,0]);
   }
   // Auvent à poulie, au-dessus de la plate-forme
   part(0,430,0);
@@ -1395,15 +1461,15 @@ function planLanchester(){
     part(0,0,s*150);roadWheel(k,118,398,87,s*150,s*178,'wire');
     roadWheel(k,868,398,87,s*124,s*148,'wire');roadWheel(k,868,398,87,s*154,s*178,'wire');
   }
-  part(0,0,260);roadWheel(k,645,278,87,134,162,'wire');          // roue de secours, à gauche seulement
+  part(0,0,260);roadWheel(k,645,278,87,134,162,'wire',true);          // roue de secours, à gauche seulement
   // Avant incliné (moteur à côté du pilote), puis poste de combat
   part(-150,60,0);loft([[130,108,108,248,372],[150,110,110,240,372],[388,132,132,170,360]],HULL);
   part(0,120,0);prof([[388,170],[442,170],[442,330],[388,330]],-132,132,HULL);
   prof([[442,130],[700,130],[700,315],[442,315]],-132,132,HULL);
   const back=[[700,-132],[744,-95],[763,-40],[763,40],[744,95],[700,132]];slab(back,315,back,130,HULL);
-  part(0,360,0);admiraltyTurret(k,606,136,60,130,94,28);
+  const r19=faces.length;part(0,360,0);admiraltyTurret(k,606,136,60,130,94,28);
   const hatch=[[566,-42],[648,-42],[648,42],[566,42]];slab(hatch,28,hatch,22,HULL2);
-  part(-300,360,0);gunTo([474,76,0],[372,76,0],6);
+  part(-300,360,0);gunTo([474,76,0],[372,76,0],6);turn(r19,'Tourelle',k.at(606,0,0),[-180,180],'logique');
   for(const s of [-1,1]){
     part(0,0,s*260);
     const arc=[[40,300],[80,280],[135,272],[190,290],[225,330],[242,422]];
@@ -1503,9 +1569,9 @@ function planAustin2(){
   // Les deux tourelles côte à côte, chacune sa Maxim sous fourreau
   for(const s of [-1,1]){
     const round=(r,y0,y1,col)=>{const o=circle(r,20,(u,v)=>[598+u,s*105+v]);slab(o,y0,o,y1,col)};
-    part(0,430,s*60);round(97,122,14,HULL);round(28,14,6,HULL2);round(10,6,0,BELT);
+    const r17=faces.length;part(0,430,s*60);round(97,122,14,HULL);round(28,14,6,HULL2);round(10,6,0,BELT);
     part(-300,430,s*60);prof([[381,45],[503,45],[503,88],[381,90]],s*88,s*122,HULL2);
-    gunTo([505,67,s*105],[345,67,s*105],6);
+    gunTo([505,67,s*105],[345,67,s*105],6);turn(r17,'Tourelle ' + (s<0?'droite':'gauche') + '',k.at(598,0,s*105),[-180,180],'logique');
   }
   part(0,330,0);prof([[500,64],[540,64],[540,112],[500,112]],-32,32,HULL2);
   // Garde-boue, coffres de marchepied et lanternes
@@ -1530,7 +1596,7 @@ function planPutilov(track){
     if(!track)roadWheel(k,1352,718,66,s*100,s*134,'wood');
     else{prof(hull2d([...circle(63,16,(u,v)=>[1145+u,722+v]),...circle(63,16,(u,v)=>[1460+u,722+v])]),s*84,s*130,BELT,{cap:FRAME})}
   }
-  if(!track){part(0,0,-320);roadWheel(k,1352,718,66,-166,-136,'wood')}   // roue de secours, à droite
+  if(!track){part(0,0,-320);roadWheel(k,1352,718,66,-166,-136,'wood',true)}   // roue de secours, à droite
   part(-220,0,0);prof([[782,665],[826,590],[862,590],[862,665]],-66,66,HULL);
   part(-130,40,0);loft([[862,66,66,590,665],[975,75,75,588,665]],HULL);
   part(0,100,0);loft([[975,75,75,588,668],[1022,92,92,540,668]],HULL);
@@ -1541,9 +1607,9 @@ function planPutilov(track){
     part(0,40,s*150);
     const plan=[[cx-70,s*92],[cx-52,s*132],[cx+60,s*132],[cx+75,s*92]];slab(plan,640,plan,512,HULL);
     const round=(r,y0,y1,col)=>{const o=circle(r,20,(u,v)=>[cx+u,s*56+v]);slab(o,y0,o,y1,col)};
-    part(0,380,s*60);round(75,512,424,HULL);round(24,424,417,HULL2);
+    const r18=faces.length;part(0,380,s*60);round(75,512,424,HULL);round(24,424,417,HULL2);
     part(-300,380,s*60);prof([[cx-145,450],[cx-70,450],[cx-70,495],[cx-135,495]],s*38,s*74,HULL2);
-    gunTo([cx-68,472,s*56],[cx-172,472,s*56],4.5);
+    gunTo([cx-68,472,s*56],[cx-172,472,s*56],4.5);turn(r18,'Tourelle ' + (cx<1250?'avant':'arrière') + '',k.at(cx,0,s*56),[-180,180],'logique');
   }
   for(const s of [-1,1]){
     part(0,0,s*300);
@@ -1571,7 +1637,7 @@ function planC2(v=''){
   part(-60,130,0);prof([[190,275],[215,235],[300,215],[540,215],[540,275]],-105,105,HULL);
   part(-150,0,0);seg([205,250,0],[183,250,0],15,HULL2);seg([183,250,0],[180,250,0],10,METAL);   // phare
   // Tourelle avant
-  part(0,330,0);
+  const r20=faces.length;part(0,330,0);
   const ring=r=>circle(r,14,(u,v)=>[398+u,v]);if(v!=='bis')slab(ring(142),250,ring(140),215,HULL2);
   if(v==='bis'){
     // Casemate en D, tambour ovale derrière elle et tourelleau dans l'axe
@@ -1582,15 +1648,16 @@ function planC2(v=''){
     for(const s of [-1,1])seg([522,160,s*103],[465,226,s*103],3,HULL2);
     part(0,480,0);cupola(470,0,38,139,74);
     // Manchon blindé de l'obusier et sa bouche
-    part(-320,330,0);prof([[202,138],[214,138],[214,226],[202,226]],-29,29,HULL2);
+    part(-320,330,0);const og=faces.length;prof([[202,138],[214,138],[214,226],[202,226]],-29,29,HULL2);
     prof([[155,174],[204,174],[204,210],[155,210]],-19,19,HULL);seg([156,192,0],[153,192,0],12,SLOT);
+    aim(og,'ob155',k.at(214,182,0),[-1,0,0]);
   }else{
     slab(ring(138),215,ring(106),105,HULL);
-    part(0,480,0);cupola(437,50,45,105,38);
+    const r21=faces.length;part(0,480,0);cupola(437,50,45,105,38);turn(r21,'Coupole',k.at(437,0,50),[-180,180],'logique');
     part(-320,330,0);prof([[246,135],[280,130],[280,210],[250,210]],-42,42,HULL2);
     gunTo([258,172,0],[92,172,0],12,true);seg([262,148,0],[160,148,0],10,HULL2);
   }
-  // Compartiment moteur
+if(v!=='bis')turn(r20,'Tourelle avant',k.at(398,0,0),[-180,180],'logique');  // Compartiment moteur
   part(0,230,0);prof([[540,180],[962,180],[962,280],[540,280]],-105,105,HULL);
   for(const s of [-1,1]){part(0,230,s*80);prof([[630,196],[800,196],[800,276],[630,276]],s*105,s*118,HULL2)}
   if(v==='L'){
@@ -1617,8 +1684,8 @@ function planC2(v=''){
   // Plage arrière, ses deux coffres et la tourelle de mitrailleuse
   part(220,120,0);prof([[962,245],[1160,255],[1230,300],[1230,330],[962,330]],-105,105,HULL);
   for(const s of [-1,1])prof([[1142,243],[1215,262],[1215,292],[1142,285]],s*30,s*82,HULL2);
-  part(220,360,0);const rt=r=>circle(r,12,(u,v)=>[1050+u,v]);slab(rt(80),255,rt(58),190,HULL);cupola(1052,0,34,190,126);
-  part(380,360,0);gunTo([1115,232,0],[1195,232,0],5);
+  const r22=faces.length;part(220,360,0);const rt=r=>circle(r,12,(u,v)=>[1050+u,v]);slab(rt(80),255,rt(58),190,HULL);cupola(1052,0,34,190,126);
+  part(380,360,0);gunTo([1115,232,0],[1195,232,0],5);turn(r22,'Tourelle arrière',k.at(1050,0,0),[-180,180],'logique');
   // Mitrailleuses de caisse (supprimées sur le 2C bis)
   if(v!=='bis'){
     part(-300,0,0);gunTo([192,290,-37],[132,290,-37],5);
@@ -1712,10 +1779,10 @@ function planGarford(){
   prof([[600,122],[905,122],[940,200],[940,470],[600,470]],-260,260,HULL);
   part(200,60,0);prof([[940,295],[1448,290],[1440,432],[1000,432],[940,470]],-285,285,HULL);
   // Tourelle arrière : face inclinée tournée vers l'arrière, canon de 76,2 mm dans son berceau
-  part(150,420,0);
+  const r23=faces.length;part(150,420,0);
   slab([[910,-150],[990,-230],[1180,-230],[1265,-110],[1265,110],[1180,230],[990,230],[910,150]],295,[[910,-130],[975,-200],[1110,-200],[1175,-95],[1175,95],[1110,200],[975,200],[910,130]],38,HULL);
   part(420,420,0);prof([[1235,162],[1390,165],[1390,180],[1485,182],[1485,270],[1270,272]],-80,80,HULL2);
-  weapon(ARMS.canon,k.at(1440,230,0),[1,0,0],k.len(75),k.len(26));
+  weapon(ARMS.canon,k.at(1440,230,0),[1,0,0],k.len(75),k.len(26));turn(r23,'Tourelle arrière',k.at(1090,0,0),[-180,180],'logique');
   part(420,560,0);gunTo([1195,98,0],[1280,90,0],6);
   for(const s of [-1,1]){part(-200,80,s*360);seg([555,215,s*230],[555,215,s*275],38,HULL2);gunTo([555,215,s*270],[470,222,s*290],6)}
   for(const s of [-1,1]){
@@ -1728,6 +1795,39 @@ function planGarford(){
 
 // Train de roulement ou flanc dessiné sur la face de chaque chenille, relatif à son contour
 const GEAR={
+  // Flanc des automoteurs Saint-Chamond : moyeux, caissons évidés, galets, trappe de visite
+  scA:[[115,380,1040,590],(poly,disc)=>{
+    const box=(a,b,c,d,col,line)=>poly([[a,b],[c,b],[c,d],[a,d]],col,line);
+    box(450,440,870,500,SLOT);for(const x of [560,665,765])box(x,440,x+14,500,PLATE,false);
+    for(const [x,y,r] of [[200,468,28],[405,490,22]]){disc(x,y,r,PLATE);disc(x,y,r*.35,SLOT,8)}
+    box(895,448,945,490,PLATE);box(905,466,935,472,SLOT,false);
+    for(let x=255;x<=870;x+=56){disc(x,545,13,PLATE,10);disc(x,545,4,SLOT,6)}
+    box(255,542,870,548,PLATE,false);
+    disc(650,425,32,PLATE);disc(650,425,10,SLOT,8);
+  },true],
+  // Flanc du Medium B : goulottes à boue, persiennes du radiateur (à gauche seulement), moyeux (cotes de planMedB)
+  medB:[[0,335,1666,757],(poly,disc,z)=>{
+    const box=(a,b,c,d,col,line)=>poly([[a,b],[c,b],[c,d],[a,d]],col,line);
+    box(185,500,440,522,PLATE);
+    box(440,385,693,470,SLOT);box(780,385,950,470,SLOT);
+    box(430,520,444,720,PLATE);box(1075,390,1090,720,PLATE);
+    if(z>0){box(1100,470,1252,578,PLATE);for(let y=484;y<570;y+=15)box(1112,y,1240,y+6,SLOT,false)}
+    else box(1100,470,1252,578,PLATE);
+    poly([[1330,440],[1450,490],[1430,522],[1330,480]],SLOT);
+    for(const [x,y,r] of [[1346,545,30],[1425,540,28],[1606,615,24]]){disc(x,y,r,PLATE);disc(x,y,r*.35,SLOT,8)}
+    box(1478,578,1535,625,SLOT);
+    for(let x=300;x<=1050;x+=75)box(x,668+Math.max(0,500-x)*.1,x+40,678+Math.max(0,500-x)*.1,SLOT,false);
+  },true],
+  // Flanc du Medium C : goulottes à boue, porte, moyeux (cotes de planMedC)
+  medC:[[0,300,1464,624],(poly,disc)=>{
+    const chute=(a,b)=>{poly([[a,350],[b-30,350],[b,372],[b,396],[a+12,396]],SLOT);poly([[a+14,384],[b-6,384],[b-6,391],[a+14,391]],PLATE,false)};
+    chute(246,605);chute(782,962);chute(992,1160);
+    poly([[645,346],[755,346],[755,545],[645,545]],PLATE);poly([[728,430],[742,430],[742,466],[728,466]],SLOT);poly([[660,372],[700,372],[700,382],[660,382]],SLOT);
+    disc(823,477,38,PLATE);disc(823,477,13,SLOT,8);disc(1212,470,22,PLATE);disc(1212,470,8,SLOT,8);disc(370,455,18,PLATE);
+    poly([[1312,470],[1405,470],[1405,516],[1312,516]],SLOT);
+    poly([[60,358],[150,358],[150,384],[60,384]],PLATE);disc(82,371,11,SLOT,8);
+    for(let x=300;x<=1240;x+=94)poly([[x,556],[x+52,556],[x+52,566],[x,566]],SLOT,false);
+  },true],
   // flanc de chenille : tôles rivetées et axes des galets
   gc1:[[130,342,1846,628],(poly,disc)=>{
     for(const x of [430,670,840,1000,1290,1600])poly([[x,395],[x+5,395],[x+5,575],[x,575]],SLOT,false);
@@ -1905,7 +2005,7 @@ const GEAR={
     for(let x=340;x<580;x+=26)disc(x,212,3,SLOT,6,false);
   }]
 };
-GEAR.c2bis=GEAR.c2L=GEAR.c2;GEAR.sc2=GEAR.sc1;GEAR.gcg=GEAR.gc1;GEAR.a7F=GEAR.a7M=GEAR.a7;
+GEAR.sc220=GEAR.sc280=GEAR.scA;GEAR.c2bis=GEAR.c2L=GEAR.c2;GEAR.sc2=GEAR.sc1;GEAR.gcg=GEAR.gc1;GEAR.a7F=GEAR.a7M=GEAR.a7;
 function planGear(f,add,id){
   const [[bx0,by0,bx1,by1],draw,plated]=GEAR[id]||GEAR.fiat;
   const xs=f.pts.map(p=>p[0]),ys=f.pts.map(p=>p[1]),z=f.pts[0][2];
@@ -1926,7 +2026,30 @@ function planDetails(id,stamp){
     const door=(x,y,w,h)=>{both(x,y,rect(w,h),PLATE);both(x+w*.28,y,ngon(1.8,8),SLOT)};
     return{rect,at,both,door};
   };
-  if(id==='gar'||id==='garN'){
+  if(SPG[id]){
+    const {rect,at}=make(SK(id));
+    at('x-',0,440,rect(110,110),PLATE);for(const z of [-45,45])at('x-',z,440,rect(8,70),SLOT);
+    at('x-',0,440,ngon(34,6),SLOT);
+  }else if(id==='medB'){
+    const {rect,at,both}=make(MB());
+    for(const z of [-65,65])at('x-',z,222,ngon(28,12),PLATE);
+    at('x-',0,292,rect(76,88),PLATE);at('x-',0,262,rect(34,8),SLOT);at('x-',0,168,rect(30,6),SLOT);
+    both(548,232,ngon(29,12),PLATE);for(const x of [480,640])both(x,225,rect(24,7),SLOT);
+    both(583,455,ngon(28,12),PLATE);both(583,530,ngon(20,10),PLATE);both(583,530,ngon(6,8),SLOT);both(566,430,rect(18,26),SLOT);
+    at('x+',-60,232,rect(40,8),SLOT);
+    at('y+',860,0,rect(180,170),PLATE);
+  }else if(id==='medC'){
+    const {rect,at,both}=make(MC());
+    for(const z of [-64,64])at('x-',z,196,ngon(25,12),PLATE);
+    at('x-',0,262,rect(78,76),PLATE);at('x-',0,262,rect(30,7),SLOT);
+    for(const z of [-24,24])at('x-',z,168,rect(24,6),SLOT);
+    both(450,205,ngon(26,12),PLATE);for(const x of [330,540])both(x,200,rect(26,7),SLOT);
+    for(const x of [668,768]){both(x,266,rect(88,52),PLATE);for(let y=250;y<=282;y+=10.5)both(x,y,rect(74,4),SLOT)}  // persiennes
+    both(1000,285,rect(5,90),PLATE);both(1120,290,rect(16,10),SLOT);
+    at('x+',-58,298,rect(84,76),PLATE);for(const y of [275,322])at('x+',-28,y,rect(22,6),SLOT);                   // porte arrière
+    at('x+',106,292,ngon(20,10),PLATE);at('x+',106,292,ngon(8,8),SLOT);
+    at('y+',370,50,rect(110,80),PLATE);at('y+',1000,-45,rect(150,76),PLATE);
+  }else if(id==='gar'||id==='garN'){
     const {rect,at,both}=make(GAR()),port=(x,y)=>{both(x,y,ngon(16,10),PLATE);both(x,y+2,rect(8,14),SLOT)};
     both(330,298,rect(158,286),PLATE);both(322,293,rect(32,24),SLOT);both(434,318,rect(10,155),SLOT);
     for(const y of [218,382])both(252,y,rect(16,34),SLOT);
@@ -2231,13 +2354,13 @@ function buildA7(m){
   part(0,0,0);prof([[160,40],[560,40],[560,86],[160,86]],-72,72,HULL2);
   if(m==='a7L'){
     part(0,190,0);prof([[40,86],[690,86],[690,104],[40,104]],-140,140,WOOD);
-    for(const s of [-1,1]){part(0,300,s*190);prof([[45,104],[270,104],[270,165],[45,165]],s*130,s*140,HULL);prof([[460,104],[685,104],[685,165],[460,165]],s*130,s*140,HULL)}
-    part(-260,330,0);prof([[40,104],[52,104],[52,165],[40,165]],-130,130,HULL);
-    part(260,330,0);prof([[678,104],[690,104],[690,165],[678,165]],-130,130,HULL);
-    part(0,430,0);prof([[285,104],[445,104],[445,185],[285,185]],-75,75,HULL2);           // capot moteur
-    part(0,640,0);
-    for(const x of [292,430])for(const z of [-66,60])prof([[x,185],[x+8,185],[x+8,255],[x,255]],z,z+6,BELT);
-    prof([[270,255],[460,255],[460,266],[270,266]],-90,90,WOOD);                          // toit du poste de conduite
+    // D'après une photo de mai 1918 : ridelles continues, capot et silencieux à l'air libre
+    for(const s of [-1,1]){part(0,300,s*190);prof([[45,104],[685,104],[685,200],[45,200]],s*130,s*140,HULL)}
+    part(-260,330,0);prof([[40,104],[52,104],[52,200],[40,200]],-130,130,HULL);
+    part(260,330,0);prof([[678,104],[690,104],[690,200],[678,200]],-130,130,HULL);
+    part(0,430,0);prof([[285,104],[445,104],[445,198],[285,198]],-75,75,HULL2);           // capot moteur
+    part(0,640,0);const D2=(x,y,z)=>[x*2,580-y*2,z*2];
+    rod(P(...D2(290,225,0)),P(...D2(420,225,0)),48,GUN);                                   // silencieux
     return faces.splice(0);
   }
   const mid=oct(0,120,600,734,62,153,70);
@@ -2342,19 +2465,6 @@ const BUILD={
     part(-220,190,-260);const x=c(815,0)[0];
     k.prof([[x-25,135],[x+45,135],[x+45,185],[x-25,185]],-120,-106,HULL2);k.shot(x-20,160,-113,-1,0,0,60,9);
   },
-  scA(){
-    const k=kit(1150);
-    for(const s of [-1,1]){
-      part(-200,0,s*220);k.prof(k.oval(90,470,48),s*70,s*125,BELT,{cap:FRAME});
-      part(200,0,s*220);k.prof(k.oval(710,1090,48),s*70,s*125,BELT,{cap:FRAME});
-    }
-    part(-200,0,0);k.prof([[60,60],[500,60],[540,130],[40,130]],-70,70,HULL2);
-    for(const s of [-1,1]){part(-200,200,s*140);k.prof([[190,130],[390,130],[340,230],[240,230]],s*38,s*60,HULL)}
-    part(-200,420,0);k.arm('gpf194',[-10,300,0],[440,172,0]); // véhicule ouvert : le canon est montré entier
-    part(200,0,0);k.prof([[680,60],[1110,60],[1130,120],[660,120]],-70,70,HULL2);
-    part(200,240,0);k.prof([[670,120],[1130,120],[1130,225],[1060,255],[740,255],[670,215]],-110,110,HULL);
-    part(0,100,0);k.seg([540,95,0],[660,95,0],7,BELT);
-  },
   fi2(){
     const k=kit(740),s=2.633,c=(px,py)=>[(303-px)*s,(154-py)*s],pr=a=>a.map(p=>c(...p));
     const X=px=>c(px,0)[0],Y=py=>c(0,py)[1];
@@ -2402,20 +2512,6 @@ const BUILD={
     part(-200,300,0);mount(314,Y(15),45,-1,0,.23);
     part(300,300,0);mount(481,Y(15),30,1,0,.28);
     for(const [z,d] of [[-72,-1],[106,1]]){part(80,300,d*240);mount(c(57,0)[0],Y(15),z,0,d,.18)}
-  },
-  medB(){
-    const k=kit(690);
-    k.tracks([[0,125],[35,170],[150,200],[420,190],[665,85],[690,50],[655,10],[540,0],[300,0],[130,35],[20,90]],65,112,240);
-    part(0,0,0);k.prof([[60,70],[200,40],[540,40],[600,95],[420,185],[150,195],[60,150]],-65,65,HULL2);
-    part(0,240,0);
-    const plan=(a,b,w)=>[[a,-w+25],[a+30,-w],[b-30,-w],[b,-w+25],[b,w-25],[b-30,w],[a+30,w],[a,w-25]];
-    k.slab(plan(80,310,85),188,plan(95,295,72),260,HULL);
-    for(const s of [-1,1]){
-      part(0,0,s*380);k.prof([[230,45],[330,45],[330,160],[230,160]],s*112,s*135,HULL2);
-      part(0,240,s*230);k.mg(200,228,s*78,2,s);
-    }
-    part(-220,240,0);k.mg(88,228,0,0,-1);
-    part(220,240,0);k.mg(305,228,0,0,1);
   },
 };
 // Char Tsar, en pixels du plan (vue de côté agrandie 4 fois ; z mesuré sur la vue arrière)
@@ -2520,7 +2616,7 @@ function planT18(spg){
     prof([[182,140],[212,140],[212,184],[182,184]],-11,11,BELT);
     weapon(ARMS.canon,k.at(290,134,0),[-1,0,0],k.len(290),1);
   }else{
-    part(0,330,0);
+    const r24=faces.length;part(0,330,0);
     const low=[[462,0],[515,-183],[750,-183],[855,0],[750,183],[515,183]],high=[[500,0],[540,-142],[730,-142],[815,0],[730,142],[540,142]];
     slab(low,270,high,117,HULL);
     part(0,520,0);lathe(652,16,117,102,78,102,HULL2);
@@ -2529,7 +2625,7 @@ function planT18(spg){
     part(-300,330,120);prof([[462,150],[515,145],[515,235],[466,232]],55,125,HULL2);
     gunTo([495,181,90],[312,181,143],13,true);seg([480,208,95],[372,208,126],12,BELT);
     part(-300,330,-120);seg([505,198,-86],[478,198,-94],30,HULL2);
-    for(const dz of [-9,9])gunTo([500,198,-88+dz],[405,198,-116+dz],7);
+    for(const dz of [-9,9])gunTo([500,198,-88+dz],[405,198,-116+dz],7);turn(r24,'Tourelle',k.at(652,0,0),[-180,180],'logique');
   }
   return faces.splice(0);
 }
@@ -2553,10 +2649,138 @@ function t18Gear(f,add){
   disc(1052,580,66,HULL,22);disc(1052,580,32,METAL,14);disc(1052,580,15,SLOT,8,false);
 }
 
+// Medium Mark C, en pixels de la coupe de 1918 (x retourné depuis l'avant ; 1,86 px par cm).
+// Largeurs : vue de dessus (chenilles de 52 cm, 149 cm entre elles) ; habillage extérieur d'après photos.
+const MC=()=>planKit(0,1464,624);
+const MC_TRACK=[[77,302],[1025,300],[1437,475],[1464,520],[1452,565],[1377,600],[1097,624],[617,624],[377,598],[197,550],[80,488],[17,430],[0,378],[17,335]];
+function planMedC(){
+  const k=MC();
+  tracksOf(k,MC_TRACK,138,235,240);
+  part(0,0,0);k.prof([[110,420],[212,300],[1277,340],[1417,455],[1330,545],[330,545]],-137,137,HULL2);   // caisse basse, nez et arrière
+  part(150,230,0);k.prof([[582,235],[1207,232],[1277,262],[1277,345],[582,345]],-132,132,HULL);          // capot moteur
+  // Casemate avant à coins coupés, toit à deux pentes
+  const cab=[[257,-90],[300,-118],[582,-118],[582,118],[300,118],[257,90]];
+  part(-120,330,0);k.slab(cab,320,cab,150,HULL);
+  for(const s of [-1,1])k.slab([[257,0],[257,s*90],[300,s*118],[582,s*118],[582,0]],150,[[270,0],[270,s*76],[306,s*98],[575,s*98],[575,0]],135,HULL2);
+  k.prof([[212,300],[212,228],[257,228],[257,300]],-62,62,HULL);                                           // volet du pilote
+  const q3=faces.length;k.lathe(517,12,135,44,88,44,HULL);k.lathe(517,12,88,48,80,40,HULL2);turn(q3,'Tourelleau de guet',k.at(517,0,0),[-180,180],'logique');                                     // tourelleau de guet
+  part(200,340,0);k.prof([[672,235],[672,205],[762,205],[762,235]],-72,72,HULL2);                          // sortie d'air du radiateur
+  // Pot d'échappement et tuyau, à gauche, le long de la pente arrière
+  part(260,320,120);
+  k.seg([835,195,42],[1117,240,42],24,GUN);k.seg([760,200,42],[835,195,42],11,GUN);
+  k.seg([1117,240,42],[1285,262,44],11,GUN);k.seg([1285,262,44],[1432,455,78],11,GUN);
+  // Rotules : deux à l'avant, une par flanc de la casemate (armées), une à l'arrière gauche (vide)
+  for(const z of [-64,64]){part(-300,330,z*2);k.seg([262,196,z],[246,196,z],17,HULL2);k.gunTo([250,196,z],[188,198,z],7)}
+  for(const s of [-1,1]){part(-100,340,s*260);k.seg([450,205,s*115],[450,205,s*131],18,HULL2);k.gunTo([450,205,s*127],[450,207,s*190],7)}
+  part(300,300,80);k.seg([1275,292,106],[1290,292,106],15,HULL2);
+  for(const z of [-122,122]){part(-320,200,z);k.seg([196,318,z],[182,318,z],13,GUN)}                       // phares
+  return faces.splice(0);
+}
+// Medium Mark B, en pixels de la coupe d'époque (x retourné depuis l'avant ; 2,39 px par cm).
+// Largeurs : vue de dessus d'époque ; habillage extérieur d'après photos (série à arceau, sans arme de sponson).
+const MB=()=>planKit(0,1666,757);
+const MB_TRACK=[[73,372],[303,335],[1063,350],[1593,550],[1648,580],[1666,630],[1653,680],[1583,712],[1463,722],[1063,757],[663,748],[463,730],[263,680],[163,630],[83,570],[18,490],[6,455],[23,410]];
+function planMedB(){
+  const k=MB();
+  tracksOf(k,MB_TRACK,156,279,250);
+  part(0,0,0);k.prof([[143,515],[303,345],[1073,350],[1343,450],[1343,630],[1100,652],[350,652]],-155,155,HULL2);  // caisse, nez et pont arrière
+  part(200,230,0);k.prof([[708,350],[708,290],[1003,290],[1073,350]],-150,150,HULL);                                 // capot moteur
+  // Casemate à pans, plus large que l'intervalle des chenilles
+  const box=(w,f)=>[[338,-f],[420,-w],[708,-w],[708,w],[420,w],[338,f]];
+  part(-100,330,0);k.slab(box(165,95),345,box(195,120),312,HULL2);k.slab(box(195,120),312,box(195,120),150,HULL);
+  k.prof([[338,150],[708,155],[473,122]],-120,120,HULL2);                                                           // toit à deux pentes
+  k.prof([[560,138],[640,140],[640,112],[560,112]],-45,45,HULL);                                                    // trappe de toit
+  // Silencieux transversal et tuyau sur la pente arrière
+  part(260,300,0);k.seg([1045,318,-110],[1045,318,55],30,GUN);k.seg([1060,318,-50],[1230,385,-50],12,GUN);k.seg([1230,385,-50],[1530,505,-50],12,GUN);
+  // Rotules : deux de face et une par flanc (armées), une à l'arrière (vide)
+  for(const z of [-65,65]){part(-300,320,z*2);k.seg([342,222,z],[326,222,z],19,HULL2);k.gunTo([330,222,z],[268,224,z],7)}
+  for(const s of [-1,1]){part(-60,330,s*300);k.seg([548,232,s*192],[548,232,s*208],19,HULL2);k.gunTo([548,232,s*204],[548,234,s*270],7)}
+  part(240,330,0);k.seg([706,235,0],[728,235,0],20,HULL2);
+  for(const s of [-1,1]){part(-250,0,s*380);k.seg([55,495,s*296],[185,495,s*296],24,HULL2)}                            // tendeurs de chenille
+  for(const s of [-1,1]){
+    // Sponsons-portes, avec leur rotule sans arme
+    const door=(x0,x1,x2,x3)=>[[x0,s*279],[x1,s*321],[x2,s*321],[x3,s*279]];
+    part(0,0,s*470);k.slab(door(511,535,630,655),385,door(511,535,630,655),590,HULL);
+    k.slab(door(511,535,630,655),590,door(530,556,610,636),640,HULL2);
+    k.seg([583,455,s*318],[583,455,s*330],20,HULL2);
+    // Arceau qui empêche l'arme de sponson de heurter la chenille
+    part(0,260,s*330);
+    const arc=[[400,345],[470,312],[583,300],[700,312],[775,348]];
+    for(let i=0;i<4;i++)k.seg([...arc[i],s*272],[...arc[i+1],s*272],7,BELT);
+  }
+  return faces.splice(0);
+}
+// Automoteurs Saint-Chamond sur affût-chenilles, en pixels du plan du 194 (2× la capture ; x vers l'arrière).
+// Le 220 et le 280 partagent ce châssis ; leur pièce est reconstituée d'après photos.
+const SPG={scA:[-444,3130],sc220:[100,1245],sc280:[20,1325]};
+const SK=id=>planKit(...SPG[id],590);
+const SPG_TRACK=[[115,500],[135,440],[180,398],[250,380],[920,380],[990,400],[1035,450],[1040,500],[1000,545],[930,575],[860,590],[250,590],[170,570],[125,535]];
+// Châssis décalé de dx : chenilles, caisse, plate-forme, queue relevée et garde-corps
+function spgChassis(k,dx,rails){
+  const X=p=>p.map(([x,y])=>[x+dx,y]);
+  tracksOf(k,X(SPG_TRACK),127,233,240);
+  part(0,0,0);k.prof(X([[150,355],[1000,355],[1000,520],[170,520]]),-120,120,HULL2);
+  k.prof(X([[1000,355],[1310,355],[1295,405],[1095,505],[1000,520]]),-127,127,HULL);
+  part(0,150,0);k.prof(X([[130,335],[1320,335],[1320,362],[130,362]]),-248,248,HULL);
+  for(const s of [-1,1]){
+    part(0,200,s*320);
+    for(const x of rails)k.seg([x+dx,335,s*244],[x+dx,160,s*244],3.5,HULL2);
+    k.seg([rails[0]+dx,160,s*244],[rails[rails.length-1]+dx,160,s*244],3.5,HULL2);
+    part(0,0,s*240);for(const x of [250,610,930])k.seg([x+dx,345,s*243],[x+dx,455,s*243],9,HULL2);  // jambes de la plate-forme
+  }
+}
+function planSPG(id){
+  const k=SK(id),big=id!=='scA';
+  spgChassis(k,0,[140,330,570,830,1050,1310]);
+  // Flasques de l'affût et rampes de recul
+  for(const s of [-1,1]){
+    part(0,260,s*160);k.prof(big?[[250,265],[720,240],[735,335],[250,335]]:[[370,335],[420,125],[535,125],[560,335]],s*72,s*115,HULL2);
+    if(big)k.prof([[490,265],[535,175],[600,175],[660,250]],s*50,s*72,HULL);
+    part(-150,0,s*150);k.seg([180,335,s*103],[180,440,s*103],14,BELT);                          // vérins avant
+    part(250,-100,s*150);k.seg([1160,420,s*103],[1235,550,s*103],16,BELT);                      // béquilles arrière
+    k.prof([[1165,590],[1180,545],[1250,545],[1295,590]],s*72,s*135,HULL2);
+    part(280,260,s*220);
+    if(s>0)k.prof([[1180,200],[1250,175],[1290,335],[1180,335]],105,235,HULL);                   // coffre arrière gauche
+    else k.seg([1220,260,-110],[1220,260,-238],75,HULL);                                         // tambour arrière droit
+  }
+  // Volant de pointage latéral et grue à obus (côté gauche)
+  // Volant de pointage : sur la face extérieure de la joue gauche, au niveau du support des tourillons
+  part(0,0,130);
+  const [wx,wy,wr]=big?[560,290,46]:[478,255,72],wz=big?118:120;
+  const wheel=circle(wr,12,(u,v)=>[wx+u,wy+v]);
+  k.seg([wx,wy,big?100:115],[wx,wy,wz+22],10,BELT);                                          // axe depuis la joue
+  wheel.forEach((a,i)=>k.seg([...a,wz+18],[...wheel[(i+1)%12],wz+18],6,BELT));
+  for(let i=0;i<6;i++)k.seg([wx,wy,wz+18],[...wheel[i*2],wz+18],4,BELT);
+  part(100,200,230);
+  k.prof([[945,322],[1005,322],[1005,335],[945,335]],200,250,BELT);                                  // semelle sur le pont
+  k.seg([975,335,225],[975,110,225],16,HULL2);k.seg([860,112,225],[1050,112,225],14,BELT);
+  k.seg([975,112,225],[975,112,120],12,BELT);k.seg([975,290,225],[975,150,150],7,BELT);              // potence et jambe de force vers l'intérieur
+  // Pièce entière : véhicule ouvert
+  part(-100,430,0);
+  if(id==='scA')fullWeapon('gpf194',k.at(-444,90,0),k.at(790,90,0));
+  else{
+    // [longueur, longueur devant les tourillons, site en degrés]
+    const [len,front,deg]=id==='sc220'?[535,396,55]:[620,444,30];
+    const a=deg*Math.PI/180,T=[560,185],at=d=>k.at(T[0]+d*Math.cos(a),T[1]+d*Math.sin(a),0);
+    fullWeapon(id==='sc220'?'ob220':'mo280',at(-front),at(len-front),undefined,k.at(T[0],T[1],0)); // tourillons posés sur le palier des flasques
+  }
+  if(id==='scA'){
+    // Véhicule à munitions (groupe électrogène), remorqué derrière
+    const dx=1345;
+    spgChassis(k,dx,[140,1310]);
+    part(300,300,0);
+    k.prof([[180+dx,100],[740+dx,100],[740+dx,335],[180+dx,335]],-200,200,HULL2);               // coffre à obus
+    for(const x of [180,370,560,740])for(const s of [-1,1])k.seg([x+dx,335,s*206],[x+dx,70,s*206],8,BELT);
+    k.prof([[1110+dx,70],[1230+dx,70],[1260+dx,335],[1090+dx,335]],-150,60,HULL);               // radiateur et poste de conduite
+    k.prof([[900+dx,230],[1000+dx,230],[1000+dx,335],[900+dx,335]],60,180,HULL2);
+    part(150,0,0);k.seg([1320,380,0],[130+dx,380,0],12,BELT);                                    // barre d'attelage
+  }
+  return faces.splice(0);
+}
 function buildExtra(m){
   if(m==='mkD')return buildMark('mk4',false);
   if(m==='a7M')return buildA7('a7');
-  const drawn={sc1:()=>planSaint(false),sc2:()=>planSaint(true),mk8:planMk8,kw:planKW,lk2:planLK,f21:()=>planFiat(false),f30:()=>planFiat(true),rr14:()=>planRolls('rr14'),rr21i:planRollsIndian,pgAC:()=>planPeugeot(true),pgAM:()=>planPeugeot(false),a5p:planBussing,ev4:planEhrhardt,lzm:planLancia,lz1:planLancia1Z,wam:()=>planWhite(false),wam15:()=>planWhite(false),wl50:()=>planWhite(true),wl80:planLaffly80,wh17:planWhiteUS,gc1:()=>planGunCarrier(false),gcg:()=>planGunCarrier(true),obs:planOberschlesien,rr20:()=>planRolls('rr20'),rr20a:()=>planRolls('rr20a'),rr24:()=>planRolls('rr24'),lanch:planLanchester,min14:()=>planMinerva(false),min37:()=>planMinerva(true),au2:planAustin2,au3:planAustin2,auPut:()=>planPutilov(false),auKeg:()=>planPutilov(true),c2:planC2,c2bis:()=>planC2('bis'),c2L:()=>planC2('L'),ford3:planFord,mk9:planMk9,gar:planGarford,garN:planGarford,tsar:planTsar,t18:()=>planT18(false),su18:()=>planT18(true)}[m];
+  const drawn={sc1:()=>planSaint(false),sc2:()=>planSaint(true),mk8:planMk8,scA:()=>planSPG('scA'),sc220:()=>planSPG('sc220'),sc280:()=>planSPG('sc280'),medB:planMedB,medC:planMedC,kw:planKW,lk2:planLK,f21:()=>planFiat(false),f30:()=>planFiat(true),rr14:()=>planRolls('rr14'),rr21i:planRollsIndian,pgAC:()=>planPeugeot(true),pgAM:()=>planPeugeot(false),a5p:planBussing,ev4:planEhrhardt,lzm:planLancia,lz1:planLancia1Z,wam:()=>planWhite(false),wam15:()=>planWhite(false,'steel'),wl50:()=>planWhite(true),wl80:planLaffly80,wh17:planWhiteUS,gc1:()=>planGunCarrier(false),gcg:()=>planGunCarrier(true),obs:planOberschlesien,rr20:()=>planRolls('rr20'),rr20a:()=>planRolls('rr20a'),rr24:()=>planRolls('rr24'),lanch:planLanchester,min14:()=>planMinerva(false),min37:()=>planMinerva(true),au2:planAustin2,au3:planAustin2,auPut:()=>planPutilov(false),auKeg:()=>planPutilov(true),c2:planC2,c2bis:()=>planC2('bis'),c2L:()=>planC2('L'),ford3:planFord,mk9:planMk9,gar:planGarford,garN:planGarford,tsar:planTsar,t18:()=>planT18(false),su18:()=>planT18(true)}[m];
   if(drawn)return drawn();
   BUILD[m]();
   return faces.splice(0);
@@ -2574,7 +2798,7 @@ const PALETTES={ // coque, coque sombre, chenille, flanc, bois, armes
   'Belgique':[[150,156,104],[128,134,86],[82,84,76],[138,144,94],[176,134,82],[62,66,70]],
   'Russie':[[112,156,96],[92,132,80],[82,84,78],[102,144,88],[180,134,80],[60,64,68]]
 };
-const FRAMED=['willie','mk1','mk2','mk3','mk4','mark5','mk5s','mkD','a7U','medB','kw','whip'];
+const FRAMED=['willie','mk1','mk2','mk3','mk4','mark5','mk5s','mkD','a7U','medB','medC','scA','sc220','sc280','kw','whip'];
 
 function inside(pt,poly,i,j){
   let sign=0;
@@ -2592,11 +2816,27 @@ const rectangle=(w,h)=>[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]];
 // Trappe ronde boulonnée : « put » pose une forme aux deux flancs
 const hub=(put,x,y,r)=>{put(x,y,ngon(r,12),PLATE);put(x,y,ngon(r*.3,8),SLOT)};
 
+// Roues dessinées en décalques : un disque régulier ou une roue dentée tourne, et avec lui tout ce qui est ensuite tracé dans son cercle
+function spun(add){
+  const wheels=[];
+  return(base,pts,color,line,more)=>{
+    const n=pts.length,c=[0,1].map(i=>pts.reduce((t,q)=>t+q[i],0)/n),d=pts.map(q=>Math.hypot(q[0]-c[0],q[1]-c[1])),hi=Math.max(...d);
+    let spin=more?.spin;
+    if(!spin){
+      spin=wheels.find(w=>pts.every(q=>Math.hypot(q[0]-w[0],q[1]-w[1])<=w[2]*1.001));
+      if(!spin&&n>=8&&Math.min(...d)>hi*.7){
+        const a=pts.map(q=>Math.atan2(q[1]-c[1],q[0]-c[0])).sort((x,y)=>x-y).map((v,i,l)=>(l[(i+1)%n]-v+2*Math.PI)%(2*Math.PI));
+        if(Math.max(...a)<Math.min(...a)*1.6)wheels.push(spin=[...c,hi]);
+      }
+    }
+    add(base,pts,color,line,spin?{...more,spin}:more);
+  };
+}
 function decorate(list,id){
   const extra=new Map();
-  const add=(base,pts,color,line=true)=>{
+  const add=(base,pts,color,line=true,more)=>{
     if(!extra.has(base))extra.set(base,[]);
-    extra.get(base).push({pts,n:base.n,d:base.d,color,move:base.move,edge:pts.map(()=>line),decal:true});
+    extra.get(base).push({pts,n:base.n,d:base.d,color,move:base.move,rig:base.rig,of:base,edge:pts.map(()=>line),decal:true,...more});
   };
   const framed=FRAMED.includes(id)||id==='mk8';
   for(const f of list){
@@ -2607,7 +2847,7 @@ function decorate(list,id){
       if(!a)continue;
       const len=Math.hypot(...sub(b,a)),n=Math.max(1,Math.round(len/46));
       const at=(t,u)=>a.map((v,i)=>(v+(b[i]-v)*t)*(1-u)+(d[i]+(c[i]-d[i])*t)*u);
-      for(let k=0;k<n;k++)add(f,[at((k+.2)/n,.06),at((k+.7)/n,.06),at((k+.7)/n,.94),at((k+.2)/n,.94)],PAD);
+      for(let k=0;k<n;k++)add(f,[at((k+.2)/n,.06),at((k+.7)/n,.06),at((k+.7)/n,.94),at((k+.2)/n,.94)],PAD,true,{slide:[a,b,c,d,k,n,f.wind]});
     }else if(f.track==='spokes'){
       // Roue en bois : jante, jour entre les rayons, moyeu
       const [cx,cy,z]=[0,1,2].map(i=>f.pts.reduce((t,p)=>t+p[i],0)/f.pts.length),r=Math.hypot(f.pts[0][0]-cx,f.pts[0][1]-cy);
@@ -2616,27 +2856,28 @@ function decorate(list,id){
       for(let i=0;i<12;i++){const a=i*Math.PI/6,c=Math.cos(a),n=Math.sin(a),w=r*.045;add(f,[[cx-w*n,cy+w*c,z],[cx+r*.84*c-w*n,cy+r*.84*n+w*c,z],[cx+r*.84*c+w*n,cy+r*.84*n-w*c,z],[cx+w*n,cy-w*c,z]],WOOD,false)}
       disc(.24,WOOD);
     }else if(f.track==='cap'&&(id==='t18'||id==='su18')){
-      t18Gear(f,add);
+      t18Gear(f,spun(add));
     }else if(f.track==='cap'&&isFT(id)){
       ftRunningGear(f,add,id.startsWith('m17'));
     }else if(f.track==='cap'&&(GEAR[id]||id==='f21'||id==='f30')){
-      planGear(f,add,id);
+      planGear(f,spun(add),id);
     }else if(f.track==='cap'){
+      const wheels=spun(add);
       const xs=f.pts.map(p=>p[0]),ys=f.pts.map(p=>p[1]),z=f.pts[0][2];
       const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
       const cx=(x0+x1)/2,cy=(y0+y1)/2,hx=(x1-x0)/2,hy=(y1-y0)/2,m=Math.min(30,hy*.28);
       const inner=f.pts.map(p=>[cx+(p[0]-cx)*(hx-m)/hx,cy+(p[1]-cy)*(hy-m)/hy,z]);
-      add(f,inner,framed?PLATE:SLOT);
+      wheels(f,inner,framed?PLATE:SLOT);
       const wheel=(x,y,r)=>{
-        add(f,ngon(r,14).map(([u,v])=>[x+u,y+v,z]),framed?METAL:PAD);
-        add(f,ngon(r*.32,10).map(([u,v])=>[x+u,y+v,z]),SLOT);
+        wheels(f,ngon(r,14).map(([u,v])=>[x+u,y+v,z]),framed?METAL:PAD);
+        wheels(f,ngon(r*.32,10).map(([u,v])=>[x+u,y+v,z]),SLOT);
       };
       if(framed){
         inner.forEach((p,i)=>{
           const q=inner[(i+1)%inner.length],l=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.floor(l/62);
           for(let k=0;k<n;k++){
             const t=(k+.5)/n,x=p[0]+(q[0]-p[0])*t,y=p[1]+(q[1]-p[1])*t;
-            add(f,ngon(5,6).map(([u,v])=>[x+(cx-x)*.045+u,y+(cy-y)*.07+v,z]),RIVET,false);
+            wheels(f,ngon(5,6).map(([u,v])=>[x+(cx-x)*.045+u,y+(cy-y)*.07+v,z]),RIVET,false);
           }
         });
       }else{
@@ -2743,16 +2984,14 @@ function details(id,stamp){
     slit(380,10);slit(470,10);slit(560,10);eye('x-',-60,0);eye('x-',60,0);
     hub(flanks,1330,420,32);hub(flanks,180,240,28);door(500,330,130,150);
   }else if(id==='a7L'){
-    for(const x of [160,290,1010,1170])flanks(x,310,rectangle(12,110),SLOT);
+    for(let x=190;x<=1260;x+=153)flanks(x,276,rectangle(12,180),SLOT);
   }else{
     // Autres véhicules : [longueur en cm, portes [x,y,l,h], fentes [x,y], trappes [x,z]]
     const T={
       sch:[632,[],[[200,195],[330,195],[520,195]],[[330,0]]],
       sc1:[890,[[390,135,80,100]],[[240,185],[320,185],[640,185]],[[500,0]]],
       sc2:[890,[[390,135,80,100]],[[240,185],[320,185],[640,185]],[]],
-      scA:[1150,[[930,175,110,85]],[[760,220],[850,220],[1040,220]],[[900,0]]],
       whip:[609,[],[[360,240],[430,240]],[]],
-      medB:[690,[[185,215,55,60]],[[140,235],[240,235]],[[190,0],[480,0]]],
       lk2:[510,[[360,150,70,70]],[[280,205],[420,205],[100,135]],[[130,0],[350,0]]],
       kw:[1298,[[300,200,90,100],[1000,200,90,100]],[[520,278],[920,278],[200,220],[1100,220]],[[330,0],[760,0]]],
       fi2:[740,[],[[570,261],[403,261],[337,261]],[[126,0]]]
@@ -2787,22 +3026,675 @@ function details(id,stamp){
     for(const [x,y,w,h] of doors)door(x*S,580-y*S,w*S,h*S);
     for(const [x,y] of slits)slit(x*S,580-y*S);
     for(const [x,z] of hatches)hatch(x*S,z*S,90,100);
-    if(id!=='whip')for(const z of [-28,28])stamp('x-',z*S,580-({sch:180,sc1:170,sc2:170,scA:200,whip:130,medB:215,lk2:140,kw:225,fi2:225}[id])*S,rectangle(30,11));
+    if(id!=='whip')for(const z of [-28,28])stamp('x-',z*S,580-({sch:180,sc1:170,sc2:170,whip:130,lk2:140,kw:225,fi2:225}[id])*S,rectangle(30,11));
   }
 }
 
+// Embrasure : trou sombre dans la plaque, autour de la rotule, assez large pour le débattement de l'arme (après réduction des collisions).
+// shortcut: demi-axes = rotule + écart du tube au plan de la plaque ; centré sur la rotule même si la plage est asymétrique
+function openings(list){
+  const plates=list.filter(f=>!f.arm&&!f.decal&&!f.wheel&&f.pts.length>2);
+  for(const j of list.joints){
+    if(!j.mount||!j.yaw)continue;
+    const {base,d,R,dp}=j.mount,dn=d.map(v=>v/Math.hypot(...d));
+    // plaque de la rotule : au plus une demi-rotule devant elle, ou jusqu à 60 derrière (rotule dessinée à l'intérieur, le tube traverse la plaque) ; le point tombe dans son contour
+    // 2e passe : paroi sur laquelle la rotule est posée, tube parallèle (mitrailleuse de flanc tirant vers l'avant)
+    let best=null,bestGap=Infinity;
+    for(const minAl of [.5,-.2])for(const f of best?[]:plates){
+      if(dot(f.n,dn)<minAl)continue;
+      const off=dot(f.n,base)-f.d;
+      if(off>=Math.max(R*.6+3,25)||off<-60||Math.abs(off)>=bestGap)continue;
+      const c=base.map((v,i)=>v-f.n[i]*off);
+      // sens de parcours du contour par rapport à la normale : le test d'intérieur en dépend
+      const wind=Math.sign(f.pts.reduce((t,p,i)=>t+dot(cross(p,f.pts[(i+1)%f.pts.length]),f.n),0))||1;
+      if(f.pts.every((p,i)=>wind*dot(cross(sub(f.pts[(i+1)%f.pts.length],p),sub(c,p)),f.n)>=-R*.5*Math.hypot(...sub(f.pts[(i+1)%f.pts.length],p)))){best={f,c,off};bestGap=Math.abs(off)}
+    }
+    if(!best){if(j.yawSrc==='logique'){j.yaw=null;j.src=srcOf(j)} continue} // pas de plaque percée : pas de direction inventée
+    const {f,c,off}=best,right=cross([0,1,0],f.n),lr=Math.hypot(...right)||1,r=right.map(v=>v/lr),u=cross(f.n,r);
+    // Le tube, en balayant, déplace son axe de (distance rotule-plaque) × tan(angle) : le trou couvre ce balayage autour de la boule
+    const tan=deg=>Math.tan(Math.min(deg,75)*Math.PI/180),sw=Math.max(...j.yaw.map(Math.abs)),dist=Math.max(Math.abs(off),dp);
+    const ball=R*1.15,cap=v=>Math.min(v,ball*3),a=cap(ball+dist*tan(sw)),b=cap(ball+dist*tan(j.pitch?Math.max(...j.pitch.map(v=>Math.abs(v-j.rest))):0)); // plafond : au-delà, un masque couvrirait le reste
+    const ring=(ka,kb,n=16)=>circle(1,n,(x,y)=>c.map((v,i)=>v+r[i]*x*a*ka+u[i]*y*b*kb));
+    const put=(pts,color)=>list.push({pts,n:f.n,d:f.d,color,move:f.move,rig:f.rig,of:f,edge:pts.map(()=>color===METAL),decal:true});
+    put(ring(1.22,1.22),METAL);                                      // liseré : cadre rapporté autour de l'embrasure
+    put(ring(1,1),HOLE);                                             // ouverture
+    for(let k=0;k<8;k++){const t=(k+.5)/8*2*Math.PI,x=Math.cos(t)*1.11,y=Math.sin(t)*1.11;            // boulons du cadre
+      put(circle(1,6,(p,q)=>c.map((v,i)=>v+r[i]*(x*a+p*2.2)+u[i]*(y*b+q*2.2))),SLOT)}
+    j.opening=true;
+  }
+  return list;
+}
+
 export function buildModel(key, male) {
-  ARMS=loadout(key,male);
-  if (key==='willieT') return decorate([...willie, ...turret], 'willie');
-  const raw = key==='willie'?willie:isFT(key)?buildFT(key):EXTRA[key]?buildExtra(key):key.startsWith('a7')?buildA7(key):buildMark(key,male);
-  return decorate(raw, key);
+  ARMS=loadout(key,male);KEY=key;MALE=male;JOINTS=[];WHEELS=[];WLOG=[];
+  try {
+    const out = key==='willieT' ? decorate([...willie, ...turret], 'willie') : decorate(
+      key==='willie'?willie:isFT(key)?buildFT(key):EXTRA[key]?buildExtra(key):key.startsWith('a7')?buildA7(key):buildMark(key,male), key);
+    // Plusieurs armes identiques : on les numérote
+    for (const j of JOINTS) {
+      const same = JOINTS.filter(o => o.weapon && o.weapon === j.weapon);
+      if (same.length > 1) j.label += ' n°' + (same.indexOf(j) + 1);
+    }
+    // Véhicule à roues : les roues avant (hors roues de secours) braquent ensemble, sur une seule commande
+    const live = WHEELS.filter(w => !w.spare).map(w => { const pts = w.faces.flatMap(f => f.pts); return { ...w, c: [0, 1, 2].map(i => pts.reduce((t, p) => t + p[i], 0) / pts.length) }; });
+    if (live.length && !out.some(f => f.track)) {
+      const front = Math.min(...live.map(w => w.c[0])), id = JOINTS.length;
+      for (const w of live.filter(w => w.c[0] < front + 5)) {
+        const j = { id, label: 'Direction (roues avant)', pivot: w.c, axis: [0, 0, 1], yaw: [-30, 30], pitch: null, src: 'logique' }, own = new Set(w.faces);
+        JOINTS.push(j);
+        for (const f of out) if (own.has(f.of || f)) f.rig = [...(f.rig || []), j];
+      }
+    }
+    out.joints = JOINTS;out.weapons = WLOG;
+    return openings(clearance(out));
+  } finally { KEY = ''; }
+}
+// ---- Intérieur (vue en transparence) ----
+// Disposition ESTIMÉE : le gabarit vient de la coque dessinée, la place du moteur de ce qu'on sait du véhicule ;
+// les cotes des éléments sont des proportions plausibles, pas des relevés. Les intérieurs sourcés sont listés dans data/plans.js.
+const INSIDE={iron:[84,88,90],engine:[62,80,68],tank:[136,72,54],wood:[160,120,78],seat:[120,78,58],brass:[180,148,72],steel:[112,116,118],crew:[86,108,140],skin:[214,170,140],boots:[58,46,38]};
+// Intérieurs relevés sur une coupe d'époque (plans/historique) : [x0,x1,y0,y1 en pixels de l'image, demi-largeur en part de la caisse, couleur, paire de chaque côté ?].
+// avant : bord droit de l'image ; px : bouts de chenille (cote hors tout) ; sol : ligne du sol. Les cotes sont lues à l'œil sur l'image, à quelques pour cent près.
+const COUPES={
+  // parts : ['drum', cx, cy, rayon, demi-largeur, couleur]  cylindre d'axe transversal (volant, réducteur, réservoir)
+  //         ['rod', x0, y0, x1, y1, rayon, couleur, z]       tige (levier, pédale, collecteur) ; z en part de la demi-largeur de caisse
+  //         ['chair', x arrière, y assise, longueur, y haut du dossier, y du sol, z]  siège à dossier et pied, tourné vers l'avant
+  medB:{px:[100,1785],sol:752,floor:632,deck:345,boxes:[
+    [240,335,490,635,.45,'tank',1],[430,610,500,620,.6,'steel'],[830,1000,400,590,.42,'engine'],
+    [1010,1100,370,620,.4,'steel'],[420,1450,632,644,.88,'iron']],
+  parts:[
+    ['chair',1310,505,75,395,632,0],
+    ['rod',1405,545,1430,385,3.5,'steel',-.08],['rod',1425,550,1458,400,3.5,'steel',.08],               // leviers de conduite
+    ['rod',1470,525,1522,452,5,'steel',-.07],['rod',1475,535,1528,465,5,'steel',.07],                   // pédales d'embrayage et de frein
+    ...[0,1,2,3].map(i=>['box',840+i*42,872+i*42,345,400,.3,'steel']),['rod',815,338,1005,338,7,'iron',0], // culasses et collecteur d'échappement
+    ['drum',1070,490,70,.32,'steel'],['drum',1165,480,58,.36,'steel'],                                    // volant moteur, embrayage
+    ['drum',510,555,60,.55,'steel'],['drum',590,540,45,.5,'steel']]},                                     // réducteurs vers les barbotins
+  medC:{px:[112,1578],sol:625,floor:535,deck:310,boxes:[
+    [470,760,300,520,.42,'engine'],[790,920,150,390,.5,'steel'],[780,990,430,515,.4,'steel'],
+    [1000,1300,305,317,.85,'iron'],[420,1250,535,547,.85,'iron']],
+  parts:[
+    ['drum',290,450,88,.5,'tank'],                                                                       // réservoir d'essence cylindrique
+    ...[0,1,2,3,4,5].map(i=>['box',520+i*38,550+i*38,295,385,.25,'steel']),                              // six cylindres
+    ['drum',785,455,48,.35,'steel'],['drum',970,475,45,.35,'steel'],                                      // volant, boîte de vitesses
+    ['chair',1225,420,70,330,535,0],
+    ['rod',1300,510,1345,405,3.5,'steel',-.08],['rod',1320,515,1370,420,3.5,'steel',.08],               // leviers
+    ['rod',1380,515,1425,470,5,'steel',-.07],['rod',1385,525,1430,480,5,'steel',.07],                   // pédales
+    ['chair',1070,305,55,215,310,-.35],['chair',1190,305,55,215,310,.35]]}                              // servants dans le compartiment de combat
+};
+// Longueur hors tout réelle (m) : fixe l'échelle des aménagements intérieurs, car les modèles n'ont pas tous la même unité
+const LEN_M={willie:8,willieT:8,mk1:9.9,mk2:9.9,mk3:9.9,mk4:8.05,mkD:8.05,mark5:8.05,mk5s:9.8,mk8:10.4,mk9:9.7,
+  ftR:5,ftOm:5,ftOc:5,ftGm:5,ftGc:5,ft75:5,ft75c:5,ft31:5,ftProj:5,ftTSF:5,m17m:5,m17c:5,m17tsf:5,m17a1:5,
+  a7:7.35,a7F:7.35,a7U:7.35,a7M:7.35,a7L:8,medB:6.45,medC:6.6,whip:6.1,sch:6.3,sc1:8.8,sc2:8.8,scA:8.9,sc220:8.9,sc280:8.9,
+  lk2:5.1,kw:13,obs:8,fi2:4.9,f21:5,f30:5,t18:3.5,su18:3.5,ford3:4.1,
+  rr14:4.9,rr20:4.9,rr20a:4.9,rr21i:4.9,rr24:4.9,lanch:5,min14:5,min37:5,au2:4.9,au3:4.9,auPut:5,auKeg:5,pgAC:4.5,pgAM:4.5,
+  lzm:4.8,lz1:4.8,wam:5,wam15:5,wl50:5,wl80:5,wh17:5,gc1:8.5,gcg:9,ev4:6,a5p:6.5,c2:10.3,c2bis:12,c2L:10.3,gar:5.5,garN:5.5,tsar:17.8};
+// Renault FT (char mitrailleur) : coupe de profil, avant à gauche ; coordonnées en pixels de plans/historique/renault-ft/ft-coupe.jpg agrandie ×3
+const FT_CUT={px:[2,1045],sol:625,floor:510,deck:300,front:'left',standing:true,boxes:[
+    [135,1060,505,515,.9,'iron'],[622,632,175,505,.98,'iron'],                       // plancher, cloison pare-feu
+    [635,750,175,340,.5,'tank'],                                                    // réservoir d'essence derrière le tireur
+    [775,850,160,420,.7,'steel'],[868,1050,300,500,.42,'engine'],[880,975,245,300,.34,'steel'],   // radiateur et ventilateur, moteur, culasse
+    [940,1000,440,500,.25,'steel']],                                                // réservoir d'huile
+  people:[   // bassin, épaules, jambes [genou, pied] × 2 (gauche/droite), main : pixels de la coupe
+    {hip:[360,445],shoulder:[385,335],legs:[[[225,420],[125,440]],[[225,420],[125,440]]],hand:[270,350]},   // conducteur adossé, jambes tendues vers les pédales
+    {hip:[502,288],shoulder:[506,186],legs:[[[482,400],[470,488]],[[522,400],[528,488]]],hand:[430,150]}    // tireur debout derrière la mitrailleuse
+  ],
+  parts:[
+    ['drum',725,398,70,.3,'steel'],['drum',1085,405,38,.3,'steel'],                  // boîte de vitesses (grand pignon), volant moteur et embrayage
+    ['rod',395,470,240,452,17,'seat',-.1],['rod',395,470,240,452,17,'seat',.1],['rod',398,470,388,385,9,'seat',-.1],['rod',398,470,388,385,9,'seat',.1],  // coussin incliné et dossier
+    ['rod',230,505,225,345,3.5,'steel',-.24],['rod',230,505,225,345,3.5,'steel',.24],   // leviers de direction
+    ['rod',135,455,163,432,5,'steel',-.12],['rod',139,462,167,440,5,'steel',.12]]};  // pédales d'embrayage et de frein
+const REAR_ENGINE=/^(ft|m17|t18|su18|f21|f30|lk2|kw)/;
+const enginePlace=(key,tracked)=>REAR_ENGINE.test(key)?'rear':key==='whip'?'front':tracked?'center':'front';
+const area3=pts=>{let n=[0,0,0];pts.forEach((p,i)=>{const k=cross(p,pts[(i+1)%pts.length]);n=n.map((v,j)=>v+k[j])});return Math.hypot(...n)/2};
+function wmedian(items){ // médiane pondérée [valeur, poids]
+  const t=items.reduce((a,[,w])=>a+w,0);let acc=0;
+  for(const [v,w] of items.sort((a,b)=>a[0]-b[0])){acc+=w;if(acc>=t/2)return v}
+}
+const ibox=(x0,x1,y0,y1,z0,z1,color)=>{
+  if(x1-x0<1||y1-y0<1||z1-z0<1)return;
+  solid([[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]],[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],color);
+};
+// Enveloppe convexe 2D d'un nuage de points, et intervalle [min,max] qu'elle occupe sur la droite de coordonnée c (axe 0 = x, 1 = y de l'enveloppe)
+function convex(pts){
+  pts=[...new Map(pts.map(p=>[p.join(','),p])).values()].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),out=[];
+  for(const pass of [pts,[...pts].reverse()]){const n=out.length;for(const p of pass){while(out.length>n+1&&cr(out[out.length-2],out[out.length-1],p)<=0)out.pop();out.push(p)}out.pop()}
+  return out;
+}
+function span(poly,axis,c){ // coupe de l'enveloppe par la droite coord[axis]=c : renvoie [min,max] de l'autre coordonnée
+  const o=1-axis;let lo=Infinity,hi=-Infinity;
+  poly.forEach((a,i)=>{const b=poly[(i+1)%poly.length];if((a[axis]-c)*(b[axis]-c)>0)return;const d=b[axis]-a[axis],t=d?(c-a[axis])/d:0,v=a[o]+(b[o]-a[o])*t;lo=Math.min(lo,v);hi=Math.max(hi,v)});
+  return lo<=hi?[lo,hi]:null;
+}
+// Homme en tenue (UNI) : c(n) donne n cm réels en unités du modèle. Renvoie person(bassin, épaules, regard, jambes, main).
+function makePerson(c,UNI){
+  // Deux os (L1 puis L2) de la racine a vers la cible t : l'articulation plie du côté de 'pole' ; angle intérieur borné
+  // (coude et genou entre 35° et 172° : ni plié sur lui-même, ni bloqué ni hyper-étendu), donc la cible est ramenée à la portée réelle du membre
+  const ik=(a,t,L1,L2,pole)=>{
+    const dv=sub(t,a),D0=Math.hypot(...dv)||1e-6,rad=Math.PI/180,len=th=>Math.sqrt(L1*L1+L2*L2-2*L1*L2*Math.cos(th*rad));
+    const D=Math.min(len(172),Math.max(len(35),D0)),u=dv.map(v=>v/D0),pu=pole.reduce((s,v,i)=>s+v*u[i],0);
+    let p=pole.map((v,i)=>v-u[i]*pu);const pn=Math.hypot(...p);p=pn>1e-6?p.map(v=>v/pn):[0,1,0];
+    const x=(L1*L1-L2*L2+D*D)/(2*D),h=Math.sqrt(Math.max(0,L1*L1-x*x));
+    return[a.map((v,i)=>v+u[i]*x+p[i]*h),a.map((v,i)=>v+u[i]*D)];
+  };
+  // homme : bassin P, épaules S (donnent l'inclinaison du tronc, bornée à 40° de la verticale), regard dans le sens f = [fx, fz],
+  // jambes [[genou, pied] × 2] (le genou n'indique que le côté où plie la jambe), main H ; points du modèle
+  const person=(P,S,f,legs,H,maxTilt=40,toe)=>{
+    const add=(a,b)=>a.map((v,i)=>v+b[i]),F=[f[0],0,f[1]],pl=[-f[1],0,f[0]],N=12,k=(v,s)=>v.map(x=>x*s),{tunic,trousers,boots,head}=UNI;
+    let U=sub(S,P);const tilt=Math.min(Math.atan2(Math.hypot(U[0],U[2]),U[1]),maxTilt*Math.PI/180),az=Math.atan2(U[2],U[0]);   // tronc : angle avec la verticale
+    U=[Math.sin(tilt)*Math.cos(az),Math.cos(tilt),Math.sin(tilt)*Math.sin(az)];
+    const d=F.reduce((t,v,i)=>t+v*U[i],0),G=sub(F,k(U,d)),fw=k(G,1/Math.hypot(...G));      // avant, dans le plan du tronc
+    const atT=(h,s=0,dd=0)=>add(add(P,k(U,c(h))),add(k(pl,c(s)),k(fw,c(dd))));             // h cm le long du tronc, s cm de côté, dd cm en avant
+    // couché, la tête se relève : au-delà de 56 cm (cou), l'axe de la tête passe peu à peu du tronc à la verticale et le visage regarde devant
+    const w=Math.max(0,Math.min(1,(tilt*180/Math.PI-40)/40)),UH0=U.map((v,i)=>v*(1-w)+[0,1,0][i]*w),UH=k(UH0,1/Math.hypot(...UH0)),dH=F.reduce((t,v,i)=>t+v*UH[i],0),GH=sub(F,k(UH,dH)),fwH=k(GH,1/Math.hypot(...GH));
+    const at=(h,s=0,dd=0)=>h<56?atT(h,s,dd):add(add(atT(56),k(UH,c(h-56))),add(k(pl,c(s)),k(fwH,c(dd))));
+    const limb=(a,b,r0,r1,cl=tunic)=>rod(a,b,c(r0),cl,c(r1),N);
+    // tronc : bassin large, taille fine, poitrine, épaules ; cou ; tête ovale
+    limb(at(0,0,-2),at(14),16,14);limb(at(14),at(34,0,1),14,17.5);limb(at(34,0,1),at(50,0,2),17.5,19);limb(at(50,0,2),at(53,0,2),19,6);
+    limb(at(53,0,2),at(57,0,3),5,5,INSIDE.skin);
+    limb(at(56,0,3),at(61,0,4),6,8.5,INSIDE.skin);limb(at(61,0,4),at(69,0,4),8.5,9,INSIDE.skin);limb(at(69,0,4),at(75,0,3),9,5.5,INSIDE.skin);
+    // détails de la tenue (UNI.kit), posés sur la surface réelle du tronc : centre cz(h) et rayon R0(h) suivent les cônes empilés ci-dessus
+    const kit=UNI.kit||[],LE=UNI.leather||[86,58,36],dark=(col,f)=>col.map(v=>Math.round(v*f)),BRASS=[190,160,74],BTN=tunic.reduce((s,v)=>s+v,0)<150?[170,170,170]:BRASS;
+    const cz=h=>h<14?-2+h/7:h<34?(h-14)/20:h<50?1+(h-34)/16:2;
+    const R0=h=>h<14?16-2*h/14:h<34?14+3.5*(h-14)/20:h<50?17.5+1.5*(h-34)/16:Math.max(6,19-13*(h-50)/3);
+    const surf=(h,t,off=0)=>{const r=.966*R0(h)-.3+off;return at(h,r*Math.sin(t),cz(h)+r*Math.cos(t))};   // point à l'angle t (0 = devant, π = dos), off cm hors du tronc (12 pans : apothème .966 R)
+    const patch=(h0,h1,t0,t1,th,col,n=4)=>{   // plaque courbe qui épouse le tronc, épaisse de th
+      const ring=off=>{const o=[];for(let i=0;i<=n;i++)o.push(surf(h0,t0+(t1-t0)*i/n,off));for(let i=n;i>=0;i--)o.push(surf(h1,t0+(t1-t0)*i/n,off));return o};
+      solid(ring(0),ring(th),col);
+    };
+    const around=(h,s,w,ht,th,col,t=0)=>{const R=.966*R0(h);patch(h-ht/2,h+ht/2,t+(s-w/2)/R,t+(s+w/2)/R,th,col,3)};   // plaque de w × ht cm, s cm à côté de l'angle t
+    const band=(pts,r,col)=>{for(let i=0;i<pts.length-1;i++)rod(pts[i],pts[i+1],c(r),col,c(r),6)};
+    if(UNI.rank)for(const sg of [-1,1])for(let n=0;n<UNI.rank;n++){const h=48.2-n*1.8,R=.966*R0(h);band([surf(h,sg*Math.asin(7/R),.4),surf(h,sg*Math.asin(15/R),.4)],.7,[196,164,70])}   // barrettes
+    if(kit.includes('collar'))limb(at(50.5,0,2),at(54,0,3),8.8,7.2,dark(tunic,.82));
+    if(kit.includes('scarf')){limb(at(50.5,0,2.5),at(55.5,0,3),9.6,7.6,[232,228,214]);around(43,1.5,6,14,1.6,[232,228,214])}   // écharpe blanche d'aviateur
+    if(kit.includes('buttons'))for(const hh of [23,30,37,44])band([surf(hh,0,-.2),surf(hh,0,.9)],.55,BTN);
+    if(kit.includes('pockets')){for(const s of [-7.5,7.5]){around(38,s,7.5,8,1,dark(tunic,.88));around(41.5,s,7.8,2.2,1.4,dark(tunic,.78))}for(const t of [-.62,.62])patch(3.5,13,t-.17,t+.17,1,dark(tunic,.88),3)}   // poches de poitrine (avec rabat) et de basque
+    for(const sg of [-1,1]){const R=.966*R0(49),a=Math.asin(7/R),b=Math.asin(17/R);band([0,1,2,3,4].map(i=>surf(49,sg*(a+(b-a)*i/4),.6)),1.2,dark(tunic,.9))}   // bretelles d'épaule
+    if(UNI.belt){const pts=[0,1,2,3,4,5].map(i=>{const h=21+27*i/5,R=.966*R0(h);return surf(h,Math.asin(13*i/5/R),.9)});band(pts,1.1,UNI.belt)}   // baudrier de cuir en bandoulière
+    if(kit.includes('belt')){limb(at(15,0,cz(15)),at(19,0,cz(19)),R0(15)*.966+.8,R0(19)*.966+.8,UNI.belt||LE);around(17,0,5.5,4.2,1.6,BRASS)}   // ceinturon et boucle
+    if(kit.includes('pouches'))for(const s of [-12,-6.5,6.5,12])around(17.2,s,5.2,6.6,2,dark(LE,.95));   // cartouchières
+    if(kit.includes('canteen')){const R=.966*R0(10);band([surf(3,1.35,1.8),surf(15,1.35,1.8)],3.6,dark(LE,.88))}   // bidon sur la hanche
+    if(kit.includes('haversack'))patch(15,35,Math.PI-.55,Math.PI+.55,4.5,dark(LE,.92),6);   // musette dans le dos
+    if(kit.includes('holster'))patch(6,19,-1.75,-1.35,3.6,[36,28,24],3);   // étui de pistolet sur la cuisse gauche
+    // visage : yeux, nez, oreilles (la face est du côté 'en avant')
+    for(const sg of [-1,1]){limb(at(66,sg*3.3,12.4),at(66,sg*3.3,13.3),.9,.9,[26,22,22]);limb(at(64,sg*9,3),at(64,sg*9.8,3),2.6,2.6,INSIDE.skin)}
+    limb(at(64.5,0,12.4),at(63,0,15),1.4,1.1,INSIDE.skin);
+    // coiffure de la tenue : le casque a une jugulaire de cuir sous le menton, la casquette un bandeau, une visière plate et un insigne
+    const hc=head.color,STRAP=[44,32,24],BAND=[30,28,28],GOLD=[200,168,72];
+    const visor=(h,len,wid,drop,col)=>{   // visière plate : demi-ellipse en avant du front, inclinée vers le bas
+      const top=[],bot=[];
+      for(let i=0;i<=12;i++){const t=-Math.PI/2+i*Math.PI/12,x=Math.cos(t),s=Math.sin(t);top.push(at(h-drop*x,s*wid,4+x*len));bot.push(at(h-.9-drop*x,s*wid,4+x*len))}
+      solid(top,bot,col);
+    };
+    const strap=()=>{for(const sg of [-1,1]){limb(at(65,sg*10,3),at(56.5,sg*5.5,6),.8,.8,STRAP)}limb(at(56.5,-5.5,6),at(56.5,5.5,6),.8,.8,STRAP)};   // jugulaire sous le menton
+    ({
+      adrian:()=>{limb(at(66,0,4),at(72,0,4),10.5,10,hc);limb(at(72,0,4),at(79,0,3),10,3,hc);visor(66.5,9,8.5,1.5,hc);strap();limb(at(70,0,13),at(70,0,14.4),2.6,2.6,GOLD)},   // bombe à cimier, visière, jugulaire, insigne
+      brodie:()=>{limb(at(66,0,4),at(67.5,0,4),15,15,hc);limb(at(67,0,4),at(75,0,4),10.5,6.5,hc);limb(at(75,0,4),at(77,0,4),6.5,1,hc);strap()},   // bol à large bord plat, jugulaire
+      stahlhelm:()=>{limb(at(65,0,4),at(75,0,4),11.5,8.5,hc);limb(at(75,0,4),at(77,0,4),8.5,2,hc);visor(66.5,4.5,8.5,.6,hc);limb(at(60.5,0,-3),at(66,0,-1),9.5,11.5,hc);strap()},   // visière courte, protège-nuque, jugulaire
+      cap:()=>{limb(at(66,0,4),at(72.5,0,4),9.8,9.8,hc);limb(at(72.5,0,4),at(74,0,4),10.8,10.8,hc);limb(at(66,0,4),at(68,0,4),10.1,10.1,BAND);visor(66.5,8,8.5,1.2,hc)},   // coiffe plate, bandeau, visière
+      tank:()=>{limb(at(61,0,4),at(72,0,4),10,10.5,hc);limb(at(72,0,4),at(77,0,4),10.5,5,hc);limb(at(60.5,0,4),at(65,0,4),10.5,10,INSIDE.steel);for(const sg of [-1,1])limb(at(62,sg*9.8,3.5),at(66,sg*9.8,3.5),3,3,hc);strap()},   // casque matelassé, oreillettes, jugulaire
+      flight:()=>{limb(at(61,0,4),at(72,0,4),10,10.2,hc);limb(at(72,0,4),at(77,0,4),10.2,6,hc);limb(at(66,0,4),at(69,0,4),10.4,10.4,BAND);for(const sg of [-1,1])limb(at(67.5,sg*3.6,12.6),at(67.5,sg*3.6,14),3,3,[150,165,168])},   // calotte de cuir, lunettes sur le front
+      peaked:()=>{limb(at(66,0,4),at(74,0,4),10.5,11.5,hc);limb(at(74,0,4),at(75.5,0,4),12.5,12.5,hc);limb(at(66,0,4),at(69.5,0,4),10.9,11.2,BAND);visor(66.5,11,9.5,2,BAND);limb(at(67.8,0,14.4),at(67.8,0,15.6),1.8,1.8,GOLD)},   // haut fond, bandeau noir, visière noire, cocarde
+      beret:()=>{limb(at(67,0,4),at(72,0,4),10.5,12,hc);limb(at(72,0,4),at(73.5,0,4),12,11,hc);limb(at(69,0,14),at(69,0,15),1.8,1.8,GOLD)}
+    })[head.kind]();
+    // Jambes : cuisse 42 cm, mollet 40 cm, botte (genou borné par ik) ; les genoux restent écartés d'au moins 14,5 cm
+    const dot3=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],cm=c(1),SIDES=[-1,1];
+    const leg=SIDES.map((sg,j)=>{
+      const hip=add(add(P,[0,c(3),0]),k(pl,c(10*sg))),[kn,ft]=legs[j].map(p=>add(p,k(pl,c(10*sg))));
+      const [knee,foot]=ik(hip,ft,c(42),c(40),sub(kn,hip));
+      return {hip,knee,foot};
+    });
+    const gap=Math.abs(dot3(sub(leg[0].knee,leg[1].knee),pl))/cm;
+    if(gap<14.5)SIDES.forEach((sg,j)=>{leg[j].knee=add(leg[j].knee,k(pl,c((14.5-gap)/2*sg)))});
+    for(const {hip,knee,foot} of leg){
+      limb(hip,knee,9,6.5,trousers);limb(knee,foot,6.5,4.5,trousers);limb(foot,add(foot,k(toe||F,c(12))),5,4,boots);
+      const at2=t=>add(knee,k(sub(foot,knee),t)),cr=t=>6.5-2*t;   // le mollet, de t = 0 (genou) à 1 (cheville)
+      if(kit.includes('puttees'))for(let t=.3,n=0;t<.93;t+=.1,n++)limb(at2(t),at2(t+.1),cr(t)+.8,cr(t+.1)+.8,dark(trousers,n%2?.8:.92));   // bandes molletières enroulées
+      if(kit.includes('gaiters'))limb(at2(.55),at2(.98),cr(.55)+.7,cr(.98)+.7,dark(LE,1.05));   // guêtres de toile
+      if(kit.includes('tall')){limb(at2(.2),at2(.98),cr(.2)+.5,cr(.98)+.5,boots);limb(at2(.2),at2(.26),cr(.2)+1.3,cr(.2)+1.3,dark(boots,1.25))}   // bottes montantes, pantalon rentré
+    }
+    // Obstacles des bras : tronc (ellipse de 18 cm de large sur 12 de profond, du bassin aux épaules), cuisses et mollets, tête
+    const segs=leg.flatMap(({hip,knee,foot})=>[[hip,knee,9.5],[knee,foot,7]]),headC=at(66,0,4),headR=head.kind==='brodie'?15:12.5;
+    const near=(p,a,b)=>{const ab=sub(b,a),t=Math.max(0,Math.min(1,dot3(sub(p,a),ab)/dot3(ab,ab)));return add(a,k(ab,t))};
+    const clear=(p,rp)=>{   // repousse le point p (membre de rayon rp cm) hors de ces volumes
+      for(let it=0;it<3;it++){
+        const rel=sub(p,P),h=dot3(rel,U)/cm,s=dot3(rel,pl)/cm,dd=dot3(rel,fw)/cm,A=18+rp,B=12+rp;
+        if(h>-6&&h<54){const q=(s/A)**2+(dd/B)**2;if(q<1){const f=q>1e-6?1/Math.sqrt(q):0,s2=f?s*f:A;p=add(add(P,k(U,h*cm)),add(k(pl,s2*cm),k(fw,dd*f*cm)))}}
+        for(const [a,b,r] of segs){const n=near(p,a,b),d=Math.hypot(...sub(p,n)),R=c(r+rp);if(d<R)p=add(n,k(d>1e-6?k(sub(p,n),1/d):pl,R))}
+        const d=Math.hypot(...sub(p,headC)),R=c(headR+rp);if(d<R)p=add(headC,k(sub(p,headC),R/(d||1)));
+      }
+      return p;
+    };
+    // Bras : bras 29 cm, avant-bras 26 cm ; épaule à 21 cm de l'axe, coude et main tenus hors des volumes ci-dessus
+    SIDES.forEach((sg,j)=>{
+      const sh=at(48,sg*21,2),raw=Array.isArray(H[0])?H[j]:add(H,k(pl,c(6*sg))),raised=raw[1]>sh[1]-c(5),hand=clear(raw,raised?8:3.5);   // main levée : la main (8 cm) ne doit pas entrer dans la tête
+      let [elbow,h]=ik(sh,hand,c(29),c(26),raised?[pl[0]*sg,.25,pl[2]*sg]:[pl[0]*sg*.5,-.85,pl[2]*sg*.5]);   // main levée (salut) : coude écarté
+      const mid=k(add(sh,elbow),.5),moved=sub(clear(mid,5.5),mid);   // le milieu du bras ne traverse pas le corps : le coude suit
+      elbow=clear(add(elbow,k(moved,2)),5);
+      const mid2=k(add(elbow,h),.5);elbow=clear(add(elbow,k(sub(clear(mid2,4.5),mid2),2)),5);   // l'avant-bras non plus
+      const fore=sub(h,elbow);h=add(elbow,k(fore,Math.min(1,c(26)/(Math.hypot(...fore)||1))));
+      const along=k(sub(h,elbow),c(4)/(Math.hypot(...sub(h,elbow))||1));   // la main (8 cm) est centrée sur le poignet calculé
+      const fdir=k(sub(h,elbow),1/(Math.hypot(...sub(h,elbow))||1));
+      limb(sh,elbow,5.5,4.5);limb(elbow,h,4.5,3.5);limb(sub(h,k(fdir,c(7))),sub(h,k(fdir,c(4))),4.4,4.2,dark(tunic,.8));limb(sub(h,along),add(h,along),3.5,3,INSIDE.skin);   // manchette
+    });
+  };
+  return person;
+}
+const add3=(a,b)=>a.map((v,i)=>v+b[i]);
+export function buildInterior(key,ext){
+  faces.length=0;move=[0,0,0];KEY='';
+  const hull=ext.filter(f=>(f.color===HULL||f.color===HULL2)&&!f.arm&&!f.decal&&f.pts.length>2);
+  if(!hull.length)return[];
+  const inPlace=ext.filter(f=>f.arm&&!f.decal).map(f=>({...f,move:[0,0,0]})); // armes déjà dessinées (avec leurs articulations), en plein dans cette vue
+  const ex=i=>hull.flatMap(f=>f.pts.map(p=>p[i]));
+  const x0=Math.min(...ex(0)),x1=Math.max(...ex(0)),Lh=x1-x0;
+  const tracked=ext.some(f=>f.track);
+  const axles=[...new Map(ext.filter(f=>f.wheel&&!f.spare&&f.pts.length===24).map(f=>{const m=[0,1,2].map(i=>f.pts.reduce((t,p)=>t+p[i],0)/24);return[Math.round(m[0]),{x:m[0],y:m[1],z:Math.abs(m[2])}]})).values()];   // un essieu par abscisse de roue
+  const ib2=(...a)=>ibox(...a);
+  const allx=ext.filter(f=>!f.arm).flatMap(f=>f.pts.map(p=>p[0])),U=(Math.max(...allx)-Math.min(...allx))/((LEN_M[key]||5)*100),c=n=>n*U;   // U : unités de modèle par cm réel ; c(n) : n cm réels en unités
+  const person=makePerson(c,uniform(INFO[key]&&nation(key),INFO[key]?.[1]));   // tenue de l'équipage : nation et année du véhicule
+  // homme assis (cotes réelles) : bassin P, cuisses vers l'avant, mains vers 'hand'
+  const man=(P,f,hand)=>{
+    const knee=add3(P,[f[0]*c(42),c(3),f[1]*c(42)]),foot=[knee[0],Math.max(yF,knee[1]-c(38)),knee[2]];
+    person(P,add3(P,[0,1,0]),f,[[knee,foot],[knee,foot]],hand);
+  };
+  const wide=Math.max(...ex(2));
+  const inner=tracked?Math.min(...ext.filter(f=>f.track==='cap').flatMap(f=>f.pts.map(p=>Math.abs(p[2]))),wide):wide*.82;
+  const W=Math.min(inner,wide)*.9;
+  const roofY=Math.max(...ex(1));
+  const cut=COUPES[key]||(/^(ft(R|Om|Oc|Gm|Gc|75|75c|31|TSF|Proj)|m17)/.test(key)?FT_CUT:null);
+  let X,Y,PX;
+  if(cut){
+    const tr=ext.filter(f=>f.track).flatMap(f=>f.pts),tx0=Math.min(...tr.map(p=>p[0])),tx1=Math.max(...tr.map(p=>p[0])),gy=Math.min(...tr.map(p=>p[1]));
+    const sc=(tx1-tx0)/(cut.px[1]-cut.px[0]);X=cut.front==='left'?px=>tx0+(px-cut.px[0])*sc:px=>tx1-(px-cut.px[0])*sc;Y=py=>gy+(cut.sol-py)*sc;PX=sc;
+  }
+  const up=hull.filter(f=>f.n[1]>.9),down=hull.filter(f=>f.n[1]<-.9);
+  // sol : la plus basse des grandes plaques de dessous (pas le dessous d'une tourelle ou d'un sponson)
+  const bigDown=Math.max(0,...down.map(f=>area3(f.pts))),lowDown=down.filter(f=>area3(f.pts)>=bigDown*.3).map(f=>f.pts[0][1]);
+  const roof=wmedian(up.map(f=>[f.pts[0][1],area3(f.pts)]))??Math.min(...ex(1))+(Math.max(...ex(1))-Math.min(...ex(1)))*.7;
+  const belly=lowDown.length?Math.min(...lowDown):Math.min(...ex(1));
+  const yF=cut?Y(cut.floor):belly+28,h=Math.max(60,(cut?Y(cut.deck):roof)-yF),xa=x0+Lh*.15,xb=x1-Lh*.13;
+  const at=(t,len)=>{const a=xa+(xb-xa-len)*t;return[a,a+len]}; // t : 0 avant, 1 arrière
+  // Silhouette de la caisse (de côté et de dessus) : une pièce estimée est rognée pour y tenir ; strict : supprimée si elle dépasse trop
+  const sideP=convex(hull.flatMap(f=>f.pts.map(p=>[p[0],p[1]]))),topP=convex(hull.flatMap(f=>f.pts.map(p=>[p[0],p[2]])));
+  const ib=(a0,a1,y0,y1,z0,z1,col,strict)=>{
+    const s0=span(sideP,1,y0+1),s1=span(sideP,1,y1-1);
+    if(!s0||!s1)return;
+    const lo=Math.max(s0[0],s1[0])+3,hi=Math.min(s0[1],s1[1])-3,x0=Math.max(a0,lo),x1=Math.min(a1,hi);
+    const tz=span(topP,0,(x0+x1)/2);
+    if(!tz)return;
+    const zl=Math.max(z0,tz[0]+3),zh=Math.min(z1,tz[1]-3);
+    if(strict&&(x0-a0>6||a1-x1>6||zl-z0>6||z1-zh>6))return;
+    ibox(x0,x1,y0,y1,zl,zh,col);
+  };
+  // plancher
+  if(!cut)ib(xa,xb,yF-8,yF,-W*.88,W*.88,INSIDE.iron);
+  if(cut){
+    for(const q of cut.people||[]){const M=p=>[X(p[0]),Y(p[1]),0];person(M(q.hip),M(q.shoulder),[-1,0],q.legs.map(l=>l.map(M)),M(q.hand))}
+    for(const p of cut.parts||[]){
+      const [kind]=p;
+      if(kind==='drum'){const [,cx,cy,r,hw,col]=p;rod([X(cx),Y(cy),-hw*W],[X(cx),Y(cy),hw*W],r*PX,INSIDE[col])}
+      else if(kind==='rod'){const [,x0,y0,x1,y1,r,col,z,r2=r]=p;rod([X(x0),Y(y0),z*W],[X(x1),Y(y1),z*W],r*PX,INSIDE[col],r2*PX,12)}
+      else if(kind==='box'){const [,a,b,c,d,hw,col]=p;ibox(Math.min(X(a),X(b)),Math.max(X(a),X(b)),Math.min(Y(c),Y(d)),Math.max(Y(c),Y(d)),-W*hw,W*hw,INSIDE[col])}
+      else if(kind==='chair'){
+        const [,xb,yp,len,yt,yf,z]=p,zc=z*W,hw=W*.14;
+        const xs=(a,b)=>[Math.min(X(a),X(b)),Math.max(X(a),X(b))],dir=Math.sign(len)||1;
+        ibox(...xs(xb+len,xb),Y(yp+12),Y(yp),zc-hw,zc+hw,INSIDE.seat);                    // assise
+        ibox(...xs(xb,xb-dir*12),Y(yp),Y(yt),zc-hw,zc+hw,INSIDE.seat);                    // dossier, côté arrière
+        ibox(...xs(xb+len/2+8,xb+len/2-8),Y(yf),Y(yp+12),zc-W*.03,zc+W*.03,INSIDE.steel); // pied
+      }
+    }
+    for(const [a,b,c,d,hw,col,pair] of cut.boxes)for(const sg of pair?[-1,1]:[0])
+      ibox(Math.min(X(a),X(b)),Math.max(X(a),X(b)),Math.min(Y(c),Y(d)),Math.min(Math.max(Y(c),Y(d)),roofY-4),sg?Math.min(sg*W*.9,sg*W*(.9-hw)):-W*hw,sg?Math.max(sg*W*.9,sg*W*(.9-hw)):W*hw,INSIDE[col]);
+  }else{
+  // moteur, radiateur, réservoirs
+  const place=enginePlace(key,tracked),Le=Math.min(Lh*.26,Lh*.3),t=place==='front'?.1:place==='rear'?.97:.5;
+  const [e0,e1]=at(t,Le),ey1=yF+h*.5;
+  ib(e0,e1,yF,ey1,-W*.42,W*.42,INSIDE.engine);                       // bloc
+  ib(e0+Le*.12,e1-Le*.12,ey1,ey1+h*.1,-W*.34,W*.34,INSIDE.steel);    // culasse
+  for(let i=0;i<4;i++){const c0=e0+Le*(.14+.2*i);ib(c0,c0+Le*.13,ey1+h*.1,ey1+h*.2,-W*.3,W*.3,INSIDE.steel)}   // quatre cylindres
+  rod([place==='rear'?e0-6:e1+6,yF+h*.25,-W*.3],[place==='rear'?e0-6:e1+6,yF+h*.25,W*.3],Math.min(h*.16,22),INSIDE.steel);   // volant moteur
+  const rad=place==='rear'?[e0-26,e0]:[e1,e1+26];                         // radiateur côté bout de caisse le plus proche
+  const radx=place==='front'?[e0-26,e0]:rad;
+  ib(radx[0],radx[1],yF+h*.04,yF+h*.6,-W*.7,W*.7,INSIDE.steel);
+  const ty0=roof-h*.3,ty1=roof-h*.1,tl=Lh*.07;
+  for(const sgn of [-1,1])ib(e0+Le*.1,e0+Le*.1+tl,ty0,ty1,sgn*W*.78,sgn*W*.98>W?sgn*W:sgn*W*.98,INSIDE.tank);   // réservoirs d'essence
+  // transmission : arbre le long du plancher vers le bout de caisse opposé au radiateur
+  const toRear=place!=='rear';
+  const ts=span(sideP,1,yF+h*.16);
+  if(place==='rear'){            // moteur au fond : boîte de vitesses collée au volant, cloison pare-feu devant le radiateur, pas d'arbre jusqu'à l'avant
+    ib(e0-78,e0-30,yF,yF+h*.3,-W*.22,W*.22,INSIDE.steel);
+    ib(e0-34,e0-30,yF,roof-h*.1,-W*.98,W*.98,INSIDE.iron);
+  }else if(!tracked&&axles.length>1){   // roues : arbre de transmission du moteur au différentiel de l'essieu arrière, ponts transversaux
+    const ra=axles.reduce((m,q)=>q.x>m.x?q:m),fa=axles.reduce((m,q)=>q.x<m.x?q:m);
+    rod([e1,yF+c(8),0],[ra.x,ra.y,0],c(4),INSIDE.steel);                                  // arbre incliné, de la sortie de boîte au différentiel
+    ib2(ra.x-c(16),ra.x+c(16),ra.y-c(13),ra.y+c(13),-c(22),c(22),INSIDE.steel);               // différentiel
+    for(const q of [ra,fa])rod([q.x,q.y,-q.z],[q.x,q.y,q.z],c(3),INSIDE.steel);                // essieux
+  }else if(ts)rod([Math.max(toRear?e1:xa,ts[0]+4),yF+h*.16,0],[Math.min(toRear?xb:e0,ts[1]-4),yF+h*.16,0],9,INSIDE.steel);
+  // poste de conduite : siège et colonne de direction, à l'avant
+  const dx=place==='front'?Math.max(xa+Lh*.12,e1+c(35)):xa+Lh*.12;   // moteur à l'avant : le conducteur s'assoit derrière lui
+  // cotes réelles (cm) × U : assise à 35 cm du sol, 40 × 40 cm, dossier de 40 cm, volant de 35 cm de diamètre
+  const sh=Math.min(c(35),h*.45),hw=Math.min(c(20),W*.3);
+  ib(dx,dx+c(40),yF+sh-c(4),yF+sh,-hw,hw,INSIDE.seat);                          // assise
+  ib(dx+c(36),dx+c(40),yF+sh,yF+sh+Math.min(c(40),h*.4),-hw,hw,INSIDE.seat);    // dossier
+  ib(dx+c(15),dx+c(25),yF,yF+sh-c(4),-c(4),c(4),INSIDE.steel);                  // pied
+  rod([dx-c(45),yF+c(25),0],[dx-c(12),yF+c(75),0],c(2.5),INSIDE.steel);         // colonne de direction
+  rod([dx-c(12),yF+c(75),-c(17)],[dx-c(12),yF+c(75),c(17)],c(1.5),INSIDE.steel); // volant
+  man([dx+c(22),yF+sh+c(4),0],[-1,0],[dx-c(12),yF+c(75),0]);
+  for(const z of [-1,1]){
+    rod([dx-c(5),yF+sh+c(2),z*(hw+c(8))],[dx-c(25),yF+c(70),z*(hw+c(8))],c(1.5),INSIDE.steel);   // leviers de vitesse et de frein
+    rod([dx-c(55),yF+c(3),z*c(10)],[dx-c(40),yF+c(15),z*c(10)],c(2.5),INSIDE.brass);             // pédales
+  }
+  }
+  // armes entières (culasse, poignées, alimentation), au même calibre que le tube dessiné dehors ; support, siège et caisse à munitions
+  const seen=[];
+  for(const wp of ext.weapons||[]){
+    const {id,base:p,d,L}=wp,parts=ARMS3D[id]||null,car=(ext.joints||[]).some(j=>j.mount&&j.mount.base===p&&j.carrier);
+    if(seen.some(q=>Math.hypot(q[0]-p[0],q[2]-p[2])<30&&Math.abs(q[1]-p[1])<30))continue;seen.push(p);
+    const hx=Math.hypot(d[0],d[2])||1,u=[d[0]/hx,d[2]/hx];
+    // échelle : la distance rotule-bouche dessinée dehors fixe celle de l'arme entière (la rotule est aux tourillons, sinon à 40 % de la longueur)
+    // arme sans modèle entier : pas de partie ajoutée, mais son servant et son siège sont quand même là (arrière supposé à 30 cm de la rotule)
+    const ends=!parts?[100]:parts.flatMap(([kind,a,b])=>kind==='t'?[b]:kind==='s'?[a[0],b[0]]:a.map(q=>q[0])),lcm=Math.max(...ends);
+    const tr=!parts?null:parts.find(([kind,a,b])=>kind==='s'&&a[0]===b[0]&&a[1]===b[1]&&a[2]===-b[2]),pcm=tr?tr[1][0]:lcm*.4;
+    const reach=L*Math.max(...(SHAPES[id]||[[0,1]]).map(q=>q[1])),k=reach/pcm,M=p.map((v,i)=>v+d[i]*reach);
+    const n0=faces.length;
+    if(parts)fullWeapon(id,M,M.map((v,i)=>v-d[i]*k*lcm),undefined,undefined,pcm);
+    if(wp.face&&wp.face.rig)for(const f of faces.slice(n0))f.rig=wp.face.rig;   // la partie ajoutée suit la direction, le site et la tourelle de l'arme
+    const back=parts?k*lcm-reach:c(30),rx=p[0]-u[0]*back,rz=p[2]-u[1]*back;          // arrière de l'arme
+    const out=Math.abs(p[2])>W,sg=Math.sign(p[2])||1,yS=out?Math.max(yF,Math.min(p[1]-h*.5,roof-h*.45)):yF;
+    if(out)ib(p[0]-(car?c(45):c(110)),p[0]+(car?c(45):c(110)),yS-c(4),yS,car?p[2]-c(45):sg*W*.88,p[2]+(car?c(45):sg*c(40)),INSIDE.iron);     // sol du servant
+    const bx=p[0]-u[0]*c(30),bz=p[2]-u[1]*c(30);
+    if(!(cut&&cut.standing))ib(bx-c(4),bx+c(4),out?yS:p[1]-c(25),p[1]-c(10),bz-c(4),bz+c(4),INSIDE.steel,true);                                               // support : montant jusqu'au sol sur pivot extérieur, simple console sous un mantelet ou une tourelle
+    const sx=rx-u[0]*c(35),sz=rz-u[1]*c(35);
+    if(!cut||!cut.standing){
+    {   // siège : assise à ~45 cm sous l'axe de l'arme (au moins 12 cm au-dessus du sol), dossier côté opposé à l'arme, fût mince jusqu'au sol
+      const ys=Math.max(yS+c(25),p[1]-c(40)),a=c(17),b=c(2);
+      ib(sx-a,sx+a,ys,ys+c(4),sz-a,sz+a,INSIDE.seat,true);
+      ib(sx-u[0]*a-Math.abs(u[1])*a-b,sx-u[0]*a+Math.abs(u[1])*a+b,ys+c(4),ys+c(40),sz-u[1]*a-Math.abs(u[0])*a-b,sz-u[1]*a+Math.abs(u[0])*a+b,INSIDE.seat,true);
+      ib(sx-c(3),sx+c(3),yS,ys,sz-c(3),sz+c(3),INSIDE.steel,true);
+      man([sx,ys+c(4),sz],[u[0],u[1]],p);
+    }}
+    if(!(cut&&cut.standing))ib(p[0]-u[0]*c(10)-c(18),p[0]-u[0]*c(10)+c(18),yS,yS+c(25),p[2]-u[1]*c(10)+(sg>0?-c(50):c(20)),p[2]-u[1]*c(10)+(sg>0?-c(20):c(50)),INSIDE.brass,true); // munitions
+  }
+  return [...inPlace,...faces.splice(0)];
 }
 export { dot, circle, PALETTES, HULL, HULL2, BELT, FRAME, WOOD, GUN, PLATE, RIVET, INK };
+
+// Soldat debout, sans arme, en tenue de parade : dos droit, regard devant, poses réglementaires selon le rôle.
+// 1 unité = 1 cm, face à -x ; cm : x vers l'arrière, y vers le haut, z de côté ; mains [z positif, z négatif].
+const ATTENTION = { spread: 0, hands: [[0, 73, 21], [0, 73, -21]] };            // garde-à-vous : talons joints, mains le long des coutures
+const POSES = {
+  Fantassin: ATTENTION,
+  Aviateur: ATTENTION,
+  Tankiste: { spread: 7, hands: [[12, 90, 6], [12, 90, -6]] },                   // repos : pieds écartés, mains croisées dans le dos
+  Officier: { spread: 0, hands: [[0, 73, 21], [-7, 148, -9]] }                   // garde-à-vous, la main droite au salut (bord de la coiffure)
+};
+export function soldierFaces(uni, role = 'Fantassin') {
+  part(0, 0, 0);
+  const { spread, hands } = POSES[role] || POSES.Fantassin;
+  makePerson(n => n, uni)([0, 83, 0], [0, 132, 0], [-1, 0], [[[-1, 46, spread], [0, 4, spread]], [[-1, 46, -spread], [0, 4, -spread]]], hands);
+  return faces.splice(0);
+}
 
 // Une arme seule et entière, pour sa fiche (bouche à gauche).
 export function weaponFaces(id) {
   part(0, 0, 0);
   fullWeapon(id, [-130, 0, 0], [130, 0, 0]);
+  if (id === 'mg08') { const k = 260 / 118; schlitten(-130 + 68 * k, 0, k); }   // posée sur son affût
+  return faces.splice(0);
+}
+
+// Affût Schlitten 08 déployé (photos ICM / musée) : deux grandes plaques en quart de rond de chaque côté du manchon, un long traîneau en gouttière qui descend vers l'arrière (rails, plancher, mécanisme de pointage),
+// deux jambes avant coudées issues des plaques, deux jambes arrière courbes issues de la queue du traîneau, pieds à patins plats. Tout est rattaché : chaque pièce part d'un point d'une autre.
+// (hx, y) : pivot des plaques et axe de l'arme, k : échelle ; le sol est à 72 cm sous l'axe.
+function schlitten(hx, y, k = 1) {
+  const P = (dx, dy, dz) => [hx + k * dx, y + k * dy, k * dz], bar = (a, b, r) => rod(P(...a), P(...b), r * k, GUN, r * k, 6);
+  const slab = (pts, z0, z1, col) => solid(pts.map(([dx, dy]) => P(dx, dy, z0)), pts.map(([dx, dy]) => P(dx, dy, z1)), col);   // polygone du plan (dx, dy) extrudé en z
+  const PL = [74, 80, 66], SH = [58, 62, 54], R = 32, th = 25 * Math.PI / 180, u = [Math.cos(th), -Math.sin(th)], n = [-Math.sin(th), -Math.cos(th)], C = [16, -9];   // u : pente du traîneau, n : sa perpendiculaire vers l'avant-bas
+  const B = [C[0] + .7 * R * n[0], C[1] + .7 * R * n[1]], E = B, tail = B[0] + 50, fl = dx => B[1] - .33 * (dx - B[0]);   // fl : hauteur du plancher, dans le prolongement du bord droit de la plaque
+  const lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  rod(P(-3, 0, 0), P(4, 0, 0), 8.4 * k, GUN, 8.4 * k, 18);                                  // collier sur le manchon
+  bar([0, -5, -10], [0, -5, 10], 2.2);                                                        // axe entre les deux plaques, à travers le collier
+  const arc = Array.from({ length: 10 }, (_, i) => { const t = i * 10 * Math.PI / 180; return [C[0] + R * (-Math.cos(t) * u[0] + Math.sin(t) * .7 * n[0]), C[1] + R * (-Math.cos(t) * u[1] + Math.sin(t) * .7 * n[1])]; });   // quart de rond : coin au bout avant du traîneau, bord haut dans le prolongement des rails (vers l'avant), bord avant perpendiculaire, courbe vers l'avant-bas
+  for (const s of [-1, 1]) {
+    slab([C, ...arc], 8 * s, 11 * s, PL);
+    for (let i = 0; i < arc.length - 1; i++) bar([arc[i][0], arc[i][1], 11.8 * s], [arc[i + 1][0], arc[i + 1][1], 11.8 * s], 1.3);   // bourrelet de la tranche arrondie                                              // plaque
+    bar([E[0], E[1], 9.5 * s], [tail, fl(tail), 9.5 * s], 1.8);                                  // rail, depuis le bas-arrière de la plaque
+    const top = [arc[4][0], arc[4][1], 12.4 * s], kn = [top[0] - 14, -42, 20 * s], ft = [top[0] - 34, -71, 32 * s];   // jambe avant : part du milieu de l'arc
+    bar(top, kn, 2.4); bar(kn, ft, 2.2); slab([[ft[0] - 5, -72], [ft[0] + 5, -72], [ft[0] + 5, -70.5], [ft[0] - 5, -70.5]], ft[2] - 5, ft[2] + 5, SH);
+    const rt = [tail, fl(tail), 9.5 * s], rk = [tail + 10, fl(tail) - 10, 25 * s], rf = [tail + 20, -71, 38 * s];   // jambe arrière : part du bout du rail
+    bar(rt, rk, 2.3); bar(rk, rf, 2.2); slab([[rf[0] - 5, -72], [rf[0] + 5, -72], [rf[0] + 5, -70.5], [rf[0] - 5, -70.5]], rf[2] - 5, rf[2] + 5, SH);
+  }
+  slab([[E[0], E[1]], [tail, fl(tail)], [tail, fl(tail) - 1.6], [E[0], E[1] - 1.6]], -9.5, 9.5, PL);   // plancher entre les rails
+  const leg = lerp([arc[4][0], arc[4][1], 12.4], [arc[4][0] - 14, -42, 20], .8); bar([leg[0], leg[1], -leg[2]], [leg[0], leg[1], leg[2]], 1.6);   // entretoise : de jambe à jambe
+  slab([[28, fl(28) + 1.6], [50, fl(50) + 1.6], [50, fl(50) + 10], [28, fl(28) + 10]], -7, 7, [64, 68, 58]);   // boîtier de pointage posé sur le plancher
+  bar([34, fl(34) + 10, 0], [18, -6, 0], 1.4);                                              // bras de pointage : du boîtier au dessous de l'arme
+}
+
+// Tireur et son arme, pour la fiche d'une arme. mode : 'main' (à la hanche), 'bipied' (couché), 'trepied' (à genoux), 'traineau' (couché, affût Schlitten),
+// 'roues' (à genoux, affût à roues) ; len = longueur de l'arme en cm ; crew : ajoute le servant (chargeur, pourvoyeur) avec la caisse de munitions.
+// Même repère que soldierFaces ; face à -x, sol à y = 0. La bouche est à gauche.
+export const wielderFaces = (...args) => { NOBELT = true; try { return wielderInner(...args); } finally { NOBELT = false; } };
+function wielderInner(uni, id, mode, len, crew = false, water = false) {
+  part(0, 0, 0);
+  const person = makePerson(n => n, uni), L = len, TAN = [150, 130, 70];
+  const bar = (a, b, r = 1.6, col = GUN) => rod(a, b, r, col, r, 6);
+  const box = (x0, x1, y0, y1, z0, z1, col) => {
+    const q = z => [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]];
+    solid(q(z0), q(z1), col);
+  };
+  const hold = (R, M, drop, grip = 0.3) => [0, 1].map(j => {   // mains sur l'arme, en 65 % et grip (30 %) depuis la crosse, sous l'axe
+    const t = [0.65, grip][j];
+    return [R[0] + (M[0] - R[0]) * t, R[1] - drop[j], R[2] + [4, -4][j]];
+  });
+  const can = (at, jacket) => {   // bidon d'eau en cuivre posé au sol, tuyau vers le manchon de refroidissement
+    rod(at, [at[0], 28, at[2]], 9, [170, 98, 52], 9, 12); rod([at[0], 28, at[2]], [at[0], 30, at[2]], 4, [170, 98, 52], 4, 8);
+    bar([at[0], 30, at[2]], [at[0], 44, at[2] * 0.7 + jacket[2] * 0.3], 0.9, [40, 36, 30]); bar([at[0], 44, at[2] * 0.7 + jacket[2] * 0.3], jacket, 0.9, [40, 36, 30]);
+  };
+  const chain = (A, E, H) => {   // bande de cartouches tendue de la caisse A à l'arme E, passant par la main H
+    const C = H.map((v, i) => 2 * v - (A[i] + E[i]) / 2), at = u => A.map((v, i) => (1 - u) ** 2 * v + 2 * (1 - u) * u * C[i] + u * u * E[i]);
+    for (let n = 0; n < 40; n++) {   // cartouches côte à côte, axe parallèle à celui de l'arme (balle vers la bouche)
+      const [x, y, z] = at(n / 40);
+      bar([x - 2.9, y, z], [x + 2.9, y, z], .66, [176, 142, 70]); bar([x - 5.6, y, z], [x - 2.9, y, z], .46, [120, 120, 126]);
+    }
+  };
+  const rifle = (butt, muzzle) => {   // fusil sommaire : crosse de bois, canon d'acier
+    const mid = butt.map((v, i) => v + (muzzle[i] - v) * 0.3);
+    bar(butt, mid, 2.2, WOOD); bar(mid, muzzle, 0.9);
+  };
+  const guard = (P, f) => {   // guetteur à genoux, fusil au port, qui couvre les autres en regardant vers l'extérieur (f = [fx, fz])
+    const pt = (d, y, s = 0) => [P[0] + f[0] * d - f[1] * s, y, P[2] + f[1] * d + f[0] * s];
+    const butt = pt(-12, P[1] + 34), muzzle = pt(95, P[1] + 40);
+    rifle(butt, muzzle);
+    person(P, pt(22, P[1] + 48), f, [[pt(20, 44), pt(36, 4)], [pt(18, 6), pt(-28, 8)]],
+      [pt(80, P[1] + 38), pt(25, P[1] + 34)].map(h => [h[0], h[1] - 5, h[2]]));
+  };
+  const kneel = (R, hands, P = [32, 48, 0]) => person(P, [P[0] - 22, P[1] + 48, 0], [-1, 0], [[[12, 44, 0], [-4, 4, 0]], [[14, 6, 0], [60, 8, 0]]], hands);
+  const lie = (R, hands) => {
+    const P = [72, 17, 0];
+    person(P, [P[0] - 52, P[1] + 9, 0], [-1, 0], [[[110, 10, 0], [147, 5, 0]], [[110, 10, 0], [147, 5, 0]]], hands, 80, [1, 0, 0]);
+  };
+  if (mode === 'main') {
+    const R = [-22, 106, 0], M = [-22 - L, 106, 0];
+    fullWeapon(id, M, R);
+    if (id === 'mg0815') {   // tambour de bande (Gurttrommel) : axe parallèle au canon, accolé au flanc droit du boîtier derrière le manchon ; face ronde vers la bouche, pan coupé côté boîtier (photos)
+      const x0 = M[0] + L * 0.585, zc = -12.1, y = R[1] - 2.5, rx = 8.5, ry = 8.5;   // face intérieure plaquée contre le boîtier (demi-largeur 3,6 cm)
+      const prof = [];   // dessus et côté extérieur arrondis ; dessous et côté collé à l'arme plats ; pan coupé en haut côté boîtier
+      for (let phi = 80; phi <= 270; phi += 22.5) { const t = phi * Math.PI / 180; prof.push([Math.cos(t) * rx, Math.sin(t) * ry]); }
+      prof.push([rx, -ry], [rx, 1.5]);
+      const at = (x, k = 1) => prof.map(([u, v]) => [x, y + v * k, zc + u * k]);
+      solid(at(x0), at(x0 + 9), [96, 98, 78]);                   // corps du tambour
+      solid(at(x0 - 1.2, .9), at(x0, .9), [112, 114, 90]);       // couvercle en léger relief, face avant
+      for (const [dz, dy] of [[1, 0], [0, 1], [.7, .7], [.7, -.7]]) rod([x0 - 1.2, y - dy * 7, zc - dz * 7], [x0 - 1.2, y + dy * 7, zc + dz * 7], .55, BELT, .55, 6);   // nervures
+      rod([x0 - 1.2, y, zc], [x0 - 2.4, y, zc], 2.2, BELT, 2.2, 10);   // moyeu
+    }
+    person([0, 83, 0], [0, 132, 0], [-1, 0], [[[-1, 46, 6], [0, 4, 6]], [[-1, 46, -6], [0, 4, -6]]], hold(R, M, [7, 6], id === 'mg0815' ? 0.25 : 0.3));
+    return faces.splice(0);
+  }
+  let R, M, feed;   // crosse, bouche, point d'alimentation de l'arme
+  if (mode === 'bipied') {
+    const own = { mg0815: 26.5, fm2429: 22.5 }[id], y = own || 29;   // arme à bipied propre : l'axe est à la hauteur des jambes dessinées
+    R = [22, y, -19]; M = [22 - L, y, -19];
+    fullWeapon(id, M, R);
+    if (!own) { const A = [M[0] + L * 0.22, y - 3, -19]; for (const s of [-1, 1]) bar(A, [A[0] - 12, 1, -19 + 14 * s], 1.1); }   // bipied
+    lie(R, [[R[0] - 0.25 * L, y - 7, -13], [R[0] - 18, y - 6, -19]]);
+    if (water) can([M[0] + 24, 0, -40], [M[0] + 14, y - 3, -19]);
+    feed = [R[0] - 0.3 * L, y + 4, -19 - 8];   // alimentation du côté droit de l'arme, côté du servant
+  } else {
+    const y = mode === 'trepied' ? 76 : mode === 'traineau' ? 72 : 62;
+    R = [-14, y, 0]; M = [-14 - L, y, 0];
+    fullWeapon(id, M, R);
+    const T = [R[0] - L * 0.45, y - 6, 0];
+    bar([T[0] + 6, y - 2, 0], T, 2.4);                                    // berceau sous l'arme
+    if (mode === 'trepied') {   // trépied tubulaire (photo) : deux jambes avant écartées, une arrière, chacune sur un patin rond ; tête en berceau à deux flasques
+      const feet = [[T[0] - 30, 38], [T[0] - 30, -38], [T[0] + 42, 0]];
+      for (const [fx, fz] of feet) { bar(T, [fx, 3, fz], 2.3); rod([fx, 0, fz], [fx, 2.2, fz], 5.5, GUN, 5.5, 14); }
+      for (const s of [-1, 1]) { const q = z => [[T[0] - 6, y - 14, z], [T[0] + 8, y - 14, z], [T[0] + 8, y - 2, z], [T[0] - 6, y - 2, z]]; solid(q(5 * s), q(7 * s), [64, 68, 58]); }
+    }
+    else if (mode === 'traineau') {
+      schlitten(T[0] + 3, y);
+    } else {   // affût à roues : essieu, deux roues, flèche arrière au sol
+      bar([T[0], 28, -40], [T[0], 28, 40], 1.6);
+      for (const s of [-1, 1]) rod([T[0], 28, 36 * s], [T[0], 28, 41 * s], 28, GUN, 28, 16);
+      bar([T[0], 28, 0], T, 2); bar([T[0], 28, 0], [T[0] + 80, 2, 0], 1.8);
+    }
+    kneel(R, [[R[0] + 6, y - 2, 8], [R[0] + 4, y - 2, -8]]);
+    if (water) can([T[0] - 4, 0, -38], [M[0] + 14, y - 4, -3]);
+    feed = [R[0] - 0.12 * L, y + 6, -6];
+  }
+  if (crew) {   // servant, du côté de l'alimentation (à droite de l'arme, loin du tireur) : il l'alimente depuis la caisse posée au sol
+    if (mode === 'bipied') {
+      box(-62, -34, 0, 14, -54, -34, [88, 84, 62]);
+      const P = [60, 17, -40];
+      person(P, [P[0] - 52, P[1] + 9, -40], [-1, 0], [[[98, 10, -40], [135, 5, -40]], [[98, 10, -40], [135, 5, -40]]], [[R[0] - 0.3 * L, 34, -27], [-48, 16, -46]], 80, [1, 0, 0]);
+      if (id === 'lewis') { rod([-48, 14, -40], [-48, 19, -40], 9, GUN, 9, 14); rod([-48, 22, -49], [-48, 22, -43], 9, GUN, 9, 14); }   // chargeur tambour : un sur la caisse, un en main
+      else chain([-48, 15, -44], feed, [-24, 28, -16]);                        // bande de la caisse à l'arme
+      guard([120, 48, 58], [0, 1]);                                          // le troisième homme couvre le flanc opposé
+    } else {
+      box(-30, -8, 0, 14, -50, -32, [88, 84, 62]);
+      const P = [4, 48, -55];
+      person(P, [P[0], P[1] + 48, -33], [0, 1], [[[0, 44, -43], [0, 4, -25]], [[0, 8, -47], [0, 8, -90]]],
+        [[-14, 50, -24], [-30, 68, -12]]);
+      chain([-19, 15, -41], feed, [-14, 50, -24]);                                        // bande sortant de la caisse
+      guard([95, 48, 62], [0, 1]);                                                        // le troisième homme couvre le flanc opposé
+    }
+  }
+  return faces.splice(0);
+}
+
+// Déplacement d'une pièce lourde : trois hommes en colonne, l'un porte l'arme, l'autre l'affût (support 'trepied' ou 'traineau'), le dernier deux caisses de munitions.
+export const carryFaces = (...args) => { NOBELT = true; try { return carryInner(...args); } finally { NOBELT = false; } };
+function carryInner(uni, id, len, support) {
+  part(0, 0, 0);
+  const person = makePerson(n => n, uni), L = len, bar = (a, b, r = 1.6, col = GUN) => rod(a, b, r, col, r, 6);
+  const legs = (x, ph) => [[[x - 10, 46, 0], [x - 22 * ph, ph > 0 ? 4 : 10, 0]], [[x + 8, 44, 0], [x + 22 * ph, ph > 0 ? 10 : 4, 0]]];
+  const walker = (x, hands, ph) => person([x, 80, 0], [x, 129, 0], [-1, 0], legs(x, ph), hands);
+  const free = x => [x, 73, 21];
+  // 1 : l'arme sur l'épaule
+  fullWeapon(id, [30 - L, 146, -19], [30, 146, -19]);
+  walker(0, [free(0), [-8, 141, -27]], 1);
+  // 2 : l'affût sur l'épaule
+  const x = 100;
+  if (support === 'trepied') { for (const [y, z] of [[148, -15], [148, -23], [144, -19]]) bar([x + 25, y, z], [x - 55, y - 3, z], 1.6); bar([x - 52, 148, -19], [x - 60, 148, -19], 4); }
+  else {   // Schlitten replié sur l'épaule : trois jambes jointes, collier et plaques à l'avant
+    for (const [y, z] of [[148, -19], [143, -23], [143, -15]]) bar([x + 36, y, z], [x - 36, y, z], 1.9);
+    rod([x - 28, 147, -19], [x - 22, 147, -19], 8, GUN, 8, 16);
+    for (const z of [-11.5, -26.5]) solid([[x - 36, 150, z], [x - 10, 150, z], [x - 10, 139, z], [x - 22, 129, z], [x - 30, 132, z]], [[x - 36, 150, z - 1.6], [x - 10, 150, z - 1.6], [x - 10, 139, z - 1.6], [x - 22, 129, z - 1.6], [x - 30, 132, z - 1.6]], [74, 80, 66]);
+  }
+  walker(x, [free(x), [x - 8, 141, -27]], -1);
+  // 3 : deux caisses de munitions
+  const y = 200;
+  const crate = z => { const q = zz => [[y - 14, 52, zz], [y + 14, 52, zz], [y + 14, 72, zz], [y - 14, 72, zz]]; solid(q(z - 6), q(z + 6), [88, 84, 62]); };
+  crate(27); crate(-27);
+  walker(y, [[y, 73, 27], [y, 73, -27]], 1);
+  return faces.splice(0);
+}
+
+// Charrette à bras à deux roues : l'arme, les caisses et le bidon d'eau sur le plateau, un homme à la flèche, un autre qui pousse, un troisième à côté avec deux caisses.
+export const cartFaces = (...args) => { NOBELT = true; try { return cartInner(...args); } finally { NOBELT = false; } };
+function cartInner(uni, id, len) {
+  part(0, 0, 0);
+  const person = makePerson(n => n, uni), L = len, WOOD2 = [126, 112, 78], PAINTED = [92, 100, 80];
+  const bar = (a, b, r = 1.6, col = PAINTED) => rod(a, b, r, col, r, 6);
+  const crate = (x, y, z, col = [88, 84, 62]) => { const q = zz => [[x - 14, y, zz], [x + 14, y, zz], [x + 14, y + 14, zz], [x - 14, y + 14, zz]]; solid(q(z - 9), q(z + 9), col); };
+  const legs = (x, ph) => [[[x - 10, 46, 0], [x - 22 * ph, ph > 0 ? 4 : 10, 0]], [[x + 8, 44, 0], [x + 22 * ph, ph > 0 ? 10 : 4, 0]]];
+  const R0 = 45, AX = 45;   // roues de 90 cm, essieu à 45 cm
+  for (const s of [-1, 1]) {   // roues à rayons
+    const z = 40 * s, pt = a => [0, AX + R0 * Math.sin(a), z + 0 + R0 * 0, 0].slice(0, 3);
+    const at = a => [R0 * Math.cos(a), AX + R0 * Math.sin(a), z];
+    for (let n = 0; n < 20; n++) bar(at(n * Math.PI / 10), at((n + 1) * Math.PI / 10), 2.6, WOOD2);
+    for (let n = 0; n < 12; n++) bar([0, AX, z], at(n * Math.PI / 6), 1.4, WOOD2);
+    rod([0, AX, z - 4], [0, AX, z + 4], 5, BELT, 5, 10);
+  }
+  bar([0, AX, -44], [0, AX, 44], 2.2, BELT);   // essieu
+  const bed = (y0, y1) => { const q = z => [[-48, y0, z], [48, y0, z], [48, y1, z], [-48, y1, z]]; solid(q(-30), q(30), PAINTED); };
+  bed(52, 76);
+  bar([-48, 62, -14], [-175, 90, -12], 2.2); bar([-48, 62, 14], [-175, 90, 12], 2.2); bar([-175, 90, -22], [-175, 90, 22], 2.4, WOOD2);   // timons et traverse de traction
+  bar([-110, 70, 0], [-110, 1, 0], 1.8);                                                                                                     // béquille
+  crate(-30, 76, 18); crate(-4, 76, 18); crate(-30, 76, -18); crate(26, 76, 20, [150, 130, 70]);
+  fullWeapon(id, [-L / 2 - 6, 102, 0], [L / 2 - 6, 102, 0]);
+  rod([34, 78, -18], [34, 100, -18], 8, [170, 98, 52], 8, 12);   // bidon d'eau
+  person([-172, 80, 0], [-172, 129, 0], [-1, 0], legs(-172, 1), [[-158, 88, 12], [-158, 88, -12]]);   // à la flèche, mains sur la traverse
+  person([86, 80, 0], [86, 129, 0], [-1, 0], legs(86, -1), [[55, 75, 14], [55, 75, -14]]);             // pousse à l'arrière
+  const y = 10;
+  const box = z => { const q = zz => [[y - 14, 52, zz], [y + 14, 52, zz], [y + 14, 72, zz], [y - 14, 72, zz]]; solid(q(z - 6), q(z + 6), [88, 84, 62]); };
+  box(-86 + 27); box(-86 - 27);
+  person([y, 80, -86], [y, 129, -86], [-1, 0], legs(y, 1).map(l => l.map(p => [p[0], p[1], -86])), [[y, 73, -86 + 27], [y, 73, -86 - 27]]);
+  return faces.splice(0);
+}
+
+// Pièce d'artillerie en batterie, avec ses servants. cat : campagne, obusier, montagne, antichar, mortier ou aa ; trail : 'mono' (flèche unique) ou 'split' (flèches écartées).
+// L'arme est dessinée à ses cotes (cm) ; l'affût, les roues et les hommes sont génériques par catégorie (ordres de grandeur, pas des plans).
+export function batteryFaces(uni, id, cat, trail) {
+  part(0, 0, 0);
+  const person = makePerson(n => n, uni), PAINTED = [92, 100, 80], WOOD2 = [126, 112, 78], BRASS = [176, 142, 70];
+  const bar = (a, b, r = 2, col = PAINTED) => rod(a, b, r, col, r, 6);
+  const parts = ARMS3D[id], len = Math.max(...parts.flatMap(([kind, a, b]) => kind === 't' ? [b] : kind === 's' ? [a[0], b[0]] : a.map(q => q[0])));
+  const tr = parts.find(([kind, a, b]) => kind === 's' && a[0] === b[0] && a[1] === b[1] && a[2] === -b[2]), tx = tr ? tr[1][0] : len * .7;
+  const E = { campagne: 7, obusier: 35, montagne: 10, antichar: 3, mortier: 62, aa: 38 }[cat] * Math.PI / 180, f = [-Math.cos(E), Math.sin(E)];
+  const heavy = len > 400, wheeled = cat !== 'mortier' && cat !== 'aa';
+  const Rw = !wheeled ? 0 : cat === 'montagne' ? 38 : cat === 'antichar' ? 44 : heavy ? 85 : len > 240 ? 68 : 58, zt = Math.max(Rw * .9, 40);
+  const yT = Math.max(cat === 'mortier' ? 55 : cat === 'aa' ? 105 : Rw + 28, 25 + Math.sin(E) * (len - tx));   // tourillons : assez haut pour que la culasse reste au-dessus du sol
+  const muzzle = [f[0] * tx, yT + f[1] * tx, 0], rear = [-f[0] * (len - tx), yT - f[1] * (len - tx), 0];
+  fullWeapon(id, muzzle, rear);
+  if (wheeled) {
+    for (const s of [-1, 1]) {   // roues à rayons
+      const z = zt * s, at = a => [Rw * Math.cos(a), Rw + Rw * Math.sin(a), z];
+      for (let n = 0; n < 24; n++) bar(at(n * Math.PI / 12), at((n + 1) * Math.PI / 12), heavy ? 4 : 3, WOOD2);
+      for (let n = 0; n < 14; n++) bar([0, Rw, z], at(n * Math.PI / 7), 1.6, WOOD2);
+      rod([0, Rw, z - 5], [0, Rw, z + 5], 6, BELT, 6, 10);
+      bar([0, Rw, 9 * s], [0, yT, 9 * s], 4);                                              // flasque, de l'essieu aux tourillons
+    }
+    bar([0, Rw, -zt], [0, Rw, zt], 3, BELT);                                                // essieu
+    const tl = Math.min(Math.max(len * .5, 110), 330), spade = (x, z) => { const q = zz => [[x - 6, 0, zz], [x + 8, 0, zz], [x + 8, 16, zz], [x - 6, 16, zz]]; solid(q(z - 14), q(z + 14), BELT); };
+    if (trail === 'split') {
+      for (const s of [-1, 1]) { bar([10, Rw - 4, 12 * s], [tl, 4, 48 * s], 4.5); spade(tl, 48 * s); }
+      bar([tl * .55, Rw * .45, -26], [tl * .55, Rw * .45, 26], 2.5);
+    } else { bar([8, Rw, 0], [tl, 4, 0], 5.5); spade(tl, 0); }
+    if (!heavy && cat !== 'obusier') {                                                      // bouclier
+      const w = Math.min(zt - 10, 50), y0 = yT - 16, y1 = yT + (cat === 'antichar' ? 30 : 38), q = x => [[x, y0, -w], [x, y0, w], [x, y1, w], [x, y1, -w]];
+      solid(q(-16), q(-18), PAINTED);
+    }
+  } else if (cat === 'mortier') {   // plate-forme de bois et flasques
+    const q = y => [[-90, y, -70], [130, y, -70], [130, y, 70], [-90, y, 70]];
+    solid(q(0), q(16), WOOD2);
+    for (const s of [-1, 1]) { bar([0, 16, 34 * s], [0, yT, 16 * s], 4.5); bar([-40, 16, 34 * s], [0, yT, 16 * s], 3); }
+  } else {   // antiaérien : socle central et trois pieds
+    bar([0, 40, 0], [0, yT, 0], 6);
+    for (const [x, z] of [[-80, 0], [50, 70], [50, -70]]) bar([0, 46, 0], [x, 2, z], 3.5);
+    rod([-80, 0, -6], [-80, 3, 6], 6, BELT, 6, 8);
+  }
+  const hy = Math.max(rear[1], 62), stand = (x, z, hands, ph) => person([x, 80, z], [x, 129, z], [-1, 0],
+    [[[x - 10, 46, z], [x - 22 * ph, ph > 0 ? 4 : 10, z]], [[x + 8, 44, z], [x + 22 * ph, ph > 0 ? 10 : 4, z]]], hands);
+  const bx = rear[0];
+  stand(bx + 26, 32, [[bx + 8, hy - 12, 16], [bx + 2, hy - 2, 5]], 1);                       // pointeur, à la culasse
+  stand(bx + 32, -32, [[bx + 2, hy + 2, -4], [bx + 8, hy - 8, -14]], -1);                    // chargeur
+  const bearer = (x, z, ph) => { const h = [[x - 10, 96, z + 10], [x + 8, 88, z - 12]]; bar(h[0], h[1], 3.6, BRASS); stand(x, z, h, ph); };
+  bearer(bx + 96, -24, 1);                                                                    // pourvoyeur, un obus dans les bras
+  if (len > 120) stand(bx + 130, 50, [[bx + 130, 73, 71], [bx + 130, 73, 29]], -1);           // chef de pièce
+  if (len > 400) bearer(bx + 160, 40, 1);
+  const crate = (x, z) => { const qq = zz => [[x - 14, 0, zz], [x + 14, 0, zz], [x + 14, 20, zz], [x - 14, 20, zz]]; solid(qq(z - 9), qq(z + 9), [88, 84, 62]); };
+  crate(bx + 120, -62); crate(bx + 150, -62);
   return faces.splice(0);
 }
 

@@ -40,7 +40,7 @@ main{flex:1;min-height:0;overflow:auto;padding:14px 16px}
 .rows>li{display:flex;align-items:flex-start;gap:16px;padding:12px;background:var(--btn);border:1px solid var(--grid);border-radius:10px}
 .rows>li:nth-child(odd){flex-direction:row-reverse}
 .rows .picture{flex:0 0 33.333%}
-.rows img{display:block;width:100%}
+.rows img:not(.flag){display:block;width:100%}
 .rows svg.view{display:block;width:100%;touch-action:none;cursor:grab}
 .rows svg.view:active{cursor:grabbing}
 .rows .cards{margin-top:8px}
@@ -62,6 +62,10 @@ main{flex:1;min-height:0;overflow:auto;padding:14px 16px}
 .weapons a{padding:6px}.weapons h2{font-size:11px}
 .cards p{display:flex;align-items:center;gap:6px;font-size:12px}
 .flag{width:24px;height:16px;border:1px solid var(--grid);flex:none}
+fieldset button.picture{padding:5px 7px;border-radius:6px;line-height:0}
+fieldset .picture .flag{margin:0}
+.icon{width:30px;height:20px}
+fieldset button.grouping{margin-left:16px}
 summary{cursor:pointer;margin-top:6px}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:6px 0 0;max-height:30vh;overflow:auto}
 dt{color:var(--muted)}dd{margin:0}
@@ -79,8 +83,9 @@ dd .tag{margin-bottom:4px}
 .sources{margin-top:24px}
 .sources li{margin:4px 0}
 /* Plans de référence : texte sombre sur fond coloré, lisible dans les deux thèmes */
-.tag.plan-full,.tag.plan-missing,.tag.plan-historic{color:#14210f;border-color:transparent}
-.tag.plan-full{background:#9ed88f}.tag.plan-missing{background:#f5d65b}.tag.plan-historic{background:#9cc8f5}
+.tag.plan-full,.tag.plan-image,.tag.plan-missing,.tag.plan-historic,.tag.plan-interior,.tag.plan-estimated{color:#14210f;border-color:transparent}
+.tag.plan-full{background:#9ed88f}.tag.plan-image{background:#cadb6c}.tag.plan-missing{background:#f5d65b}.tag.plan-historic{background:#9cc8f5}.tag.plan-interior{background:#c4a4f0}.tag.plan-estimated{background:#e3d6f7}
+.tag.era{border-color:var(--ink);font-weight:600}
 .cards p.tags+p.tags{margin-top:0}
 /* Fiches d'armement et liens vers elles */
 a.tag{color:inherit;text-decoration:none;margin:0 4px 4px 0}a.tag:hover,a.tag:focus-visible{border-color:var(--ink)}
@@ -90,3 +95,52 @@ dl .wide{grid-column:1/-1}dd.wide p{margin:4px 0 0;color:var(--muted);font-size:
 .users{list-style:none;margin:4px 0 6px;padding:1px 0 0 1px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .rows .users li,.users li{display:flex;flex-direction:row;align-items:flex-start;gap:7px;margin:-1px 0 0 -1px;padding:6px 8px;border:1px solid var(--grid);border-radius:0;background:none}
 .users span{min-width:0;line-height:1.25}.users small{display:block;color:var(--muted)}
+.related h2{font-size:16px;margin:24px 0 12px}
+#aim{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:center;padding:6px 16px;font-size:13px}#aim select{font:inherit;color:var(--ink);background:var(--btn);border:1px solid var(--muted);border-radius:6px;padding:4px 6px;max-width:260px}#aim output{min-width:4.5em;font-variant-numeric:tabular-nums}#aim small{color:var(--muted)}
+#liste h1{margin-top:10px}
+#liste .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#liste .tabs button{font:inherit;color:var(--ink);background:var(--btn);border:1px solid var(--muted);border-radius:6px;padding:6px 10px;cursor:pointer}
+#liste .tabs button[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+#liste table{width:100%;border-collapse:collapse;margin:8px 0 18px;font-size:.92em}
+#liste :is(th,td){text-align:left;vertical-align:top;padding:4px 8px;border-bottom:1px solid var(--muted)}
+#liste td:first-child{width:2em;text-align:center}
+#liste details.era>summary{font-size:1.2em;padding:10px 4px}
+#liste details details{margin-left:14px}
+#liste .sticky{position:sticky;top:-14px;background:var(--bg);padding:6px 0;z-index:1}
+#liste [hidden]{display:none}
+#liste section{scroll-margin-top:150px}
+#liste details{border-bottom:1px solid var(--muted)}
+#liste summary{cursor:pointer;padding:7px 4px;font-weight:600}
+#liste details table{margin:0 0 10px}
+#liste .prio{margin:10px 0}
+#liste .prio ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+#liste .prio button{font:inherit;color:var(--ink);background:var(--btn);border:1px solid var(--muted);border-radius:6px;padding:5px 9px;cursor:pointer}
+#liste .prio button[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.timeline{display:block;width:100%;max-width:560px;height:auto;margin:4px 0;font-size:11px}
+.timeline text{fill:var(--muted)}
+.timeline text.mark{fill:var(--ink);font-weight:600}
+.timeline .area{fill:var(--grid)}
+.timeline .curve{fill:none;stroke:var(--muted);stroke-width:1.5}
+.timeline .axis{stroke:var(--muted)}
+.timeline .mark{stroke:var(--ink)}
+.timeline .dot{fill:var(--ink)}
+.choices{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 18px}
+.choice{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:110px;padding:12px 14px;font-size:14px}
+.choice .flag{width:48px;height:32px;margin:0}
+.choice[aria-pressed=true]{border-color:var(--ink);outline:2px solid var(--ink)}
+.choice:disabled{opacity:.45;cursor:not-allowed}
+fieldset.excluding button[aria-pressed=true]:not(.all,.grouping){background:#4a4a4a;color:#ddd;outline:2px solid #d33;outline-offset:-1px;text-decoration:line-through}
+fieldset.excluding button.picture[aria-pressed=true]:not(.grouping){text-decoration:none;opacity:.75}
+/* Bouton de mode (« Tout », « Seulement… », « Tout sauf… ») : rectangle à bord pointillé, distinct des pastilles de filtre */
+button.all{border-radius:4px;border:2px dashed #2d6cdf;background:transparent;color:#2d6cdf;font-weight:600;margin-right:10px;max-width:100%}
+button.all::before{content:"⇄ "}
+button.all[aria-pressed=true]{background:transparent;color:#d33;border-color:#d33}
+
+.rows .picture figure{margin:10px 0 0}
+.rows .picture figcaption{font-size:.85em;text-align:center;color:var(--muted,#555)}
+.turn-controls{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.turn-controls button{padding:3px 10px}
+.rows li.with-gallery{flex-wrap:wrap}
+.rows .gallery{flex:0 0 100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:12px;border-top:1px solid var(--grid);padding-top:12px}
+.rows .gallery figure{margin:0}
+.rows .gallery figcaption{font-size:.85em;text-align:center;margin-top:4px}

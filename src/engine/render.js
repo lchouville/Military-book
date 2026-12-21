@@ -69,7 +69,8 @@ function hull(pts){
   }
   return out;
 }
-export function view(yawD,pitchD,k,ox,oy,root,id,thin=1){
+// ghost : coque vue à travers (translucide, sans gros contour) pour montrer ce qu'elle contient
+export function view(yawD,pitchD,k,ox,oy,root,id,ghost,thin=1){
   const a=yawD*Math.PI/180,p=pitchD*Math.PI/180;
   const ca=Math.cos(a),sa=Math.sin(a),cp=Math.cos(p),sp=Math.sin(p);
   const R=[ca,0,sa],U=[sa*sp,cp,-ca*sp],V=[-sa*cp,sp,ca*cp];
@@ -113,6 +114,7 @@ export function view(yawD,pitchD,k,ox,oy,root,id,thin=1){
     walk(toward?t.front:t.back);
   })(root);
   flush();
+  if(ghost)return'<g opacity=".22">'+out+'</g>';
   // Gros contour extérieur, dessiné sous le modèle : l'enveloppe de chaque pièce (convexe) suffit,
   // bien moins coûteux à tracer que le bord de toutes ses faces.
   let outline='';
@@ -130,5 +132,5 @@ export function thumbnail(v,yaw=35,pitch=20,width=300,height=200){
     x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
   }
   const k=Math.min((width-10)/(x1-x0),(height-10)/(y1-y0));
-  return view(yaw,pitch,k,width/2-(x0+x1)/2*k,height/2-(y0+y1)/2*k,build(faces),v.m,v.thin??1);
+  return view(yaw,pitch,k,width/2-(x0+x1)/2*k,height/2-(y0+y1)/2*k,build(faces),v.m,false,v.thin??1);
 }

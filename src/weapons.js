@@ -4,7 +4,22 @@ import { usersGrid } from './data/flags.js';
 import { weaponPlanTags } from './data/plans.js';
 import { FAMILY } from './data/tanks.js';
 import { build, view } from './engine/render.js';
-import { weaponFaces, mountedWeaponFaces } from './engine/models.js';
+import { USAGE, POSITIONS, ARTY_CAPTIONS, support } from './data/usage.js';
+import { turntable } from './turntable.js';
+import { weaponFaces, mountedWeaponFaces, wielderFaces, carryFaces, cartFaces, batteryFaces } from './engine/models.js';
+import { outfit, eras } from './data/uniforms.js';
+
+
+// Modèle 3D de l'arme seule, ou de l'arme tenue selon la position ('portage' : trois hommes en marche)
+function model(id, mode) {
+  const { nation } = WEAPONS[id], use = USAGE[id];
+  if (!mode) return weaponFaces(id);
+  const uni = outfit(nation, Math.min(1, eras(nation).length - 1), 'Fantassin');
+  if (mode === 'batterie') return batteryFaces(uni, id, use.cat, use.trail);
+  if (mode === 'cart') return cartFaces(uni, id, use.len);
+  return mode === 'portage' ? carryFaces(uni, id, use.len, support(id)) : wielderFaces(uni, id, mode, use.len, use.crew?.includes(mode), use.water);
+}
+const spinning = (id, mode, label, wide) => turntable(model(id, mode), PAINT[WEAPONS[id].nation], label, wide ? 900 : 600, 360);
 
 const FIELDS = {
   nation: 'Nation', designed: 'Conception', produced: 'Production', served: 'Service', users: 'Pays utilisateurs', calibre: 'Calibre', mass: 'Masse', length: 'Longueur', barrel: 'Canon', velocity: 'Vitesse initiale',
@@ -36,7 +51,7 @@ function render3d(faces, m, w, h, state, group) {
     const R = [Math.cos(a), 0, Math.sin(a)], U = [Math.sin(a) * Math.sin(p), Math.cos(p), -Math.cos(a) * Math.sin(p)];
     const k = Math.min(w, h) / (2 * r) * .92 * zoom;
     const cx = R[0] * c[0] + R[1] * c[1] + R[2] * c[2], cy = -(U[0] * c[0] + U[1] * c[1] + U[2] * c[2]);
-    svg.innerHTML = view(yaw, pitch, k, w / 2 - cx * k, h / 2 - cy * k, tree, m, .45);
+    svg.innerHTML = view(yaw, pitch, k, w / 2 - cx * k, h / 2 - cy * k, tree, m, false, .45);
   };
   draw();
   group.push(draw);
@@ -115,18 +130,20 @@ function mountGroups(id, users) {
 function row(id, versions) {
   const arm = WEAPONS[id];
   const users = versions.filter(v => mounts(v.m, v.male).some(([w]) => w === id));
-  // Position de départ commune à toutes les vues de la fiche, celle de l'arme principale (en haut).
+  const positions = [...(USAGE[id]?.modes || []), ...(USAGE[id] && support(id) ? ['portage'] : []), ...(USAGE[id]?.cart ? ['cart'] : [])];
+  // Position de départ commune aux vues de montage de la fiche.
   const state = { yaw: 35, pitch: 20, zoom: 1 }, group = [];
-  return el('li', {},
-    el('div', { className: 'picture' }, render3d(weaponFaces(id), PAINT[arm.nation], 420, 280, state, group)),
+  return el('li', positions.length ? { className: 'with-gallery' } : {},
+    el('div', { className: 'picture' }, ...spinning(id, '', arm.name, true)),
     el('div', {},
+      ...(arm.family ? [el('h2', {}, arm.name)] : []),
       el('dl', {}, ...Object.entries(FIELDS).filter(([field]) => arm[field])
         .flatMap(([field, label]) => field === 'users'
         ? [el('dt', { className: 'wide' }, label), el('dd', { className: 'wide' }, usersGrid(arm[field], arm.year))]
         : [el('dt', {}, label), el('dd', {}, arm[field])])),
       el('p', { className: 'tags' }, ...weaponPlanTags(id).map(([text, kind]) => el('span', { className: `tag ${kind}` }, text))),
       el('p', {}, arm.history),
-      el('p', { className: 'tags' }, arm.planned ? 'Prévu sur :' : 'Monté sur :'),
+      ...(users.length ? [el('p', { className: 'tags' }, arm.planned ? 'Prévu sur :' : 'Monté sur :')] : []),
       ...mountGroups(id, users).map(({ note, frac, items }) => {
         const first = items[0].v;
         const mounted = mountedWeaponFaces(first.m, first.male, id);
@@ -138,17 +155,20 @@ function row(id, versions) {
               el('a', { href: `#famille/${FAMILY[v.m] || v.m}` }, (count ? `${count} × ` : '') + v.name))))),
           render3d(shown, PAINT[arm.nation], 260, 180, state, group));
       }),
-      el('p', { className: 'note' }, 'Sources : ', ...arm.sources.map(([label, href]) => el('a', { href, target: '_blank', rel: 'noopener' }, `${label} `)))));
+      el('p', { className: 'note' }, 'Sources : ', ...arm.sources.map(([label, href]) => el('a', { href, target: '_blank', rel: 'noopener' }, `${label} `)))),
+    ...(positions.length ? [el('div', { className: 'gallery' }, ...positions.map(mode => { const caption = mode === 'batterie' ? `${WEAPONS[id].name}, ${ARTY_CAPTIONS[USAGE[id].cat][0].toLowerCase()}${ARTY_CAPTIONS[USAGE[id].cat].slice(1)}` : POSITIONS[mode] + (USAGE[id].crew?.includes(mode) ? ', avec son servant' : ''); return el('figure', {}, ...spinning(id, mode, caption), el('figcaption', {}, caption)); }))] : []));
 }
 
 export function showWeapon(page, versions, id) {
   const arm = WEAPONS[id];
   if (!arm) return;
-  page.querySelector('h1').textContent = arm.name;
+  const members = arm.family ? Object.keys(WEAPONS).filter(i => WEAPONS[i].family === arm.family).sort((a, b) => WEAPONS[a].year - WEAPONS[b].year) : [id];
+  const title = arm.family || arm.name;
+  page.querySelector('h1').textContent = title;
   page.querySelector('p').textContent = `${arm.nation} · ${arm.year}`;
   page.querySelector('.history').replaceChildren();
   page.querySelector('.note').hidden = false;
   page.querySelector('.sources').hidden = true;
-  page.querySelector('.rows').replaceChildren(row(id, versions));
-  return arm.name;
+  page.querySelector('.rows').replaceChildren(...members.map(i => row(i, versions)));
+  return title;
 }
