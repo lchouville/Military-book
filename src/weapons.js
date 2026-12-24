@@ -3,7 +3,7 @@ import { WEAPONS, mounts, PAINT } from './data/weapons.js';
 import { usersGrid } from './data/flags.js';
 import { weaponPlanTags } from './data/plans.js';
 import { FAMILY } from './data/tanks.js';
-import { build, view } from './engine/render.js';
+import { build, view, paint, surface } from './engine/render.js';
 import { USAGE, POSITIONS, ARTY_CAPTIONS, support } from './data/usage.js';
 import { turntable } from './turntable.js';
 import { weaponFaces, mountedWeaponFaces, wielderFaces, carryFaces, cartFaces, batteryFaces } from './engine/models.js';
@@ -19,10 +19,10 @@ function model(id, mode) {
   if (mode === 'cart') return cartFaces(uni, id, use.len);
   return mode === 'portage' ? carryFaces(uni, id, use.len, support(id)) : wielderFaces(uni, id, mode, use.len, use.crew?.includes(mode), use.water);
 }
-const spinning = (id, mode, label, wide) => turntable(model(id, mode), PAINT[WEAPONS[id].nation], label, wide ? 900 : 600, 360);
+const spinning = (id, mode, label, wide) => turntable(model(id, mode), PAINT[WEAPONS[id].nation], label, wide ? 900 : 600, 360, !mode);
 
 const FIELDS = {
-  nation: 'Nation', designed: 'Conception', produced: 'Production', served: 'Service', users: 'Pays utilisateurs', calibre: 'Calibre', mass: 'Masse', length: 'Longueur', barrel: 'Canon', velocity: 'Vitesse initiale',
+  nation: 'Nation', designed: 'Conception', produced: 'Production', served: 'Service', users: 'Pays utilisateurs', calibre: 'Calibre', mass: 'Masse', filling: 'Explosif', length: 'Longueur', barrel: 'Canon', velocity: 'Vitesse initiale',
   rate: 'Cadence', range: 'Portée', feed: 'Alimentation', cooling: 'Refroidissement'
 };
 const el = (tag, props, ...children) => {
@@ -36,9 +36,8 @@ const el = (tag, props, ...children) => {
 // d'une même fiche : tourner ou zoomer l'une tourne et zoome toutes les autres, depuis la même position de départ.
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function render3d(faces, m, w, h, state, group) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const svg = document.createElement('canvas');
   svg.setAttribute('class', 'view');
-  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   svg.tabIndex = 0;
   const tree = build(faces);
   // Centre et rayon englobant fixes : l'échelle ne doit pas changer quand on tourne, seulement avec le zoom.
@@ -51,7 +50,7 @@ function render3d(faces, m, w, h, state, group) {
     const R = [Math.cos(a), 0, Math.sin(a)], U = [Math.sin(a) * Math.sin(p), Math.cos(p), -Math.cos(a) * Math.sin(p)];
     const k = Math.min(w, h) / (2 * r) * .92 * zoom;
     const cx = R[0] * c[0] + R[1] * c[1] + R[2] * c[2], cy = -(U[0] * c[0] + U[1] * c[1] + U[2] * c[2]);
-    svg.innerHTML = view(yaw, pitch, k, w / 2 - cx * k, h / 2 - cy * k, tree, m, false, .45);
+    paint(surface(svg, w, h), view(yaw, pitch, k, w / 2 - cx * k, h / 2 - cy * k, tree, m, false, .45));
   };
   draw();
   group.push(draw);

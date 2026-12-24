@@ -12,22 +12,23 @@
 <body>
 <main id="accueil">
 <h1 class="brand"><img src="favicon.svg" alt="" width="96" height="96">Encyclopédie militaire</h1>
-<p><a href="#armes">Fiches d’armement →</a> · <a href="#soldats">Soldats et uniformes →</a> · <a href="#liste">Liste des véhicules →</a></p>
+<p><a href="#armes">Fiches d’armement →</a> · <a href="#soldats">Soldats et uniformes →</a> · <a href="#liste">Liste des véhicules →</a> · <a href="#stats">Statistiques →</a></p>
 <section><h2>1 · Quel pays ?</h2><div class="choices nations"></div></section>
 <section class="step2" hidden><h2>2 · Quel type ?</h2><div class="choices domains"></div></section>
 </main>
 <main id="menu" hidden>
 <a href="#">← Changer de pays ou de type</a>
 <h1 class="brand"><img src="favicon.svg" alt="" width="96" height="96">Encyclopédie militaire</h1>
-<p><a href="#armes">Fiches d’armement →</a> · <a href="#liste">Liste des véhicules (catalogue et à ajouter) →</a></p>
+<p><a href="#armes">Fiches d’armement →</a> · <a href="#liste">Liste des véhicules (catalogue et à ajouter) →</a> · <a href="#stats">Statistiques →</a></p>
 <form class="filters" role="search">
 <label>Recherche <input name="q" type="search" placeholder="whippet, fiat, canon…"></label>
 <label>De <input name="from" type="number"></label>
 <label>à <input name="to" type="number"></label>
 <button type="reset">Réinitialiser</button>
-<fieldset class="tags nations"><legend>Pays</legend></fieldset>
 <fieldset class="tags domains"><legend>Domaine</legend></fieldset>
 <fieldset class="tags types"><legend>Types</legend></fieldset>
+<fieldset class="tags statuses"><legend>Statut</legend></fieldset>
+<fieldset class="tags nations"><legend>Pays</legend></fieldset>
 <fieldset class="tags eras"><legend>Génération</legend></fieldset>
 </form>
 <p class="count" role="status"></p>
@@ -66,6 +67,11 @@
 <ul class="cards"></ul>
 <div class="more"></div>
 </main>
+<main id="stats" hidden>
+<a href="#">← Accueil</a>
+<h1>Statistiques</h1>
+<div class="stats"></div>
+</main>
 <main id="liste" hidden>
 <a href="#vehicules">← Tous les véhicules</a>
 <h1>Liste des véhicules</h1>
@@ -102,7 +108,7 @@
 <button id="rest" type="button">Position d’origine</button>
 <small id="limits"></small>
 </div>
-<svg id="s" role="img" aria-label="Modèle 3D du char Little Willie" tabindex="0"></svg>
+<canvas id="s" role="img" aria-label="Modèle 3D du char Little Willie" tabindex="0"></canvas>
 <nav>
 <button data-v="35,20">3/4</button><button data-v="0,0">Côté</button><button data-v="0,90">Dessus</button><button data-v="90,0">Avant</button><button data-v="-90,0">Arrière</button>
 <button id="sheet" aria-pressed="false">4 vues (plan)</button>

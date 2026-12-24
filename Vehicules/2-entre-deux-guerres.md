@@ -34,3 +34,42 @@
 | ➕ | Stridsvagn m/21 | Char moyen | Suède | [source](https://tank-afv.com:443/ww2/sweden/Stridsvagn_m21-29.php) |
 | ➕ | TK-3 / TKS | Chenillette | Pologne | [source](https://www.wikiwand.com/en/articles/TKS) |
 | ➕ | LT vz. 35 | Char léger | Tchécoslovaquie | [source](https://tanks-encyclopedia.com/ww2/czech/Skoda_CKD_LT-Vz-35.php) |
+
+### ✅ Mitrailleuses · Divers · 5/5 · info 100 %
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ✅ | Mitrailleuse Browning M1919 | Mitrailleuse | États-Unis | [fiche](#armes/m1919) |
+| ✅ | Fusil-mitrailleur FM 24/29 | Mitrailleuse | France | [fiche](#armes/fm2429) |
+| ✅ | Mitrailleuse Hotchkiss de 13,2 mm modèle 1929 | Mitrailleuse | France | [fiche](#armes/h132) |
+| ✅ | Mitrailleuse Degtiarev DT | Mitrailleuse | URSS | [fiche](#armes/dt) |
+| ✅ | Mitrailleuse Reibel MAC 31 | Mitrailleuse | France | [fiche](#armes/mac31) |
+
+### ✅ Canons de char · Divers · 1/1 · info 100 %
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ✅ | Canon de 37 mm Hotchkiss-PS | Canon | URSS | [fiche](#armes/hps) |
+
+### ✅ Pièces d’artillerie · Divers · 2/2 · info 100 %
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ✅ | Canon court de 155 mm Schneider 155 S | Pièce d’artillerie | France | [fiche](#armes/ob155) |
+| ✅ | Canon régimentaire de 76,2 mm modèle 1927 | Pièce d’artillerie | URSS | [fiche](#armes/c76) |
+
+### ➕ Avions militaires · Divers · 0/4 · info 0 % · P4
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ➕ | Junkers Ju 52 | Avion | Allemagne | [Wikipédia](https://en.wikipedia.org/wiki/Junkers_Ju_52) |
+| ➕ | Boeing P-26 Peashooter | Avion | États-Unis | [Wikipédia](https://en.wikipedia.org/wiki/Boeing_P-26_Peashooter) |
+| ➕ | Bloch MB.200 | Avion | France | [Wikipédia](https://en.wikipedia.org/wiki/Bloch_MB.200) |
+| ➕ | Savoia-Marchetti SM.79 | Avion | Italie | [Wikipédia](https://en.wikipedia.org/wiki/Savoia-Marchetti_SM.79) |
+
+### ➕ Navires militaires · Divers · 0/2 · info 0 % · P4
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ➕ | HMS Hood | Navire | Royaume-Uni | [Wikipédia](https://en.wikipedia.org/wiki/HMS_Hood) |
+| ➕ | Porte-avions Béarn | Navire | France | [Wikipédia](https://en.wikipedia.org/wiki/French_aircraft_carrier_Béarn) |

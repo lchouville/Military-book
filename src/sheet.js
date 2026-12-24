@@ -40,7 +40,7 @@ export function fillSheet(dl, v) {
       const ul = Object.assign(document.createElement('ul'), { className: 'cards weapons' });
       ul.append(...carried.map(([id, n]) => {
         const li = document.createElement('li'), a = Object.assign(document.createElement('a'), { href: `#armes/${id}` });
-        const img = Object.assign(document.createElement('img'), { className: 'view', src: `img/arme-${id}.svg`, alt: '', loading: 'lazy', decoding: 'async' });
+        const img = Object.assign(document.createElement('img'), { className: 'view', src: `img/arme-${id}.webp`, alt: '', loading: 'lazy', decoding: 'async' });
         a.append(img, Object.assign(document.createElement('h2'), { textContent: (n ? `${n} × ` : '') + WEAPONS[id].name }));
         li.append(a);
         return li;

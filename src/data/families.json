@@ -170,12 +170,16 @@
   },
   "mk4": {
     "history": [
+      "« Mother », aussi appelé Big Willie et officiellement « His Majesty’s Land Ship Centipede », est le prototype du Mark I, construit par Foster à Lincoln. Il est présenté à Hatfield Park le 29 janvier, le 2 février (séance principale) puis le 8 février 1916 devant le roi. Ses canons sont ensuite retirés ; il sert à l’instruction des pilotes, puis à un essai de transmission pétrole-électrique qui échoue. Il a probablement été ferraillé : il en reste sa plaque au Tank Museum.",
       "Conçu en 1915 par William Tritton et Walter Wilson à partir des essais de Little Willie, le Mark I adopte une forme en losange et des armes en sponsons pour franchir les tranchées. Il devient le premier char engagé au combat, le 15 septembre 1916, à Flers-Courcelette.",
       "Les versions « mâles » portent des canons, les « femelles » des mitrailleuses. Après les Mark II et III, surtout destinés à l’instruction, le Mark IV devient le plus produit, avec 1 220 exemplaires ; environ 460 chars sont engagés à Cambrai en novembre 1917.",
-      "Le Mark V arrive au milieu de 1918, puis le V* à caisse allongée. Le Mark VIII « Liberty », projet commun anglo-américain, arrive trop tard pour la guerre."
+      "Le Mark V arrive au milieu de 1918, puis le V* à caisse allongée et le V**, au moteur de 225 ch et aux chenilles élargies. Le Mark VIII « Liberty », projet commun anglo-américain, arrive trop tard pour la guerre. Le Mark VI, à coque plus haute et sans sponsons, reste une maquette en bois abandonnée en décembre 1917 ; le Mark VII, à transmission hydraulique, n’est construit qu’à trois exemplaires. Le Mark IX, caisse allongée à moteur avancé, est un transport de troupes dont trois exemplaires sont finis à l’armistice, sur 34 au total."
     ],
     "sources": [
+      ["The Tank Museum : First tank trials", "https://tankmuseum.org/article/first_tank_trials"],
+      ["HistoryOfWar : Big Willie / Mother", "https://www.historyofwar.org/articles/weapons_mother.html"],
       ["Wikipédia (en) : Mark IX tank", "https://en.wikipedia.org/wiki/Mark_IX_tank"],
+      ["Wikipédia (en) : Mark VI tank", "https://en.wikipedia.org/wiki/Mark_VI_tank"],
       [
         "Wikipédia (en) : British heavy tanks of World War I",
         "https://en.wikipedia.org/wiki/British_heavy_tanks_of_World_War_I"
@@ -270,17 +274,82 @@
       ["Wikimedia Commons : coupe d’époque", "https://commons.wikimedia.org/wiki/File:MedMarkC.jpg"]
     ]
   },
+  "md": {
+    "history": [
+      "Conçu à la fin de la guerre pour le « Plan 1919 » de J.F.C. Fuller, qui demande un char rapide (20 miles par heure, 20 tonnes au plus). Le major Johnson lui donne une suspension à câble d’acier, essayée d’abord sur un Mark V.",
+      "Le Mark D est élargi en D* puis en D**, qui réussit des essais de nage. Trois « D modifiés » à moteur Rolls-Royce sont construits par la Royal Ordnance Factory, d’un programme de 45 puis 20 chars. Le Light Infantry Tank et le Tropical Tank en dérivent. Les travaux cessent en 1923 et le Vickers Medium Mark I prend la place.",
+      "Aucun plan n’a été trouvé : les modèles sont reconstitués d’après des photos, avec des détails supposés. Le D*, sans image, n’est pas modélisé."
+    ],
+    "sources": [["Wikipédia (en) : Medium Mark D", "https://en.wikipedia.org/wiki/Medium_Mark_D"]]
+  },
+  "pg18": {
+    "history": [
+      "En 1918, le capitaine Oemichen, ancien de l’Artillerie spéciale, dessine chez Peugeot un char léger du genre du Renault FT, avec une protection plus étudiée et une meilleure suspension. Deux hommes : le pilote à droite, le tireur à gauche.",
+      "Les essais sont jugés réussis mais le char n’est pas produit. Les sources divergent sur le canon : 75 mm BS et une mitrailleuse pour l’une, 37 mm SA 18 pour l’autre. Le modèle, reconstitué d’après des photos, a des dimensions estimées."
+    ],
+    "sources": [
+      ["chars-francais.net : 1918, char Peugeot", "https://www.chars-francais.net/index.php?view=article&id=1778:1918-char-peugeot&catid=13"],
+      ["Tank Encyclopedia : French WWI tanks", "https://tank-afv.com/ww1/fr/french-ww1-tanks.php"]
+    ]
+  },
+  "fcm1a": {
+    "history": [
+      "En 1916, le général Mourret confie aux Forges et Chantiers de la Méditerranée, près de Toulon, l’étude d’un char lourd ; l’équipe de Renault apporte son aide. Le prototype FCM 1A, présenté en 1917, porte un canon de 105 court dans une tourelle et deux mitrailleuses. Il est essayé à La Seyne-sur-Mer les 21 et 22 décembre 1917 et franchit des tranchées de 3,5 m, mais il se dirige mal et son moteur chauffe.",
+      "Le prototype reçoit ensuite un canon long, dont le calibre est discuté (75 mm selon certains auteurs), et un tourelleau rond. La commande envisagée de 100 exemplaires n’est pas passée : la version la plus lourde étudiée mène au char 2C."
+    ],
+    "sources": [
+      [
+        "Wikipédia (en) : FCM 1A",
+        "https://en.wikipedia.org/wiki/FCM_1A"
+      ],
+      [
+        "Wikipédia (en) : Char 2C",
+        "https://en.wikipedia.org/wiki/Char_2C"
+      ],
+      [
+        "Tanks Encyclopedia : FCM 1A",
+        "https://tanks-encyclopedia.com/ww1/france/fcm-1a"
+      ]
+    ]
+  },
+  "orion2": {
+    "history": [
+      "En 1917, un prototype tiré d’un camion Orion de 4 tonnes essaie une solution rare, le « pedrail » : au lieu de chenilles, chaque côté porte dix-huit patins montés sur ressorts, et une roue d’acier à l’avant sert à diriger. Essayé en mai 1917, il manque de puissance et échoue au franchissement des tranchées.",
+      "Un second prototype, fin 1917, perd la roue directrice, devient plus compact et reçoit un moteur plus puissant. Une tourelle arrière est prévue, mais l’état-major a choisi l’A7V et ne commande rien. Une version à deux tourelles, l’Orion-Wagen III, reste à l’état de projet en 1919."
+    ],
+    "sources": [
+      [
+        "Tank AFVs : les chars allemands de 14-18",
+        "https://tank-afv.com/ww1/germany/german-ww1-tanks.php"
+      ],
+      [
+        "Forum War Thunder : Orion-Wagen II (photos, caractéristiques)",
+        "https://forum.warthunder.com/t/orion-wagen-ii-mannlich/146074"
+      ]
+    ]
+  },
+  "sc25": {
+    "history": [
+      "Projet commandé à FAMH Saint-Chamond en juillet 1917 : un char lourd aux dimensions proches des chars britanniques, mieux armé, mieux protégé et à transmission électrique. Prévu à 25 t, il devait en atteindre 36 en ordre de marche.",
+      "Il est vite abandonné, le constructeur ne pouvant pas le produire rapidement en série. Sa longueur n’est pas donnée par la source : celle du modèle est déduite des plans d’après la largeur des chenilles (60 cm)."
+    ],
+    "sources": [
+      ["chars-francais.net : 1917, char 25 t Saint-Chamond", "https://www.chars-francais.net/index.php?view=article&id=1777%3A1917-char-25t-saint-chamond&catid=13"]
+    ]
+  },
   "sch": {
     "history": [
       "Développé à partir de 1915 par l’ingénieur Eugène Brillié sur la base du tracteur Holt, le Schneider CA1 est commandé à 400 exemplaires en février 1916.",
       "Son premier engagement, le 16 avril 1917, est largement un échec avec de lourdes pertes. En 1918, il contribue à arrêter l’offensive allemande puis à percer le front.",
-      "Après la guerre, beaucoup deviennent des véhicules de service ; l’Espagne en utilise au Maroc."
+      "Après la guerre, beaucoup deviennent des véhicules de service ; l’Espagne en utilise au Maroc.",
+      "Le CA2, pensé comme char de commandement, perd le bec avant et reçoit une tourelle. Un seul prototype, essayé à Champlieu le 26 mars 1917 et armé d’une mitrailleuse, ne parvient pas à sortir d’un trou d’obus. Les sources placent la tourelle au centre ou à l’arrière. Le CA3, présenté en juillet 1917 avec un canon dans la caisse, est commandé à 400 exemplaires puis abandonné. Une variante à tourelle, avec le 75 court et une mitrailleuse à l’avant, est dessinée mais jamais construite."
     ],
     "sources": [
-      [
-        "Wikipédia (en) : Schneider CA1",
-        "https://en.wikipedia.org/wiki/Schneider_CA1"
-      ]
+      ["Wikipédia (en) : Schneider CA1", "https://en.wikipedia.org/wiki/Schneider_CA1"],
+      ["Forum Pages 14-18 : le Schneider CA2", "https://forum.pages14-18.com/viewtopic.php?t=52543"],
+      ["armedconflicts : Schneider CA 2", "https://www.armedconflicts.com/Schneider-CA-2-t205429"],
+      ["armedconflicts : Schneider CA 3", "https://www.armedconflicts.com/Schneider-CA-3-project-t204192"],
+      ["Tank Archives : Char B, a difficult beginning", "https://www.tankarchives.com/2016/12/char-b-difficult-beginning.html"]
     ]
   },
   "sc1": {
@@ -317,10 +386,13 @@
   },
   "lk2": {
     "history": [
+      "Le LK I, dessiné par Joseph Vollmer sur un châssis d’automobile Daimler, garde le moteur à l’avant et place une tourelle tournante à l’arrière : c’est le premier char allemand à tourelle. Ses chenilles dépassent loin devant la caisse pour aider au franchissement. Deux prototypes sont construits en 1918, sans commande.",
       "Char léger dessiné par Joseph Vollmer à la suite du LK I. Deux prototypes existent en juin 1918, et la commande de 580 exemplaires n’est jamais réalisée.",
       "Après la guerre, la Suède achète discrètement les pièces de dix engins et les assemble sous le nom de Stridsvagn m/21."
     ],
     "sources": [
+      ["Wikipédia (en) : LK I","https://en.wikipedia.org/wiki/LK_I"],
+      ["Tanks Encyclopedia : LK II (et LK I)","https://tanks-encyclopedia.com/ww1/germany/leichter-kampfwagen-ii/"],
       [
         "Wikipédia (en) : LK II",
         "https://en.wikipedia.org/wiki/LK_II"
@@ -414,6 +486,254 @@
       [
         "Википедия – Т-18",
         "https://ru.wikipedia.org/wiki/%D0%A2-18"
+      ]
+    ]
+  },
+  "camel": {
+    "history": [
+      "Le Sopwith Camel est un chasseur britannique, successeur du Sopwith Pup, dont Herbert Smith est le chef concepteur. Harry Hawker le fait voler le 22 décembre 1916 à Brooklands ; il entre en service en juin 1917 et environ 5 490 exemplaires de tous types sont construits.",
+      "La version de série F.1 porte deux mitrailleuses Vickers synchronisées et un moteur rotatif, le plus souvent un Clerget ou un Bentley BR1. La 2F.1 embarquée, à l’envergure réduite, remplace une Vickers par une Lewis sur l’aile. Pour la chasse de nuit, des Camel reçoivent deux Lewis sur l’aile et un poste de pilotage reculé.",
+      "Le type a aussi donné des biplaces d’entraînement, des essais d’ailes effilées et le T.F.1, avion d’attaque au sol blindé dont deux Lewis tiraient vers le bas ; jugé peu efficace, il ne fut pas produit. La RAF retire le Camel en janvier 1920."
+    ],
+    "sources": [
+      [
+        "Wikipédia (en) : Sopwith Camel",
+        "https://en.wikipedia.org/wiki/Sopwith_Camel"
+      ],
+      [
+        "Wikipédia (fr) : Sopwith Camel",
+        "https://fr.wikipedia.org/wiki/Sopwith_Camel"
+      ],
+      [
+        "Wikipédia (de) : Sopwith Camel",
+        "https://de.wikipedia.org/wiki/Sopwith_Camel"
+      ],
+      [
+        "Wikimedia Commons : plan de la F.1 par NiD.29 (CC BY-SA 4.0)",
+        "https://commons.wikimedia.org/wiki/File:Sopwith_F.1_Camel_drawing.jpg"
+      ],
+      [
+        "Wikimedia Commons : schéma de réglage britannique de la 2F.1, 1918 (domaine public)",
+        "https://commons.wikimedia.org/wiki/File:Sopwith_2.F.1_Ship%27s_Camel_drawing.jpg"
+      ]
+    ]
+  },
+  "spad13": {
+    "history": [
+      "Le SPAD S.XIII est un chasseur français dessiné par Louis Béchereau, successeur du SPAD S.VII avec deux mitrailleuses au lieu d’une. Il vole pour la première fois le 4 avril 1917 et arrive en unités à partir de mai ; 8 472 exemplaires sont construits, sur environ 10 000 commandés, le reste étant annulé à l’armistice.",
+      "Il équipe presque toutes les escadrilles de chasse françaises et reste en service jusqu’en 1923. Les États-Unis en achètent 893 ; à l’armistice, 15 de leurs 16 escadrons de chasse opérationnels en sont dotés. Des Britanniques, des Italiens et des Belges l’emploient aussi.",
+      "La S.XVII reçoit un moteur de 300 ch et sert à une vingtaine d’exemplaires. Les prototypes S.XXI (ailerons sur les deux ailes) et S.XXII (ailes en flèche) n’ont pas de suite."
+    ],
+    "sources": [
+        ["Aviafrance : SPAD S.XXI","https://www.aviafrance.com/spad-s-xxi-aviation-france-529.htm"],
+        ["Aviafrance : SPAD S.XXII","https://www.aviafrance.com/spad-s-xxii-aviation-france-7574.htm"],
+      [
+        "Wikipédia (en) : SPAD S.XIII",
+        "https://en.wikipedia.org/wiki/SPAD_S.XIII"
+      ],
+      [
+        "Wikipédia (fr) : SPAD S.XIII",
+        "https://fr.wikipedia.org/wiki/SPAD_S.XIII"
+      ],
+      [
+        "Wikimedia Commons : plan trois vues de Serge Desmet (CC BY-SA 3.0)",
+        "https://commons.wikimedia.org/wiki/File:Spad_XIII_3_vues.jpg"
+      ]
+    ]
+  },
+  "ca33": {
+    "history": [
+      "Gianni Caproni tire ce bombardier à trois moteurs de ses Ca.1 et Ca.2, avec des Isotta Fraschini V.4B : deux moteurs tractifs en tête des poutres de queue et un moteur propulsif à l’arrière de la nacelle, sur lequel se tient le mitrailleur arrière. L’armée italienne l’appelle Ca.3 ; la firme le renomme Ca.33 après la guerre.",
+      "Il bombarde surtout l’Autriche-Hongrie, dont la base navale de Pola le 2 août 1917. La France l’achète et le fait construire sous licence ; des équipages américains se forment dessus à Foggia.",
+      "Après la guerre, le Ca.36, aux extrémités d’ailes démontables pour le rangement, est construit à 153 exemplaires de 1923 à 1927 et sert en Italie jusqu’à la fin des années 1920. La variante lance-torpille, le Ca.33 à canon, l’ambulance Ca.36S et les prototypes Ca.34 et Ca.35 ne sont pas modélisés."
+    ],
+    "sources": [
+      [
+        "Wikipédia (en) : Caproni Ca.3",
+        "https://en.wikipedia.org/wiki/Caproni_Ca.3"
+      ],
+      [
+        "Wikipedia (it) : Caproni Ca.33",
+        "https://it.wikipedia.org/wiki/Caproni_Ca.33"
+      ],
+      [
+        "Wikipédia (fr) : Caproni Ca.33",
+        "https://fr.wikipedia.org/wiki/Caproni_Ca.33"
+      ],
+      [
+        "flyingmachines.ru : Caproni Ca.1 à Ca.3",
+        "https://flyingmachines.ru/Site2/Crafts/Craft25517.htm"
+      ]
+    ]
+  },
+  "n17": {
+    "history": [
+      "Dessiné par Gustave Delage à la suite des sesquiplans Nieuport 10, 11 et 16, le Nieuport 17 vole en janvier 1916 et entre en service en mars. L’escadrille N.57 en est la première entièrement équipée, le 2 mai 1916. Il contribue à mettre fin à la supériorité des Fokker monoplans.",
+      "Volé par la plupart des grands as français et par des as alliés comme Ball, Bishop et Mannock, il est construit sous licence en Italie et en Russie, et copié par l’Allemagne (Siemens-Schuckert D.I). Son aile basse étroite pouvait vibrer à grande vitesse.",
+      "Dépassé à partir du milieu de 1917 par des chasseurs comme l’Albatros D.III, il est remplacé en France par le SPAD ; les Britanniques le gardent jusqu’au début de 1918, puis il sert à l’entraînement. Les 17 bis, 21 et 23 sont déduits des descriptions, sans plan ; le 23 bis et les triplans d’essai ne sont pas modélisés."
+    ],
+    "sources": [
+      [
+        "Wikipédia (en) : Nieuport 17",
+        "https://en.wikipedia.org/wiki/Nieuport_17"
+      ],
+      [
+        "Wikipédia (fr) : Nieuport 17",
+        "https://fr.wikipedia.org/wiki/Nieuport_17"
+      ]
+    ]
+  },
+  "d3": {
+    "history": [
+      "L’équipe de Robert Thelen reprend pour Albatros la formule du sesquiplan à mâts en V inspirée du Nieuport. Le D.III passe son essai de réception le 26 septembre 1916 et l’Idflieg en commande aussitôt 400. Les pilotes apprécient sa montée et sa maniabilité.",
+      "Au début de 1917, des ruptures de l’aile inférieure, dont une subie par Richthofen, font interdire l’appareil de vol du 27 janvier au 19 février. L’aile est renforcée. Le D.III culmine à 446 exemplaires sur le front de l’Ouest en novembre 1917, et le D.V lui succède.",
+      "La version OAW porte un gouvernail plus grand et arrondi. La variante de Palestine à deux radiateurs n’est pas modélisée."
+    ],
+    "sources": [
+      [
+        "Wikipédia (en) : Albatros D.III",
+        "https://en.wikipedia.org/wiki/Albatros_D.III"
+      ],
+      [
+        "Wikipedia (de) : Albatros D.III",
+        "https://de.wikipedia.org/wiki/Albatros_D.III"
+      ],
+      [
+        "Wikipedie (cs) : Albatros D.III",
+        "https://cs.wikipedia.org/wiki/Albatros_D.III"
+      ]
+    ]
+  },
+  "oe253": {
+    "history": [
+      "L’Oesterreichische Flugzeugfabrik (Oeffag) de Wiener Neustadt obtient à l’automne 1916 la licence de l’Albatros D.III. Elle renforce l’aile inférieure, ce qui règle largement les ruptures dont souffre l’appareil allemand, et monte un moteur Austro-Daimler plus puissant. Les livraisons commencent au printemps 1917.",
+      "Trois séries se suivent : la 53 (185 ch), la 153 (200 ch) et la 253 (225 ch). La casserole d’hélice, qui tombait souvent, disparaît à partir du 112e appareil de la série 153 au profit d’un nez arrondi. Les deux mitrailleuses Schwarzlose sont le plus souvent noyées dans le fuselage, hors de portée du pilote ; à la fin de la série 253 elles remontent sur le dessus du capot. Environ 540 appareils sont livrés à l’armistice selon Wikipédia en allemand (526 selon la version anglaise).",
+      "Après la guerre, la Pologne achète 38 appareils de la série 253 et les engage contre l’armée soviétique, jusqu’en 1923."
+    ],
+    "sources": [
+      [
+        "Wikipédia (en) : Albatros D.III",
+        "https://en.wikipedia.org/wiki/Albatros_D.III"
+      ],
+      [
+        "Wikipedia (de) : Albatros D.III",
+        "https://de.wikipedia.org/wiki/Albatros_D.III"
+      ],
+      [
+        "Wikipedia (de) : Oeffag D.III",
+        "https://de.wikipedia.org/wiki/Oeffag_D.III"
+      ],
+      [
+        "Wikipedie (cs) : Albatros D.III",
+        "https://cs.wikipedia.org/wiki/Albatros_D.III"
+      ]
+    ]
+  },
+  "d7": {
+    "history": [
+      "Le prototype V 11 de Fokker remporte le concours de chasseurs d’Adlershof en janvier 1918. L’Idflieg commande le D.VII en grand nombre ; Fokker ne pouvant suffire, Albatros et sa filiale OAW le construisent sous licence.",
+      "Arrivé au front au printemps 1918, il est apprécié pour sa montée, son décrochage docile et sa tenue en piqué. Ses débuts connaissent des ruptures de nervures, des arrachements de toile et des incendies moteur, corrigés ensuite. La version D.VII(F), au moteur BMW IIIa, grimpe nettement mieux.",
+      "La convention d’armistice exige nommément la livraison des D.VII. Fokker en fait passer aux Pays-Bas, et l’avion sert encore des années dans plusieurs armées. Les constructions Albatros, OAW et hongroises MÁG et la biplace C.I ne sont pas modélisées."
+    ],
+    "sources": [
+      [
+        "Wikipédia (en) : Fokker D.VII",
+        "https://en.wikipedia.org/wiki/Fokker_D.VII"
+      ],
+      [
+        "Wikipedia (de) : Fokker D.VII",
+        "https://de.wikipedia.org/wiki/Fokker_D.VII"
+      ],
+      [
+        "Wikipédia (fr) : Fokker D.VII",
+        "https://fr.wikipedia.org/wiki/Fokker_D.VII"
+      ]
+    ]
+  },
+  "hp400": {
+    "history": [
+      "Au début de la guerre, l’Amirauté britannique commande à Handley Page un grand bombardier. Le prototype O/100, à ailes repliables pour tenir dans les hangars, vole en décembre 1915 et arrive dans les escadrilles de la marine en France à la fin de 1916. Il mène des raids de nuit et des patrouilles contre les sous-marins ; un exemplaire gagne la mer Égée et attaque des objectifs ottomans, dont le croiseur Goeben.",
+      "L’O/400, au fuselage renforcé, aux fuseaux moteurs raccourcis et aux réservoirs reportés dans le fuselage, entre en service en avril 1918. Avec l’Independent Force, il bombarde des objectifs industriels et ferroviaires allemands, parfois à une quarantaine d’appareils, avec la bombe de 1 650 lb. Il sert aussi en Palestine.",
+      "Remplacé à la fin de 1919 par le Vickers Vimy, il est souvent converti au transport civil (O/7, O/10, O/11), non modélisé ici. Aucun appareil complet ne subsiste."
+    ],
+    "sources": [
+      [
+        "Wikipédia (en) : Handley Page Type O",
+        "https://en.wikipedia.org/wiki/Handley_Page_Type_O"
+      ],
+      [
+        "Wikipédia (fr) : Handley Page Type O",
+        "https://fr.wikipedia.org/wiki/Handley_Page_Type_O"
+      ],
+      [
+        "Wikimedia Commons : plan allemand de l’O/100",
+        "https://commons.wikimedia.org/wiki/File:Handley_Page_O-100_type_drawing.jpg"
+      ]
+    ]
+  },
+  "gotha5": {
+    "history": [
+      "Le Gotha G.V est un bombardier bimoteur allemand de la Gothaer Waggonfabrik, dessiné par Hans Burkhard. Ses réservoirs passent des fuseaux moteurs au fuselage pour limiter les incendies à l’atterrissage. Il entre en service en août 1917 et sert surtout au bombardement de nuit.",
+      "Il porte des mitrailleuses Parabellum à l’avant, à l’arrière et dans un tunnel qui permet de tirer sous la queue, et emporte ses bombes à l’extérieur.",
+      "La G.Va reçoit une queue biplan à deux dérives et des roues avant ; la G.Vb, plus lourde, un train à deux bogies en tandem."
+    ],
+    "sources": [
+      [
+        "Wikipédia (en) : Gotha G.V",
+        "https://en.wikipedia.org/wiki/Gotha_G.V"
+      ],
+      [
+        "Wikipédia (de) : Gotha G.V",
+        "https://de.wikipedia.org/wiki/Gotha_G.V"
+      ],
+      [
+        "Wikipédia (fr) : Gotha G.V",
+        "https://fr.wikipedia.org/wiki/Gotha_G.V"
+      ],
+      [
+        "Archives nationales américaines : Gotha G-5, vue de côté, 1918",
+        "https://commons.wikimedia.org/wiki/File:Airplanes_-_Types_-_Types_of_German_Airplanes._Gotha_Bomber._Side_View_-_NARA_-_17342189.jpg"
+      ],
+      [
+        "Vue de face",
+        "https://commons.wikimedia.org/wiki/File:Airplanes_-_Types_-_Types_of_German_Airplanes._Gotha_Bomber._Front_View_-_NARA_-_17342187.jpg"
+      ],
+      [
+        "Vue arrière",
+        "https://commons.wikimedia.org/wiki/File:Airplanes_-_Types_-_Types_of_German_Airplanes._Gotha_Bomber._Rear_View_-_NARA_-_17342191.jpg"
+      ],
+      [
+        "Carte Sanke",
+        "https://commons.wikimedia.org/wiki/File:GothaG5.jpg"
+      ]
+    ]
+  },
+  "dr1": {
+    "history": [
+      "Le Fokker Dr.I (Dreidecker, « triplan ») est un chasseur allemand conçu par Reinhold Platz chez Fokker-Flugzeugwerke. Son premier vol a lieu le 5 juillet 1917 ; 320 exemplaires sont construits, la production s’arrêtant en mai 1918. Il est armé de deux mitrailleuses fixes LMG 08/15 de 7,92 mm et mû par un rotatif de 110 ch.",
+      "Les deux pré-séries F.I (102/17 et 103/17) arrivent au front fin août 1917, aux Jasta 10 et 11. Fin octobre 1917, des ruptures d’ailes tuent Gontermann puis Pastor ; l’Idflieg cloue au sol tous les triplans le 2 novembre et les autorise à voler de nouveau le 28 novembre. Le type atteint 171 appareils au front fin avril 1918, mais seules 14 escadrilles l’ont eu comme matériel principal.",
+      "Le triplan rouge de Manfred von Richthofen, n° 425/17, est l’exemplaire le plus célèbre du type. Richthofen est tué le 21 avril 1918 sur un Dr.I ; les pages consultées ne donnent pas le numéro de série de cet appareil, ni le détail de la peinture du 425/17 au-delà de « rouge »."
+    ],
+    "sources": [
+      [
+        "Wikipédia (en) : Fokker Dr.I",
+        "https://en.wikipedia.org/wiki/Fokker_Dr.I"
+      ],
+      [
+        "Wikipédia (fr) : Fokker Dr.I",
+        "https://fr.wikipedia.org/wiki/Fokker_Dr.I"
+      ],
+      [
+        "Museum of Flight : dessin de face du Dr.I (domaine public)",
+        "https://digitalcollections.museumofflight.org/nodes/view/11245"
+      ],
+      [
+        "Museum of Flight : dessin de côté",
+        "https://digitalcollections.museumofflight.org/nodes/view/11246"
+      ],
+      [
+        "Museum of Flight : dessin de dessous",
+        "https://digitalcollections.museumofflight.org/nodes/view/11247"
       ]
     ]
   }

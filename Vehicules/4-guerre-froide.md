@@ -545,3 +545,20 @@
 | ➕ | Sholef | Chasseur de chars | Israël | [War Thunder](https://wiki.warthunder.com/unit/il_sholef) |
 | ➕ | TCM-20 | Antiaérien automoteur | Israël | [War Thunder](https://wiki.warthunder.com/unit/il_tcm_20) |
 | ➕ | Tiran 4 | Char moyen | Israël | [War Thunder](https://wiki.warthunder.com/unit/il_tiran_4) |
+
+### ➕ Avions militaires · Divers · 0/4 · info 0 % · P4
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ➕ | North American F-86 Sabre | Avion | États-Unis | [Wikipédia](https://en.wikipedia.org/wiki/North_American_F-86_Sabre) |
+| ➕ | Mikoyan-Gourevitch MiG-15 | Avion | URSS | [Wikipédia](https://en.wikipedia.org/wiki/Mikoyan-Gurevich_MiG-15) |
+| ➕ | McDonnell Douglas F-4 Phantom II | Avion | États-Unis | [Wikipédia](https://en.wikipedia.org/wiki/McDonnell_Douglas_F-4_Phantom_II) |
+| ➕ | Tupolev Tu-95 | Avion | URSS | [Wikipédia](https://en.wikipedia.org/wiki/Tupolev_Tu-95) |
+
+### ➕ Navires militaires · Divers · 0/3 · info 0 % · P4
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ➕ | USS Nimitz | Navire | États-Unis | [Wikipédia](https://en.wikipedia.org/wiki/USS_Nimitz) |
+| ➕ | Croiseur Kirov | Navire | URSS | [Wikipédia](https://en.wikipedia.org/wiki/Kirov-class_battlecruiser) |
+| ➕ | Sous-marin classe Los Angeles | Navire | États-Unis | [Wikipédia](https://en.wikipedia.org/wiki/Los_Angeles-class_submarine) |

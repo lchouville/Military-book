@@ -7,7 +7,7 @@
 | ✅ | Austin 2e série (modèle 1915) | Automitrailleuse | Royaume-Uni | [fiche](#famille/au2) |
 | ✅ | Austin 3e série | Automitrailleuse | Royaume-Uni | [fiche](#famille/au2) |
 
-### 🟡 Chars Mark · Royaume-Uni · 9/12 · info 75 % · P1
+### 🟡 Chars Mark · Royaume-Uni · 12/13 · info 92 % · P1
 
 | | Véhicule | Type | Pays | Info |
 |---|---|---|---|---|
@@ -17,11 +17,12 @@
 | ✅ | Tank Mark IV | Char lourd | Royaume-Uni | [fiche](#famille/mk4) |
 | ✅ | Tank Mark V | Char lourd | Royaume-Uni | [fiche](#famille/mk4) |
 | ✅ | Tank Mark V* (V étoile) | Char lourd | Royaume-Uni | [fiche](#famille/mk4) |
+| ✅ | Tank Mark V** (V deux étoiles) | Char lourd | Royaume-Uni | [fiche](#famille/mk4) |
 | ✅ | Tank Mark VIII « Liberty » | Char lourd | Royaume-Uni | [fiche](#famille/mk4) |
 | ✅ | Mark IV femelle D51 « Deborah » | Char lourd | Royaume-Uni | [fiche](#famille/mk4) |
 | ✅ | Tank Mark IX, transport de troupes | Transporteur | Royaume-Uni | [fiche](#famille/mk4) |
-| ➕ | Mark VII | Prototype | Royaume-Uni | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
-| ➕ | Mark VI | Projet | Royaume-Uni | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
+| ✅ | Mark VII | Char lourd, Prototype | Royaume-Uni | [fiche](#famille/mk4) |
+| ✅ | Mark VI | Char lourd, Projet | Royaume-Uni | [fiche](#famille/mk4) |
 | ➕ | Mark X | Projet | Royaume-Uni | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
 
 ### 🟡 Gun Carrier Mark I · Royaume-Uni · 2/3 · info 67 % · P1
@@ -37,14 +38,23 @@
 | | Véhicule | Type | Pays | Info |
 |---|---|---|---|---|
 | ✅ | Little Willie, prototype | Prototype | Royaume-Uni | [fiche](#famille/willie) |
-| ✅ | Little Willie, projet à tourelle | Prototype | Royaume-Uni | [fiche](#famille/willie) |
+| ✅ | Little Willie, projet à tourelle | Projet | Royaume-Uni | [fiche](#famille/willie) |
 
-### 🟡 Medium Mark B · Royaume-Uni · 1/2 · info 50 % · P1
+### ✅ Medium Mark B · Royaume-Uni · 1/1 · info 100 %
 
 | | Véhicule | Type | Pays | Info |
 |---|---|---|---|---|
 | ✅ | Medium Mark B | Char moyen | Royaume-Uni | [fiche](#famille/medB) |
-| ➕ | Medium Mark D | Prototype | Royaume-Uni | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
+
+### ✅ Medium Mark D · Royaume-Uni · 5/5 · info 100 %
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ✅ | Medium Mark D modifié (DM) | Char moyen, Prototype | Royaume-Uni | [fiche](#famille/md) |
+| ✅ | Medium Mark D, maquette | Char moyen, Projet | Royaume-Uni | [fiche](#famille/md) |
+| ✅ | Medium Mark D** | Char moyen, Prototype | Royaume-Uni | [fiche](#famille/md) |
+| ✅ | Light Infantry Tank | Char léger, Prototype | Royaume-Uni | [fiche](#famille/md) |
+| ✅ | Tropical Tank | Char léger, Prototype | Royaume-Uni | [fiche](#famille/md) |
 
 ### ✅ Rolls-Royce blindée · Royaume-Uni · 5/5 · info 100 %
 
@@ -78,15 +88,15 @@
 | ✅ | Char 2C (FCM 2C) | Char super-lourd | France | [fiche](#famille/c2) |
 | ✅ | Char 2C bis | Char super-lourd, Prototype | France | [fiche](#famille/c2) |
 
-### 🟡 Char Saint-Chamond · France · 2/5 · info 40 % · P1
+### 🟡 Char Saint-Chamond · France · 4/5 · info 80 % · P1
 
 | | Véhicule | Type | Pays | Info |
 |---|---|---|---|---|
 | ✅ | Char Saint-Chamond M1, toit plat | Char lourd | France | [fiche](#famille/sc1) |
 | ✅ | Char Saint-Chamond M2, toit à deux pentes | Char lourd | France | [fiche](#famille/sc1) |
-| ➕ | char Peugeot | Prototype | France | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
+| ✅ | Char léger Peugeot | Char léger, Prototype | France | [fiche](#famille/pg18) |
 | ➕ | Saint-Chamond de 120 et 155 mm (prototypes) | Canon automoteur | France | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
-| ➕ | Saint-Chamond 25 t | Projet | France | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
+| ✅ | Saint-Chamond 25 t | Char lourd, Projet | France | [fiche](#famille/sc25) |
 
 ### ➕ De Dion-Bouton · France · 0/2 · info 0 % · P4
 
@@ -131,7 +141,8 @@
 | | Véhicule | Type | Pays | Info |
 |---|---|---|---|---|
 | ✅ | Char Schneider CA1 | Char moyen | France | [fiche](#famille/sch) |
-| ➕ | Schneider CA2 et CA3 | Prototype | France | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
+| ✅ | Schneider CA2 | Prototype | France | [fiche](#famille/sch) |
+| ✅ | Schneider CA3 | Projet | France | [fiche](#famille/sch) |
 | ➕ | Schneider de 220 mm | Canon automoteur | France | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
 | ➕ | Schneider CA4 | Projet | France | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
 
@@ -371,3 +382,72 @@
 | ➕ | Hotchkiss | Automitrailleuse | Empire ottoman | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
 | ➕ | Piłsudski | Automitrailleuse | Pologne | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
 | ➕ | CFR 1915 et AB M1919 | Automitrailleuse | Roumanie | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
+
+### ✅ Mitrailleuses · Divers · 13/13 · info 100 %
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ✅ | Mitrailleuse légère Hotchkiss M1909 (à crosse) | Mitrailleuse | France | [fiche](#armes/hotchkiss1909) |
+| ✅ | Mitrailleuse Hotchkiss Mk I* (.303) | Mitrailleuse | Royaume-Uni | [fiche](#armes/hotchkiss303) |
+| ✅ | Mitrailleuse MG 08 | Mitrailleuse | Allemagne | [fiche](#armes/mg08) |
+| ✅ | Mitrailleuse Maxim PM M1910 | Mitrailleuse | Russie | [fiche](#armes/maxim1910) |
+| ✅ | Mitrailleuse Lewis | Mitrailleuse | Royaume-Uni | [fiche](#armes/lewis) |
+| ✅ | Mitrailleuse Vickers | Mitrailleuse | Royaume-Uni | [fiche](#armes/vickers) |
+| ✅ | Mitrailleuse Hotchkiss modèle 1914 | Mitrailleuse | France | [fiche](#armes/hotchkiss8) |
+| ✅ | Mitrailleuse FIAT-Revelli modèle 1914 | Mitrailleuse | Italie | [fiche](#armes/revelli) |
+| ✅ | Mitrailleuse Schwarzlose ksp m/14 | Mitrailleuse | Suède | [fiche](#armes/kspm14) |
+| ✅ | Mitrailleuse MG 08/15 | Mitrailleuse | Allemagne | [fiche](#armes/mg0815) |
+| ✅ | Mitrailleuse Fedorov jumelée de 6,5 mm | Mitrailleuse | Russie | [fiche](#armes/fedorov) |
+| ✅ | Mitrailleuse Marlin modèle 1917 | Mitrailleuse | États-Unis | [fiche](#armes/marlin) |
+| ✅ | Hotchkiss modèle 1914 de char (bande de 250) | Mitrailleuse | France | [fiche](#armes/hotchkiss8T) |
+
+### ✅ Canons de char · Divers · 9/9 · info 100 %
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ✅ | Canon de 6 livres Hotchkiss (long) | Canon | Royaume-Uni | [fiche](#armes/sixLong) |
+| ✅ | Canon de 5,7 cm Maxim-Nordenfelt | Canon | Allemagne | [fiche](#armes/nordenfelt57) |
+| ✅ | Canon de 75 mm TR Saint-Chamond | Canon | France | [fiche](#armes/tr75) |
+| ✅ | Canon de 76,2 mm de casemate (modèle incertain) | Canon | Russie | [fiche](#armes/tsar76) |
+| ✅ | Canon de 75 mm Blockhaus Schneider | Canon | France | [fiche](#armes/bs75) |
+| ✅ | Canon de casemate de 7,7 cm (Sockel-Panzerwagengeschütz) | Canon | Allemagne | [fiche](#armes/kw77) |
+| ✅ | Canon de 37 mm SA 18 Puteaux | Canon | France | [fiche](#armes/sa18) |
+| ✅ | Canon de 37/40 Vickers-Terni | Canon | Italie | [fiche](#armes/vt37) |
+| ✅ | Canon de 6 livres 6 cwt (court) | Canon | Royaume-Uni | [fiche](#armes/sixShort) |
+
+### ✅ Pièces d’artillerie · Divers · 9/9 · info 100 %
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ✅ | Canon de 75 mm modèle 1897 | Pièce d’artillerie | France | [fiche](#armes/c75) |
+| ✅ | Canon BL de 60 livres | Pièce d’artillerie | Royaume-Uni | [fiche](#armes/bl60) |
+| ✅ | Mortier de 280 mm Schneider modèle 1914 | Pièce d’artillerie | France | [fiche](#armes/mo280) |
+| ✅ | Canon de 65/17 modèle 13 | Pièce d’artillerie | Italie | [fiche](#armes/c65) |
+| ✅ | Obusier BL de 6 pouces 26 cwt | Pièce d’artillerie | Royaume-Uni | [fiche](#armes/bl6) |
+| ✅ | Canon Vickers de 2 livres Mk II « pom-pom » | Pièce d’artillerie | Royaume-Uni | [fiche](#armes/pompom) |
+| ✅ | Canon de 37 mm modèle 1916 TRP | Pièce d’artillerie | France | [fiche](#armes/trp16) |
+| ✅ | Obusier de 220 mm Saint-Chamond modèle 1917 | Pièce d’artillerie | France | [fiche](#armes/ob220) |
+| ✅ | Canon de 194 mm GPF | Pièce d’artillerie | France | [fiche](#armes/gpf194) |
+
+### ➕ Avions militaires · Divers · 3/6 · info 0 % · P4
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ✅ | Sopwith Camel | Avion | Royaume-Uni | [fiche](#camel) |
+| ✅ | SPAD S.XIII | Avion | France | [fiche](#spad13) |
+| ✅ | Fokker Dr.I | Avion | Allemagne | [Wikipédia](https://en.wikipedia.org/wiki/Fokker_Dr.I) · [fiche](#dr1) |
+| ✅ | Fokker D.VII | Avion | Allemagne | [Wikipédia](https://en.wikipedia.org/wiki/Fokker_D.VII) · [fiche](#d7) |
+| ✅ | Nieuport 17 | Avion | France | [Wikipédia](https://en.wikipedia.org/wiki/Nieuport_17) · [fiche](#n17) |
+| ✅ | Albatros D.III | Avion | Allemagne | [Wikipédia](https://en.wikipedia.org/wiki/Albatros_D.III) · [fiche](#d3) |
+| ✅ | Albatros D.III (Oeffag) | Avion | Autriche-Hongrie | [Wikipédia](https://de.wikipedia.org/wiki/Oeffag_D.III) · [fiche](#oe253) |
+| ✅ | Handley Page Type O | Avion | Royaume-Uni | [fiche](#hp400) |
+| ✅ | Gotha G.V | Avion | Allemagne | [fiche](#gotha5) |
+| ✅ | Caproni Ca.3 | Avion | Italie | [fiche](#ca33) |
+
+### ➕ Navires militaires · Divers · 0/3 · info 0 % · P4
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ➕ | HMS Dreadnought (1906) | Navire | Royaume-Uni | [Wikipédia](https://en.wikipedia.org/wiki/HMS_Dreadnought_(1906)) |
+| ➕ | SMS Derfflinger | Navire | Allemagne | [Wikipédia](https://en.wikipedia.org/wiki/SMS_Derfflinger) |
+| ➕ | Cuirassé Courbet | Navire | France | [Wikipédia](https://en.wikipedia.org/wiki/French_battleship_Courbet) |

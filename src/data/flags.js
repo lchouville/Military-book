@@ -5,12 +5,12 @@ export const FLAGS = {
   'Afghanistan': 'af', 'Afrique du Sud': 'za', 'Albanie': 'al', 'Argentine': 'ar', 'Australie': 'au', 'Autriche': 'at', 'Autriche-Hongrie': 'at-hu',
   'Belgique': 'be', 'Bolivie': 'bo', 'Brésil': 'br', 'Bulgarie': 'bg', 'Cambodge': 'kh', 'Cameroun': 'cm', 'Canada': 'ca', 'Chili': 'cl',
   'Chine': 'cn-1912', 'clique du Fengtian': 'cn-1912', 'Congo': 'cd', 'Corée du Nord': 'kp', 'Corée du Sud': 'kr', 'Croatie': 'hr', 'Cuba': 'cu',
-  'Danemark': 'dk', 'Empire ottoman': 'ottoman', 'Équateur': 'ec', 'Espagne': 'es', 'Estonie': 'ee', 'Éthiopie': 'et', 'Finlande': 'fi', 'Grèce': 'gr',
+  'Danemark': 'dk', 'Empire ottoman': 'ottoman', 'Équateur': 'ec', 'Espagne': 'es', 'Estonie': 'ee', 'Éthiopie': 'et', 'Finlande': 'fi', 'Géorgie': 'ge', 'Grèce': 'gr',
   'Haute-Volta': 'upper-volta', 'Hongrie': 'hu', 'Inde britannique': 'raj', 'Iran': 'ir', 'Irlande': 'ie', 'Islande': 'is', 'Israël': 'il', 'Japon': 'jp',
   'Laos': 'la', 'Lettonie': 'lv', 'Liban': 'lb', 'Lituanie': 'lt', 'Mandchoukouo': 'manchukuo', 'Maroc': 'ma', 'Mexique': 'mx', 'Vietnam': 'vn',
   'Nord-Vietnam': 'north-vietnam', 'Norvège': 'no', 'Nouvelle-Zélande': 'nz', 'Paraguay': 'py', 'Pays-Bas': 'nl', 'Pérou': 'pe', 'Perse': 'persia',
   'Philippines': 'ph', 'Pologne': 'pl', 'Portugal': 'pt', 'République espagnole': 'es-1931', 'Roumanie': 'ro', 'Russes blancs': 'ru', 'Salvador': 'sv',
-  'Serbie': 'rs', 'Suisse': 'ch', 'Tchad': 'td', 'Tchécoslovaquie': 'cs', 'Thaïlande': 'th', 'Turquie': 'tr', 'Ukraine': 'ua', 'Uruguay': 'uy',
+  'Serbie': 'rs', 'Suisse': 'ch', 'Tchad': 'td', 'Tchécoslovaquie': 'cs', 'Siam': 'th', 'Thaïlande': 'th', 'Turquie': 'tr', 'Ukraine': 'ua', 'Uruguay': 'uy',
   'Venezuela': 've', 'Vichy': 'fr', 'Yougoslavie': 'yu-1918'
 };
 

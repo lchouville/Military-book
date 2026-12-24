@@ -26,7 +26,25 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 a{color:inherit}
 #viewer{flex:1;min-height:0;display:flex;flex-direction:column}
 main{flex:1;min-height:0;overflow:auto;padding:14px 16px}
-.filters{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;background:var(--btn);border:1px solid var(--grid);border-radius:12px}
+.filters label:first-of-type{flex:1 1 240px;max-width:420px}.filters input[type=search]{flex:1;min-width:0}
+.filters fieldset.tags{position:relative;min-width:0;padding:10px 0 0 104px;border-top:1px solid var(--grid);align-items:center}
+.filters fieldset.tags legend{position:absolute;float:none;left:0;top:17px;padding:0;font-size:13px;font-weight:600}
+.filters .set{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-right:14px}
+.filters fieldset.tags .group{flex:0 0 auto;margin:0}
+.filters fieldset button:not([aria-pressed=true],.all){background:var(--bg)}
+.toggle-filters{display:none}
+@media (max-width:700px){
+  .filters{padding:10px;gap:8px}
+  .filters label:first-of-type{flex-basis:100%;max-width:none}
+  .filters label:has(input[type=number]){flex:1 1 40%}.filters input[type=number]{flex:1;width:100%;min-width:0}
+  .toggle-filters{display:block;flex:1 1 55%;white-space:nowrap;font-weight:600}.toggle-filters::after{content:" ▾"}.toggle-filters[aria-expanded=true]::after{content:" ▴"}
+  .filters:not(.open) fieldset.tags{display:none}
+  .filters fieldset.tags{padding-left:0}
+  .filters fieldset.tags legend{position:static;float:left;width:100%}
+  .filters fieldset button{min-width:44px;min-height:40px}
+  .filters .set{width:100%;margin:4px 0 0}.filters fieldset.tags .group{flex-basis:100%}
+}
 .filters label{padding:0}
 .filters :is(input,select){font:inherit;color:var(--ink);background:var(--btn);border:1px solid var(--muted);border-radius:6px;padding:6px 8px}
 .filters input[type=number]{width:6em}
@@ -41,16 +59,16 @@ main{flex:1;min-height:0;overflow:auto;padding:14px 16px}
 .rows>li:nth-child(odd){flex-direction:row-reverse}
 .rows .picture{flex:0 0 33.333%}
 .rows img:not(.flag){display:block;width:100%}
-.rows svg.view{display:block;width:100%;touch-action:none;cursor:grab}
-.rows svg.view:active{cursor:grabbing}
+.rows canvas.view{display:block;width:100%;touch-action:none;cursor:grab}
+.rows canvas.view:active{cursor:grabbing}
 .rows .cards{margin-top:8px}
 .mount-group{display:flex;align-items:center;gap:16px;margin-top:10px;padding:10px;background:var(--btn);border:1px solid var(--grid);border-radius:10px}
 .mount-list{flex:1;min-width:0}
 .mount-list ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .mount-list a{color:inherit}
-.mount-group svg.view{flex:0 0 260px;width:260px;height:180px;touch-action:none;cursor:grab}
-.mount-group svg.view:active{cursor:grabbing}
-@media (max-width:600px){.mount-group{flex-direction:column}.mount-group svg.view{width:100%}}
+.mount-group canvas.view{flex:0 0 260px;width:260px;height:180px;touch-action:none;cursor:grab}
+.mount-group canvas.view:active{cursor:grabbing}
+@media (max-width:600px){.mount-group{flex-direction:column}.mount-group canvas.view{width:100%}}
 .rows>li>div{flex:1;min-width:0}
 @media (max-width:600px){.rows>li,.rows>li:nth-child(odd){flex-direction:column;align-items:stretch}.rows .picture{flex:none}}
 .cards{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
@@ -65,7 +83,7 @@ main{flex:1;min-height:0;overflow:auto;padding:14px 16px}
 fieldset button.picture{padding:5px 7px;border-radius:6px;line-height:0}
 fieldset .picture .flag{margin:0}
 .icon{width:30px;height:20px}
-fieldset button.grouping{margin-left:16px}
+.filters button.grouping{border-radius:6px;padding:8px 10px;line-height:0}
 summary{cursor:pointer;margin-top:6px}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:6px 0 0;max-height:30vh;overflow:auto}
 dt{color:var(--muted)}dd{margin:0}
@@ -75,6 +93,7 @@ button.tag{padding:4px 10px}
 .cards p.tags{flex-wrap:wrap;margin-top:auto;padding-top:4px}
 fieldset.tags{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin:0;padding:0;border:0}
 fieldset.tags legend{float:left;margin-right:8px;padding:4px 0}
+fieldset.tags .group{flex:0 0 100%;margin-top:4px;font-size:.8em;opacity:.7}
 dd .tag{margin-right:4px}
 .brand{display:flex;align-items:center;gap:10px}
 dd .tag{margin-bottom:4px}
@@ -144,3 +163,28 @@ button.all[aria-pressed=true]{background:transparent;color:#d33;border-color:#d3
 .rows .gallery{flex:0 0 100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:12px;border-top:1px solid var(--grid);padding-top:12px}
 .rows .gallery figure{margin:0}
 .rows .gallery figcaption{font-size:.85em;text-align:center;margin-top:4px}
+
+/* Statistiques : une seule teinte, les nombres toujours écrits */
+#stats{--bar:#2a78d6}@media (prefers-color-scheme:dark){#stats{--bar:#3987e5}}
+.stats{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));align-items:start;margin-top:12px}
+.stats>*{min-width:0}.stats .tiles,.stats .wide{grid-column:1/-1}
+.tiles{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.tiles li,.stats section{background:var(--btn);border:1px solid var(--grid);border-radius:12px;padding:12px 14px}
+.tiles li{display:flex;flex-direction:column}.tiles b{font-size:28px;line-height:1.2}.tiles span{color:var(--muted);font-size:13px}
+.stats h2{margin:0 0 8px;font-size:15px}.stats .scroll{overflow-x:auto}
+.stats table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.stats th,.stats td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--grid)}
+.stats tbody th{font-weight:400;white-space:nowrap}.stats .flag{vertical-align:middle}
+.stats td.bar{width:55%}.stats td.bar i{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--bar)}
+.stats .cross :is(td,thead th:not(:first-child)){text-align:center}
+.stats .cross thead span{display:block;font-size:10px;font-weight:400;color:var(--muted)}
+.stats .cross td{background:color-mix(in srgb,var(--bar) calc(var(--v,0) * 45%),transparent)}
+
+.tag.picture{display:inline-flex;align-items:center}.tag.picture .icon{width:24px;height:16px}
+
+.cards .about{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.cards .about>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cards .about>.marks{flex:0 0 auto;max-width:50%;align-items:flex-end}
+.cards .marks p.tags{justify-content:flex-end;margin:0;padding:0}
+/* Conception : une ligne entière tout en bas de la carte */
+.cards p.tags.plans{margin-top:auto;padding-top:6px;flex-wrap:nowrap;gap:4px}.cards .plans .tag{flex:1;justify-content:center}

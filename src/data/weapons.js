@@ -66,6 +66,9 @@ export const WEAPONS = {
   tr75: { name: 'Canon de 75 mm TR Saint-Chamond', kind: 'canon', year: 1915, served: '1917–1918 sur le Saint-Chamond', users: 'France', nation: 'France', calibre: '75 mm',
     history: 'Canon propre à Saint-Chamond (modèle 1915), conçu pour la munition de 75 française. Il arme les premiers chars Saint-Chamond.',
     sources: [en('Saint-Chamond (tank)')] },
+  sch105: { name: 'Canon de 105 mm court Schneider (char)', kind: 'canon', year: 1917, designed: '1917 (version raccourcie pour la tourelle du FCM 1A)', served: '1917–1918 à l’essai sur le FCM 1A', users: 'France', nation: 'France', calibre: '105 mm', velocity: '240 m/s',
+    history: 'Obusier Schneider de 105 court, raccourci pour réduire le recul dans la tourelle du FCM 1A. Il tire un obus explosif chargé de 4 kg ; le char en emporte 122.',
+    sources: [en('Char 2C')] },
   c75: { name: 'Canon de 75 mm modèle 1897', kind: 'canon', year: 1891, designed: '1891–1896', produced: '1897–1940', served: '1898 à nos jours (salves d’honneur)', users: 'France, Royaume-Uni, États-Unis, Belgique, Pologne, Roumanie, Serbie, Yougoslavie, Grèce, Espagne, Portugal, Estonie, Lituanie, Finlande, Allemagne, Chine, Mexique (licence), Pérou, Équateur, Maroc, Cameroun, Cambodge, Laos, Haute-Volta', nation: 'France', calibre: '75 mm', barrel: '36 calibres', velocity: '500 m/s', range: '11 000 m maximum',
     history: 'Le « 75 », pièce de campagne à tir rapide adoptée en 1898. Il remplace le canon TR à bord des Saint-Chamond à partir du 166e exemplaire.',
     sources: [en('Canon de 75 modèle 1897'), en('Saint-Chamond (tank)')] },
@@ -105,9 +108,43 @@ export const WEAPONS = {
   kw77: { name: 'Canon de casemate de 7,7 cm (Sockel-Panzerwagengeschütz)', kind: 'canon', year: 1917, served: 'jamais en service sur char', planned: true, nation: 'Allemagne', calibre: '77 mm',
     history: 'Pièces de forteresse venues d’Idstein, retenues pour le K-Wagen parce que leur recul ne dépassait pas 40 cm. On suppose qu’il s’agissait d’une version de forteresse du canon de campagne de 7,7 cm FK 96. Quatre devaient armer le char, avec 200 obus par pièce, mais il n’a jamais été achevé.',
     sources: [['Tank Encyclopedia', 'https://tanks-encyclopedia.com/groskampfwagen-k-wagen'], ['ZBiAM (pl)', 'https://zbiam.pl/artykuly/superciezki-czolg-k-wagen/'], en('K-Wagen')] },
+  mg14: { name: 'Mitrailleuse Parabellum MG 14', kind: 'mg', year: 1911, designed: '1911 (Karl Heinemann)', produced: 'à partir de 1914 (DWM)', served: '1914–1918', users: 'Allemagne, Pologne, Lettonie', nation: 'Allemagne', calibre: '7,92 mm', mass: '9,5 à 9,6 kg', length: '1,22 à 1,275 m', barrel: '70 à 72 cm', rate: '600 à 700 coups/min', feed: 'bande de toile de 250 cartouches en tambour', cooling: 'air (manchon ajouré)',
+    history: 'Mitrailleuse d’aviation allemande dérivée de la MG 08 et allégée pour le tir du poste d’observateur ou de mitrailleur.',
+    sources: [en('Parabellum MG 14'), ['Wikipedia (de)', 'https://de.wikipedia.org/wiki/Parabellum_MG_14']] },
+  cooper20: { name: 'Bombe Cooper de 20 lb', kind: 'bomb', year: 1917, nation: 'Royaume-Uni', users: 'Royaume-Uni', mass: '11 kg', filling: 'Amatol, 1,8 kg (4 lb)', length: '62 cm', calibre: '125 mm de diamètre',
+    history: 'Première bombe explosive adaptée par le Royal Flying Corps : corps en fonte ou acier, arrière en bois et empennage à quatre ailettes. Selon les pages, elle est dite de 20 lb ou de 25 lb. Le Camel en emporte quatre en attaque au sol.',
+    sources: [en('Cooper bombs'), ['Wikimedia Commons : exemplaire de l’Australian War Memorial', 'https://commons.wikimedia.org/wiki/File:Cooper_20_pound_Aerial_Bomb_AWM.jpg']] },
+  raf112: { name: 'Bombe britannique de 112 lb', kind: 'bomb', year: 1916, nation: 'Royaume-Uni', users: 'Royaume-Uni', mass: '51 kg (112 lb)', filling: 'Amatol, environ 13 à 18 kg (28 à 40 lb) selon la marque et la source',
+    history: 'Bombe explosive produite en plusieurs marques. Huit sont emportées par le Handley Page O/100 qui attaque le croiseur Goeben. La forme dessinée et ses cotes sont estimées.',
+    sources: [en('Handley Page Type O'), ['RAF Historical Society : Journal 45', 'https://www.rafmuseum.org.uk/documents/Research/RAF-Historical-Society-Journals/Journal_45_Seminar_conventional_weapons.pdf'], ['Encyclopædia Britannica : Air Bombs', 'https://www.studylight.org/encyclopedias/bri/a/air-bombs.html']] },
+  raf1650: { name: 'Bombe britannique SN de 1 650 lb', kind: 'bomb', year: 1918, nation: 'Royaume-Uni', users: 'Royaume-Uni', mass: '750 kg environ (1 650 lb)', filling: 'Amatol, environ 320 kg (709 lb), d’après un forum spécialisé',
+    history: 'Grosse bombe de la fin de la guerre, emportée par le Handley Page O/400 de l’Independent Force, lancée pour la première fois par le Squadron 214 dans la nuit du 24 au 25 juillet 1918. La forme dessinée et ses cotes sont estimées.',
+    sources: [en('Handley Page Type O'), ['Australian War Memorial', 'https://www.awm.gov.au/collection/C2082708'], ['Great War Forum : 1650lb bomb', 'https://www.greatwarforum.org/topic/215336-1650lb-bomb/']] },
+  bomb25: { name: 'Bombe d’avion allemande de 25 kg', kind: 'bomb', year: 1917, nation: 'Allemagne', users: 'Allemagne', mass: '25 kg', filling: 'Non précisé par les sources consultées',
+    history: 'Charge du Gotha G.V : 14 bombes de 25 kg accrochées à l’extérieur. Les pages consultées ne nomment pas le modèle ni ses cotes : la forme est dessinée d’après une photo de chargement et les dimensions sont estimées. La série allemande P.u.W. (12,5, 50, 100, 300 et 1 000 kg) ne compte pas de modèle de 25 kg.',
+    sources: [en('Gotha G.V'), ['Wikipedia (de) : Fliegerbombe', 'https://de.wikipedia.org/wiki/Fliegerbombe'], ['Wikimedia Commons : carte Sanke, chargement des bombes', 'https://commons.wikimedia.org/wiki/File:GothaG5.jpg']] },
   mg0815: { name: 'Mitrailleuse MG 08/15', kind: 'mg', year: 1915, produced: '1915–1918', users: 'Allemagne, France (capture), Pologne, Lituanie, Finlande, Tchécoslovaquie, Chine', nation: 'Allemagne', calibre: '7,92 mm', mass: '19,5 kg (sans munitions)', length: '1,175 m', barrel: '721 mm', velocity: '765 à 878 m/s selon la munition', rate: '500 à 600 coups/min', range: '2 000 m pratique, 3 700 à 4 700 m au maximum selon la munition', feed: 'bande de toile', cooling: 'eau',
     history: 'Version allégée de la MG 08, avec crosse, poignée-pistolet et bipied pour suivre l’infanterie. Environ 130 000 exemplaires pendant la guerre, ce qui en fait la mitrailleuse allemande la plus répandue.',
     sources: [en('MG 08'), ['Wikipedia (de)', 'https://de.wikipedia.org/wiki/MG_08/15']] },
+  luger1900: { family: 'Pistolet Luger (Parabellum)', name: 'Pistole 1900 (Luger suisse)', kind: 'pistol', year: 1900, designed: '1898–1900', served: 'Suisse : 1901 à la fin des années 1960 (versions successives)', users: 'Suisse (arme réglementaire), Allemagne (officiers), États-Unis (essais), Autriche (achat limité), Brésil, Bulgarie, Canada, Chili, Pays-Bas, Russie, Norvège, Suède, Portugal', nation: 'Allemagne', calibre: '7,65 × 21 mm Parabellum', barrel: '120 mm', feed: 'chargeur de 8 cartouches',
+    history: 'Premier modèle de série du Luger, adopté par l’armée suisse en 1901 sous le nom de Pistole 1900. Il a un canon de 120 mm et une sûreté de poignée ; l’armée allemande le délivre à ses officiers, et il voit probablement son premier combat en Chine après la révolte des Boxers.',
+    sources: [en('Luger pistol')] },
+  luger04: { family: 'Pistolet Luger (Parabellum)', name: 'Pistole 04 (Marine)', kind: 'pistol', year: 1904, designed: '1904', users: 'Allemagne (marine impériale)', nation: 'Allemagne', calibre: '9 × 19 mm Parabellum', barrel: '150 mm', feed: 'chargeur de 8 cartouches',
+    history: 'Luger accepté par la marine impériale allemande en 1904, le premier en 9 mm Parabellum au service de la marine. Son canon de 150 mm et sa hausse à deux positions (100 m ou 200 m) le distinguent ; il est ensuite mis au standard du Modèle 1906, à ressort hélicoïdal.',
+    sources: [en('Luger pistol')] },
+  p08: { family: 'Pistolet Luger (Parabellum)', name: 'Pistole 08 (P08)', kind: 'pistol', year: 1908, designed: '1898 (Georg Luger)', produced: '1900–1953 pour toute la famille Luger', served: 'armée allemande à partir de 1908', users: 'Allemagne (pistolet réglementaire de l’armée dès 1908), Suisse, Portugal, Pays-Bas, Brésil, Bolivie, Bulgarie et d’autres', nation: 'Allemagne', calibre: '9 × 19 mm Parabellum', mass: '871 g', length: '222 mm', barrel: '100 mm', velocity: '350 à 400 m/s (canon court de 100 mm)', rate: '116 coups/min (semi-automatique)', range: '50 m (canon court de 100 mm)', feed: 'chargeur de 8 cartouches',
+    history: 'Version adoptée en 1908 par l’armée allemande pour remplacer le Reichsrevolver : sans sûreté de poignée, avec un ergot au talon pour fixer une crosse-épaulière. Plus de deux millions de Luger sont utilisés par les forces allemandes de 1914 à 1918.',
+    sources: [en('Luger pistol')] },
+  lp08: { family: 'Pistolet Luger (Parabellum)', name: 'Lange Pistole 08 (Luger d’artillerie)', kind: 'pistol', year: 1913, designed: 'autorisé par le Kaiser le 2 juillet 1913', produced: '1913–1918', served: '1913–1945', users: 'Allemagne (artillerie, aviation, infanterie), Iran (commande des années 1930)', nation: 'Allemagne', calibre: '9 × 19 mm Parabellum', barrel: '200 mm', feed: 'chargeur de 8 cartouches (ou tambour « escargot » de 32 cartouches)',
+    history: 'P08 à canon de 200 mm, avec une hausse tangente à huit positions graduée jusqu’à 800 m et une crosse-épaulière en planche qui sert d’étui. Prévu pour les artilleurs, qui ne pouvaient pas s’encombrer du long fusil Mauser 98, il est aussi employé par l’aviation et par l’infanterie ; la crosse n’est pas dessinée ici.',
+    sources: [en('Luger pistol')] },
+  lp08drum: { family: 'Pistolet Luger (Parabellum)', name: 'Lange Pistole 08 à tambour de 32 cartouches', kind: 'pistol', year: 1913, designed: 'tambour conçu à l’origine pour le Luger d’artillerie', served: 'fin de la Première Guerre mondiale', users: 'Allemagne (troupes d’assaut)', nation: 'Allemagne', calibre: '9 × 19 mm Parabellum', barrel: '200 mm', feed: 'tambour « escargot » (Trommelmagazin) de 32 cartouches',
+    history: 'La LP 08 pouvait recevoir un chargeur à tambour « escargot » de 32 cartouches, conçu à l’origine pour le Luger d’artillerie et repris pour le pistolet-mitrailleur MP 18 des troupes d’assaut (Stoßtruppen). Les dimensions du tambour dessiné (environ 9 cm) sont estimées d’après une photo de musée.',
+    sources: [en('Luger pistol')] },
+  lugercarbine: { family: 'Pistolet Luger (Parabellum)', name: 'Luger Karabiner (carabine à crosse d’épaule)', kind: 'pistol', year: 1913, designed: 'dérivée de la LP 08', produced: 'vendue dans le commerce ; production reprise au début des années 1920', users: 'Allemagne', nation: 'Allemagne', calibre: '9 × 19 mm Parabellum', barrel: 'plus long que celui de la LP 08 (200 mm)', feed: 'chargeur de 8 cartouches',
+    history: 'Au corps à corps, le pistolet devait s’employer comme une carabine, avec la crosse d’épaule fixée à un ergot monté au talon de la carcasse. Des carabines dérivées de la LP 08 ont aussi été fabriquées dans le commerce, avec des canons encore plus longs ; leur production a repris au début des années 1920. Le profil de la crosse et du garde-main est relevé sur une photo de carabine (Commons) ; la longueur du canon dessiné est estimée.',
+    sources: [en('Luger pistol')] },
+  schw16: {"name":"Mitrailleuse Schwarzlose M.16 (aviation)","kind":"mg","year":1916,"designed":"1904 (Schwarzlose d’origine), version d’avion en 1916","users":"Autriche-Hongrie, Pologne (après-guerre)","nation":"Autriche-Hongrie","calibre":"8 mm","rate":"600 à 880 coups/min (M.16A)","feed":"bande de toile","cooling":"air","history":"Andreas Schwarzlose conçoit une mitrailleuse à culasse calée par genouillère, adoptée par l’Autriche-Hongrie en 1907 et améliorée en 1912. Pour les avions, le manchon d’eau est d’abord ajouré puis supprimé en 1916 (MG 16 et 16A). Sa synchronisation avec l’hélice reste difficile. Les sources des avions Oeffag disent seulement « Schwarzlose » : la version montée et la silhouette dessinée ici sont supposées.","sources":[["Wikipédia (en) : Schwarzlose machine gun","https://en.wikipedia.org/wiki/Schwarzlose_machine_gun"],["Wikipedia (de) : Schwarzlose","https://de.wikipedia.org/wiki/Maschinengewehr_Schwarzlose"]]},
   kspm14: { name: 'Mitrailleuse Schwarzlose ksp m/14', kind: 'mg', year: 1914, designed: '1904 (Schwarzlose d’origine)', produced: '1917–1939 (Suède)', served: '1907–1948 (famille Schwarzlose)', users: 'Suède (licence), Finlande (volontaires suédois, guerre d’Hiver)', nation: 'Suède', calibre: '6,5 mm', mass: '41,4 kg avec trépied (version autrichienne)', length: '945 mm', barrel: '530 mm', rate: '400 à 580 coups/min', feed: 'bande de toile de 250 coups', cooling: 'eau',
     history: 'Version suédoise, en 6,5 mm, de la mitrailleuse autrichienne Schwarzlose M.7/12, fabriquée sous licence à Eskilstuna. Elle arme les chars Strv m/21, des LK II allemands remontés en Suède.',
     sources: [en('Schwarzlose machine gun'), en('LK II')] },
@@ -129,6 +166,23 @@ export const WEAPONS = {
 // Le nombre est omis quand les sources ne le donnent pas.
 const ft = '360° (tourelle), site −20° à +35°';
 export const MOUNTS = {
+  camel: [['vickers', 2, 'fixes sur le capot, devant le pilote'], ['cooper20', 4, 'sous le fuselage, en attaque au sol']], camelTaper: [['vickers', 2, 'fixes sur le capot, devant le pilote']],
+  camel2f: [['vickers', 1, 'fixe sur le capot, à gauche'], ['lewis', 1, 'au-dessus de l’aile supérieure']],
+  camelComic: [['lewis', 2, 'montures Foster au-dessus de l’aile supérieure']],
+  camelTF1: [['lewis', 3, '2 dans le bas du fuselage, vers le bas ; 1 sur l’aile supérieure']],
+  spad13: [['vickers', 2, 'fixes sur le capot, devant le pilote'], ['cooper20', 4, 'sous le fuselage']], spad17: [['vickers', 1, 'fixe sur le capot']], spad21: [['vickers', 2, 'fixes, synchronisées']], spad22: [['vickers', 2, 'supposées, comme sur la S.XXI (aucune source)']],
+  ca33: [['revelli', 2, 'tourelle avant et cage arrière au-dessus du moteur central ; jusqu’à 4 selon les sources']],
+  ca36: [['revelli', 2, 'tourelle avant et cage arrière au-dessus du moteur central']],
+  n17: [['vickers', 1, 'fixe, synchronisée, devant le pilote']], n17uk: [['lewis', 1, 'monture Foster sur l’aile supérieure']],
+  n17bis: [['vickers', 1, 'fixe, synchronisée'], ['lewis', 1, 'sur l’aile supérieure']], n21: [['lewis', 1, 'sur l’aile supérieure (supposée)']], n23: [['vickers', 1, 'fixe, décalée à droite']],
+  d3: [['mg0815', 2, 'fixes, synchronisées, devant le pilote']], d3oaw: [['mg0815', 2, 'fixes, synchronisées, devant le pilote']],
+  oe253: [['schw16', 2, 'fixes, synchronisées, sur le dessus du capot en fin de série']], oe153: [['schw16', 2, 'fixes, synchronisées, noyées sous le capot']], oe53: [['schw16', 2, 'fixes, synchronisées, noyées sous le capot']],
+  d7: [['mg0815', 2, 'fixes, synchronisées, devant le pilote']], d7f: [['mg0815', 2, 'fixes, synchronisées, devant le pilote']],
+  hp100: [['lewis', 3, 'nez, dos et sous le fuselage (postes du plan)'], ['raf112', 8, 'charge de l’attaque du Goeben']],
+  hp400: [['lewis', 5, '2 à l’avant, 2 sur le dos, 1 sous le fuselage'], ['raf1650', 1, 'charge lourde de 1918']],
+  gotha5: [['mg14', 3, 'tourelle avant, tourelle arrière et tunnel sous le fuselage'], ['bomb25', 14, 'sous le fuselage et l’aile inférieure']],
+  gotha5a: [['mg14', 3, 'tourelle avant, tourelle arrière et tunnel sous le fuselage (comme le G.V)'], ['bomb25', 14, 'sous le fuselage et l’aile inférieure (comme le G.V)']], gotha5b: [['mg14', 3, 'tourelle avant, tourelle arrière et tunnel sous le fuselage (comme le G.V)'], ['bomb25', 14, 'sous le fuselage et l’aile inférieure (comme le G.V)']],
+  dr1: [['mg0815', 2, 'fixes sur le dessus du fuselage, devant le pilote']], redbaron: [['mg0815', 2, 'fixes sur le dessus du fuselage, devant le pilote']],
   gar: [['maxim1910', 3, '2 en casemate sur les flancs, 1 en tourelle ; 2 ou 3 selon les voitures']], garN: [['maxim1910', 3, '2 en casemate sur les flancs, 1 en tourelle ; 2 ou 3 selon les voitures']], 
   ford3: [['marlin', 1, '21° en direction ; remplacée ensuite par la Browning M1917']], 
   lzm: [['revelli', 3, 'deux en tourelle, une en rotule arrière ; Maxim puis Saint-Étienne avant 1924']],
@@ -150,15 +204,24 @@ export const MOUNTS = {
   rr14: [['vickers', 1, 'tourelle tournante']], rr20: [['vickers', 1, 'tourelle tournante']], rr20a: [['vickers', 1, 'tourelle tournante']], rr24: [['vickers', 1, 'tourelle tournante']], rr21i: [['vickers', 2, 'dans deux des quatre rotules (nombre d’après le plan)']],
   m17m: [['marlin', 1, 'tourelle, remplacée ensuite par la Browning M1919']], m17c: [['trp16', 1, 'tourelle']], m17a1: [['m1919', 1, 'tourelle']],
   willieT: [['pompom', 1, 'prévu, jamais monté (le prototype avait une tourelle factice et fixe)']],
+  mother: [['sixLong', 2], ['hotchkiss303', 3, 'deux selon Wikipédia, quatre selon HistoryOfWar ; trois comme le Mark I mâle']],
   'mk1-male': [['sixLong', 2], ['hotchkiss303', 3]], 'mk1-femelle': [['vickers', 4], ['hotchkiss303', 1]],
   'mk2-male': [['sixLong', 2], ['hotchkiss303', 3]], 'mk2-femelle': [['vickers', 4], ['hotchkiss303', 1]],
   'mk3-male': [['sixLong', 2], ['lewis', 3]], 'mk3-femelle': [['lewis', 5]],
   'mk4-male': [['sixShort', 2, '100° pour chaque sponson'], ['lewis', 3]], 'mk4-femelle': [['lewis', 5]],
   'mark5-male': [['sixShort', 2], ['hotchkiss303', 4]], 'mark5-femelle': [['hotchkiss303', 6]],
   'mk5s-male': [['sixShort', 2], ['hotchkiss303', 4]], 'mk5s-femelle': [['hotchkiss303', 6]],
+  'mk5ss-male': [['sixShort', 2, 'armement supposé'], ['hotchkiss303', 4, 'supposé']], 'mk5ss-femelle': [['hotchkiss303', 6, 'armement supposé']],
   mk8: [['sixShort', 2], ['hotchkiss303', 7, 'version britannique']], mkD: [['lewis', 5]],
+  md: [['hotchkiss303', 3]], md0: [['hotchkiss303', 3, 'armement supposé']], md2: [['hotchkiss303', 3, 'armement supposé']], mdL: [['hotchkiss303', 3, 'armement supposé']],
+  mk6: [['sixShort', 1, 'à l’avant ; modèle du canon supposé'], ['hotchkiss303', 6]], mk7: [['sixShort', 2, 'en sponsons, d’après la photo'], ['hotchkiss303', 2, 'nombre et modèle supposés']],
   medB: [['hotchkiss303', 4]], medC: [['hotchkiss303', 4]], whip: [['hotchkiss303', 4]],
+  pg18: [['sa18', 1, 'tourillon décalé à gauche ; un 75 mm BS selon chars-francais']],
+  sc25: [['tr75', 1, 'à l’avant, 46° en direction et −20° à +20° en site (modèle du canon supposé)'], ['hotchkiss8T', 4, 'en tourelles dans les casemates latérales (arcs de 90° et 180° sur le plan)']],
+  sch3t: [['bs75', 1, 'en tourelle (modèle de canon supposé)'], ['hotchkiss8T', 1, 'à l’avant (modèle supposé)']],
+  sch2: [['hotchkiss8T', 1, 'en tourelle (modèle de mitrailleuse supposé)']], sch3: [['bs75', 1, 'dans la caisse, à l’avant (modèle de canon supposé)'], ['hotchkiss8T', 3, 'à l’avant et sur les flancs (modèle supposé)']],
   sch: [['bs75', 1, '60° en direction, site −10° à +30°'], ['hotchkiss8T', 2, '106° en direction, site −45° à +20°']],
+  fcm1a: [['sch105', 1, 'en tourelle'], ['hotchkiss8T', 2, 'une en tourelle, une à l’avant de la caisse']], fcm1a75: [['c75', 1, 'modèle du canon supposé'], ['hotchkiss8T', 2]],
   sc1: [['tr75', 1], ['hotchkiss8T', 4]], sc2: [['c75', 1, '6° en direction : au-delà, tout le char pivote'], ['hotchkiss8T', 4]],
   scA: [['gpf194', 1, 'fixe en direction (le véhicule pivote), site 0° à +40°']], sc220: [['ob220', 1, 'site jusqu’à +60°']], sc280: [['mo280', 1, 'site +10° à +60°']],
   ftR: [['hotchkiss8T', 1, ft]], ftOm: [['hotchkiss8T', 1, ft]], ftGm: [['hotchkiss8T', 1, ft]],
@@ -169,6 +232,8 @@ export const MOUNTS = {
   a7: [['nordenfelt57', 1, 'limité (casemate avant)'], ['mg08', 6, '', .12]], a7M: [['nordenfelt57', 1, 'limité (casemate avant)'], ['mg08', 6, '', .12]],
   a7F: [['mg08', 8, '', .12]], a7U: [['nordenfelt57', 2], ['mg0815', 4, 'nombre incertain : les sources donnent 3 ou 4']],
   kw: [['kw77', 4, 'prévus : dans chaque nacelle, l’un vers l’avant, l’autre vers l’arrière'], ['mg08', 7, '', .12]], obs: [['mg08', 2]],
+  orion2t: [['mg08', 4, 'en tourelle (nombre maximal prévu, disposition supposée)']],
+  lk1: [['mg08', 1, 'en tourelle (non montée sur la photo connue)']],
   lk2: [['kspm14', 1, 'tourelle (version suédoise Strv m/21)']],
   fi2: [['c65', 1], ['revelli', 7, '±50° en direction et −5° à +20° en site pour chacune (environ 110° pour les quatre d’angle)']],
   f21: [['revelli', 2]], f30: [['vt37', 1, '360° (tourelle), site −10° à +20°']], tsar: [['tsar76', 2, 'prévus, montage non attesté'], ['maxim1910']]
@@ -177,7 +242,7 @@ export const MOUNTS = {
 export const mounts = (m, male) => MOUNTS[`${m}-${male ? 'male' : 'femelle'}`] || MOUNTS[m] || [];
 
 // Véhicule dont les couleurs servent à peindre une arme seule (fiche, vignette), par nation.
-export const PAINT = { 'Royaume-Uni': 'mk4', France: 'ftOc', Allemagne: 'a7', Italie: 'fi2', Russie: 'tsar', Suède: 'lk2', 'États-Unis': 'm17m', URSS: 't18' };
+export const PAINT = { 'Autriche-Hongrie': 'a7', 'Royaume-Uni': 'mk4', France: 'ftOc', Allemagne: 'a7', Italie: 'fi2', Russie: 'tsar', Suède: 'lk2', 'États-Unis': 'm17m', URSS: 't18' };
 
 // Dessin utilisé en 3D quand les sources ne désignent pas l'arme, par préfixe de modèle.
 const DEFAULT = { mg: [['a7', 'mg08'], ['lk', 'mg08'], ['kw', 'mg08'], ['obs', 'mg08'], ['f', 'hotchkiss8'], ['', 'hotchkiss303']],
@@ -191,11 +256,16 @@ export function loadout(m, male) {
 // Seules les valeurs déjà citées dans MOUNTS sont reprises ; « 60° en direction » est lu comme ±30°. null = valeur logique par défaut.
 const ftArc = pitch => ({ yaw: 0, pitch });
 const ARCS = {
+  sc25: { tr75: { yaw: [-23, 23], pitch: [-20, 20] }, hotchkiss8T: { pitch: [-20, 30] } },
+  // armes fixes : elles visent avec l’avion
+  camel: { vickers: { yaw: 0, pitch: 0 } }, camelTaper: { vickers: { yaw: 0, pitch: 0 } }, camel2f: { vickers: { yaw: 0, pitch: 0 }, lewis: { yaw: 0, pitch: 0 } }, camelComic: { lewis: { yaw: 0, pitch: 0 } }, camelTF1: { lewis: { yaw: 0, pitch: 0 } },
+  spad13: { vickers: { yaw: 0, pitch: 0 } }, spad17: { vickers: { yaw: 0, pitch: 0 } }, spad21: { vickers: { yaw: 0, pitch: 0 } }, spad22: { vickers: { yaw: 0, pitch: 0 } },
+  dr1: { mg0815: { yaw: 0, pitch: 0 } }, redbaron: { mg0815: { yaw: 0, pitch: 0 } },
   ford3: { marlin: { yaw: [-10.5, 10.5] } },
   // sept Revelli en rotule : 50° de chaque côté, site −5° à +20° (panzerserra.blogspot.com, févr. 2023)
   fi2: { revelli: { yaw: [-50, 50], pitch: [-5, 20] } },
   'mk4-male': { sixShort: { yaw: [-50, 50] } },
-  sch: { bs75: { yaw: [-30, 30], pitch: [-10, 30] }, hotchkiss8T: { yaw: [-53, 53], pitch: [-45, 20] } },
+  sch: { bs75: { pitch: [-10, 30] }, hotchkiss8T: { yaw: [-53, 53], pitch: [-45, 20] } },
   sc2: { c75: { yaw: [-3, 3] } },
   // pièces sur tourillons horizontaux de l'affût-chenilles : fixes en direction, elles ne font que se lever
   // (une ancienne note parlait de 55° en direction ; l'affût n'oriente pas la pièce : tout le véhicule pivote)
@@ -210,14 +280,15 @@ const ARCS = {
 // Débattements déduits par analogie avec un montage identique et sourcé (étiquetés « logique »)
 const SPONSON = { yaw: [-50, 50] }; // les canons de 6 livres en sponson des Mark : 100° au total d'après le Mark IV
 const ANALOG = {
-  'mk1-male': { sixLong: SPONSON }, 'mk2-male': { sixLong: SPONSON }, 'mk3-male': { sixLong: SPONSON },
-  'mark5-male': { sixShort: SPONSON }, 'mk5s-male': { sixShort: SPONSON }, mk8: { sixShort: SPONSON },
+  mother: { sixLong: SPONSON }, 'mk1-male': { sixLong: SPONSON }, 'mk2-male': { sixLong: SPONSON }, 'mk3-male': { sixLong: SPONSON },
+  'mark5-male': { sixShort: SPONSON }, 'mk5s-male': { sixShort: SPONSON }, 'mk5ss-male': { sixShort: SPONSON }, mk8: { sixShort: SPONSON },
   sc1: { tr75: { yaw: [-3, 3] } },  // même montage que le Saint-Chamond M2 : au-delà, tout le char pivote
   gc1: { bl6: { yaw: 0, pitch: [null, 45] } } // obusier sur sa plate-forme, tourillons sur axe horizontal : il se lève, la direction se prend avec le véhicule
 };
 // Sans source : rotule de mitrailleuse ou masque de canon, valeurs plausibles
 const LOGIC = { mg: { yaw: [-20, 20], pitch: [-10, 20] }, canon: { yaw: [-10, 10], pitch: [-5, 20] } };
 export function arc(m, male, id) {
+  if (WEAPONS[id].kind === 'bomb') return { yaw: null, pitch: null, yawSrc: '', pitchSrc: '' }; // une bombe est accrochée, elle ne se pointe pas
   const pick = table => (table[`${m}-${male ? 'male' : 'femelle'}`] || table[m] || {})[id], sourced = pick(ARCS) || {}, analog = pick(ANALOG) || {}, out = {};
   for (const axis of ['yaw', 'pitch']) {
     const v = sourced[axis] ?? analog[axis], fromSource = sourced[axis] !== undefined;

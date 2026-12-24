@@ -4,7 +4,7 @@ import { flagSVG } from './data/flags.js';
 import { turntable } from './turntable.js';
 import { soldierFaces } from './engine/models.js';
 
-const PAINT = { 'Royaume-Uni': 'mk4', France: 'ftOc', Allemagne: 'a7', Italie: 'fi2', Russie: 'tsar', Suède: 'lk2', 'États-Unis': 'm17m', URSS: 't18' };   // palette du dessin
+const PAINT = { 'Autriche-Hongrie': 'a7', 'Royaume-Uni': 'mk4', France: 'ftOc', Allemagne: 'a7', Italie: 'fi2', Russie: 'tsar', Suède: 'lk2', 'États-Unis': 'm17m', URSS: 't18' };   // palette du dessin
 
 const el = (tag, props, ...children) => {
   const node = Object.assign(document.createElement(tag), props);

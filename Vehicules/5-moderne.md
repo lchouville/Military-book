@@ -91,3 +91,18 @@
 | ➕ | Strv 122A | Char moyen | Suède | [War Thunder](https://wiki.warthunder.com/unit/sw_strv_122) |
 | ➕ | T 80 U | Char moyen | Suède | [War Thunder](https://wiki.warthunder.com/unit/sw_t_80u) |
 | ➕ | Merkava Mk.4B | Char moyen | Israël | [War Thunder](https://wiki.warthunder.com/unit/il_merkava_mk_4b) |
+
+### ➕ Avions militaires · Divers · 0/3 · info 0 % · P4
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ➕ | Dassault Rafale | Avion | France | [Wikipédia](https://en.wikipedia.org/wiki/Dassault_Rafale) |
+| ➕ | Soukhoï Su-57 | Avion | Russie | [Wikipédia](https://en.wikipedia.org/wiki/Sukhoi_Su-57) |
+| ➕ | Lockheed Martin F-35 Lightning II | Avion | États-Unis | [Wikipédia](https://en.wikipedia.org/wiki/Lockheed_Martin_F-35_Lightning_II) |
+
+### ➕ Navires militaires · Divers · 0/2 · info 0 % · P4
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ➕ | Porte-avions Charles de Gaulle | Navire | France | [Wikipédia](https://en.wikipedia.org/wiki/French_aircraft_carrier_Charles_de_Gaulle) |
+| ➕ | Destroyer classe Arleigh Burke | Navire | États-Unis | [Wikipédia](https://en.wikipedia.org/wiki/Arleigh_Burke-class_destroyer) |

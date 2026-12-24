@@ -48,6 +48,10 @@ export const UNIFORMS = {
     [Infinity, u('Olive drab, casque de char', [104, 100, 66], null, 'tank', [92, 88, 60])]
   ],
   Suède: [[Infinity, u('Uniforme gris m/1910 puis gris-vert m/1923, casque m/21', [96, 104, 84], null, 'stahlhelm', [84, 92, 78])]],
+  'Autriche-Hongrie': [
+    [1914, u('Gris brochet (Hechtgrau), casquette', [128, 144, 156], null, 'cap', [128, 144, 156])],
+    [Infinity, u('Gris de campagne, casquette', [108, 110, 94], null, 'cap', [108, 110, 94])]
+  ],
   Belgique: [[Infinity, u('Drap kaki, casque Adrian', [92, 100, 70], null, 'adrian', [76, 84, 64])]]
 };
 const DEFAULT = u('Tenue kaki générique', [112, 108, 76], null, 'cap', [102, 98, 68]);
@@ -125,6 +129,10 @@ export const NOTES = {
     ['Le casque de char modèle 1938, en fibre, est introduit pour le corps blindé en 1941 (brevet accepté en 1942) ; il sert à protéger des chocs contre les parois, et en 1942 tous les équipages de chars, de half-tracks et de véhicules blindés l’emploient. Le fantassin porte le casque d’acier M1.']
   ],
   Suède: [['L’uniforme m/1910 est gris ; le gris-brun-vert vient avec le modèle m/1923. Le casque m/21 (introduit en 1921, deuxième version m/21-18) est de type Stahlhelm. Je n’ai pas trouvé de tenue propre aux équipages de chars suédois.']],
+  'Autriche-Hongrie': [
+    ['Le Hechtgrau (gris brochet), longtemps réservé aux chasseurs, devient en 1908 la couleur de la nouvelle tenue de campagne. La forme de la casquette, les jambières et la couleur du cuir dessinées ici sont supposées.'],
+    ['Le gris de campagne est adopté en septembre 1915 ; les stocks de drap Hechtgrau continuent d’être portés à côté. Je n’ai pas trouvé de source sur le casque ni sur la tenue des aviateurs.']
+  ],
   Belgique: [['Les premiers uniformes kaki sont distribués à l’été 1915, les premières capotes kaki en décembre 1915 ; cette tenue reste la base de l’armée belge, avec de légères modifications, jusqu’à la Seconde Guerre mondiale. Le casque Adrian modèle 1915 belge est peint en kaki (parfois brun, selon les sources) et porte une tête de lion.']]
 };
 // Par rôle : ce qui le distingue
@@ -145,6 +153,7 @@ export const SOURCES = {
   URSS: [['Early Red Army Uniforms (Russian Warrior)', 'https://w.russianwarrior.com/1935_uni_index_army.htm'], ['Differences in uniform of the tank troops (CIA Reading Room)', 'https://www.cia.gov/readingroom/node/1111975']],
   'États-Unis': [['From Doughboy to GI helmet (Warfare History Network)', 'https://warfarehistorynetwork.com/article/from-doughboy-to-gi-helmet/'], ['Collecting tanker helmets (Warfare History Network)', 'https://warfarehistorynetwork.com/article/collecting-tanker-helmets/'], ['M1 helmet (Wikipédia)', 'https://en.wikipedia.org/wiki/M1_helmet']],
   Suède: [['Swedish military uniforms (Wikipédia)', 'https://en.wikipedia.org/wiki/Swedish_military_uniforms'], ['Uniforms, armoured troops, Sweden (Hans Högman)', 'https://hhogman.se/uniforms-armored-troops-swe.htm']],
+  'Autriche-Hongrie': [['Austro-Hungarian Army (Wikipédia)', 'https://en.wikipedia.org/wiki/Austro-Hungarian_Army'], ['Cadet grey (Wikipédia)', 'https://en.wikipedia.org/wiki/Cadet_grey']],
   Belgique: [['From the Yser to the Scheldt', 'https://corcor16.neocities.org/Completed/uea_1916'], ['Adrian helmet (Wikipédia)', 'https://en.wikipedia.org/wiki/Adrian_helmet']]
 };
 // Ce que montrent les photos et planches de référence (Wikimedia Commons) pour chaque coiffure : [description, références]
@@ -161,8 +170,8 @@ export const HEAD_DETAILS = {
 };
 
 // Détails de tenue : équipement et jambières par nation et époque (d'après les sources citées plus haut ; les couleurs restent approximatives)
-const EQUIP = { 'Royaume-Uni': [138, 126, 84], France: [88, 58, 36], Allemagne: [44, 32, 26], Italie: [86, 58, 36], Russie: [70, 48, 32], URSS: [70, 48, 32], 'États-Unis': [120, 114, 80], Suède: [70, 48, 32], Belgique: [86, 58, 36] };
-const LEGWEAR = { 'Royaume-Uni': ['puttees', 'puttees', 'gaiters'], France: ['puttees', 'puttees', 'gaiters'], Allemagne: ['tall', 'tall', 'tall'], Italie: ['puttees', 'puttees'], Russie: ['tall'], URSS: ['tall', 'tall'], 'États-Unis': ['gaiters', 'gaiters'], Suède: ['tall'], Belgique: ['puttees'] };
+const EQUIP = { 'Royaume-Uni': [138, 126, 84], France: [88, 58, 36], Allemagne: [44, 32, 26], Italie: [86, 58, 36], Russie: [70, 48, 32], URSS: [70, 48, 32], 'États-Unis': [120, 114, 80], Suède: [70, 48, 32], Belgique: [86, 58, 36], 'Autriche-Hongrie': [86, 58, 36] };
+const LEGWEAR = { 'Royaume-Uni': ['puttees', 'puttees', 'gaiters'], France: ['puttees', 'puttees', 'gaiters'], Allemagne: ['tall', 'tall', 'tall'], Italie: ['puttees', 'puttees'], Russie: ['tall'], URSS: ['tall', 'tall'], 'États-Unis': ['gaiters', 'gaiters'], Suède: ['tall'], Belgique: ['puttees'], 'Autriche-Hongrie': ['puttees', 'puttees'] };
 const KIT = {
   Tankiste: ['buttons', 'pockets', 'collar', 'belt', 'holster'],
   Fantassin: ['buttons', 'pockets', 'collar', 'belt', 'pouches', 'canteen', 'haversack'],

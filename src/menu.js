@@ -7,10 +7,11 @@ import { INFO, TYPES, FAMILY, FAMILY_NAMES, ORDER, NATION_WORDS, ERAS, era, base
 import { WEAPONS } from './data/weapons.js';
 import { USAGE } from './data/usage.js';
 import { flagSVG } from './data/flags.js';
-import { typeIcon, typeRank } from './data/icons.js';
+import { typeIcon, typeGroups } from './data/icons.js';
 import { eras as uniformEras, outfit, ROLES, soldierId } from './data/uniforms.js';
 
-const DOMAINS = [['Blindé', true], ['Infanterie', true], ['Armement', true], ['Aérien', false], ['Naval', false]]; // aérien et naval : pas encore de fiches
+const STATUSES = ['Série', 'Prototype', 'Projet'];
+const DOMAINS = [['Blindé', true], ['Infanterie', true], ['Armement', true], ['Aérien', true], ['Naval', false]]; // aérien et naval : pas encore de fiches
 // Étape 2 : segment d'URL, libellé, icône ; le nom du domaine sert au filtre (vide = tous)
 export const KINDS_URL = [['all', 'Tous les types', '🌐'], ['blindé', 'Blindé', '🛡️'], ['aerien', 'Aérien', '✈️'], ['naval', 'Naval', '⚓'], ['soldat', 'Soldat', '🪖']];
 const PAGE = 18; // cartes chargées à chaque fois qu'on atteint le bas
@@ -18,14 +19,21 @@ const PAGE = 18; // cartes chargées à chaque fois qu'on atteint le bas
 const unique = values => [...new Set(values)].sort();
 const period = list => unique(list.map(v => INFO[v.m][1]).filter(Boolean)).filter((y, i, all) => !i || i === all.length - 1).join('–');
 const types = list => unique(list.flatMap(v => TYPES[v.m]));
-const chips = list => `<p class="tags">${list.map(t => `<span class="tag">${t}</span>`).join('')}</p>`;
+// Étiquette en icône quand elle en a une (le nom reste au survol et pour les lecteurs d’écran), sinon en texte
+const chip = (t, label = t, kind = '') => {
+  const art = typeIcon(t);
+  return art ? `<span class="tag ${kind} picture" role="img" title="${label}" aria-label="${label}">${art}</span>` : `<span class="tag ${kind}">${label}</span>`;
+};
+const chips = list => `<p class="tags">${list.map(t => chip(t)).join('')}</p>`;
 const eras = list => ERAS.map(([name]) => name).filter(name => list.some(v => era(v.m) === name));
-const eraChips = list => `<p class="tags">${eras(list).map(name => `<span class="tag era">Génération ${name}</span>`).join('')}</p>`;
-const plans = v => `<p class="tags">${planTags(slug(v)).map(([text, kind]) => `<span class="tag ${kind}">${text}</span>`).join('')}</p>`;
-const weaponPlans = id => `<p class="tags">${weaponPlanTags(id).map(([text, kind]) => `<span class="tag ${kind}">${text}</span>`).join('')}</p>`;
+const eraChips = list => `<p class="tags">${eras(list).map(name => chip(name, `Génération ${name}`, 'era')).join('')}</p>`;
+const plans = v => `<p class="tags plans">${planTags(slug(v)).map(([text, kind]) => chip(text, text, kind)).join('')}</p>`;
+const weaponPlans = id => `<p class="tags plans">${weaponPlanTags(id).map(([text, kind]) => chip(text, text, kind)).join('')}</p>`;
 const flag = (n, year) => `<p>${flagSVG(n, year)}${n}</p>`;
+// Sous le nom : infos à gauche, étiquettes à droite
+const about = (name, info, marks) => `<h2>${name}</h2><div class="about"><div>${info}</div><div class="marks">${marks}</div></div>`;
 
-const KINDS = { canon: 'Canon', mg: 'Mitrailleuse' };
+export const KINDS = { canon: 'Canon', mg: 'Mitrailleuse', pistol: 'Pistolet', bomb: 'Bombe' };
 // Les armes, rangées comme les véhicules : par nation puis par année, une carte par famille.
 const weaponEntries = () => {
   const groups = new Map();
@@ -35,8 +43,8 @@ const weaponEntries = () => {
   return [...groups.values()].map(group => {
     const [id, arm] = group[0], several = group.length > 1;
     const card = document.createElement('li');
-    card.innerHTML = `<a href="#armes/${id}"><img class="view" src="img/arme-${id}.svg" alt="" loading="lazy" decoding="async">`
-      + `<h2>${several ? arm.family : arm.name}</h2>${flag(arm.nation, arm.year)}<p>${arm.year}${several ? ` · ${group.length} versions` : ''}</p>${chips([KINDS[arm.kind]])}${weaponPlans(id)}</a>`;
+    card.innerHTML = `<a href="#armes/${id}"><img class="view" src="img/arme-${id}.webp" alt="" loading="lazy" decoding="async">`
+      + about(several ? arm.family : arm.name, `${flag(arm.nation, arm.year)}<p>${arm.year}${several ? ` · ${group.length} versions` : ''}</p>`, chips([KINDS[arm.kind]])) + weaponPlans(id) + `</a>`;
     const items = group.map(([, a]) => ({
       words: plain(`${a.family || ''} ${a.name} ${a.calibre || ''} ${KINDS[a.kind]} ${NATION_WORDS[a.nation]}`).split(/[^a-z0-9*]+/).filter(Boolean),
       nation: a.nation, year: a.year, tags: [KINDS[a.kind]]
@@ -50,14 +58,14 @@ const soldierEntries = () => {
   const soldiers = ORDER.flatMap(nation => uniformEras(nation).flatMap(({ from, to }, i) => ROLES.map(role => {
     const uniform = outfit(nation, i, role), years = to === Infinity ? `depuis ${from}` : `${from}–${to}`;
     const card = document.createElement('li');
-    card.innerHTML = `<a href="#soldat/${soldierId(nation, i, role)}"><img class="view" src="img/soldat-${soldierId(nation, i, role)}.svg" alt="" loading="lazy" decoding="async">`
-      + `<h2>${role}</h2>${flag(nation, from)}<p>${years}</p><p>${uniform.name}</p>${chips([role])}</a>`;
+    card.innerHTML = `<a href="#soldat/${soldierId(nation, i, role)}"><img class="view" src="img/soldat-${soldierId(nation, i, role)}.webp" alt="" loading="lazy" decoding="async">`
+      + about(role, `${flag(nation, from)}<p>${years}</p><p>${uniform.name}</p>`, chips([role])) + `</a>`;
     return { card, items: [{ words: plain(`${role} ${uniform.name} ${NATION_WORDS[nation]}`).split(/[^a-z0-9*]+/).filter(Boolean), nation, year: from, tags: [role] }] };
   })));
   // Les pièces d'artillerie (avec servants) montrent leur vignette de batterie et ont leur propre rôle « Artillerie »
   const weapons = weaponEntries().map(e => {
     const id = e.card.querySelector('a').getAttribute('href').slice('#armes/'.length), battery = USAGE[id]?.cat;
-    if (battery) e.card.querySelector('img').src = `img/arme-${id}-batterie.svg`;
+    if (battery) e.card.querySelector('img').src = `img/arme-${id}-batterie.webp`;
     return { ...e, items: e.items.map(i => ({ ...i, tags: battery ? ['Arme', 'Artillerie', ...i.tags] : ['Arme', ...i.tags] })) };
   });
   const key = e => [ORDER.indexOf(e.items[0].nation), e.items[0].year];
@@ -85,14 +93,22 @@ function catalogue(root, matches, entries, [noun, none, each]) {
     button.classList.add('picture');
     return button;
   };
-  const tags = unique(items.flatMap(i => i.tags)).sort((a, b) => typeRank(a) - typeRank(b)).map(t => picture(toggle(t), typeIcon(t)));
-  form.querySelector('.types').append(...tags);
-  // Au bout des types, pour les véhicules : une carte par famille (enfoncé) ou une par véhicule
+  const groups = typeGroups(unique(items.flatMap(i => i.tags)).filter(t => !STATUSES.includes(t))).map(([name, list]) => [name, list.map(t => picture(toggle(t), typeIcon(t)))]);
+  const tags = groups.flatMap(([, buttons]) => buttons);
+  // Un intitulé par groupe (chars, infanterie, armes) quand la liste en mêle plusieurs ; « Grouper par famille » reste avec les véhicules
+  const typesBox = form.querySelector('.types');
+  groups.forEach(([name, buttons]) => {
+    if (groups.length < 2) return typesBox.append(...buttons);
+    const set = Object.assign(document.createElement('span'), { className: 'set' });   // un groupe ne se coupe pas entre son nom et ses boutons
+    set.append(Object.assign(document.createElement('span'), { className: 'group', textContent: name }), ...buttons);
+    typesBox.append(set);
+  });
+  // Affichage, pas un filtre : une carte par famille (enfoncé) ou une par véhicule, à côté de « Réinitialiser »
   const grouping = entries.some(e => e.single) && picture(toggle('Grouper par famille'), typeIcon('Grouper par famille'));
   if (grouping) {
     grouping.classList.add('grouping');
     grouping.setAttribute('aria-pressed', 'true');
-    form.querySelector('.types').append(grouping);
+    form.querySelector('button[type=reset]').before(grouping);
   }
   // Nations et générations : en cocher plusieurs élargit la liste (l'une ou l'autre)
   const nationTags = ORDER.filter(n => items.some(i => i.nation === n))
@@ -100,6 +116,10 @@ function catalogue(root, matches, entries, [noun, none, each]) {
   form.querySelector('.nations').append(...nationTags);
   const eraTags = ERAS.map(([name]) => name).filter(name => items.some(i => i.era === name)).map(name => picture(toggle(name), typeIcon(name)));
   form.querySelector('.eras')?.append(...eraTags);
+  // Statut (véhicules) : de série, prototype construit, ou projet jamais réalisé
+  const statusBox = form.querySelector('.statuses');
+  const statusTags = statusBox ? STATUSES.filter(s => items.some(i => i.status === s)).map(toggle) : [];
+  statusBox?.append(...statusTags);
   const domainBox = form.querySelector('.domains');
   const domainTags = domainBox ? DOMAINS.map(([name, ready]) => {
     const b = toggle(name);
@@ -118,10 +138,10 @@ function catalogue(root, matches, entries, [noun, none, each]) {
     box.querySelector('legend').after(all);
     return all;
   };
-  const alls = [['.nations', nationTags], ['.domains', domainTags], ['.types', tags], ['.eras', eraTags]].map(([s, chips]) => everything(s, chips));
-  const [allNations, allDomains, allTypes, allEras] = alls;
+  const alls = [['.nations', nationTags], ['.domains', domainTags], ['.types', tags], ['.eras', eraTags], ['.statuses', statusTags]].map(([s, chips]) => everything(s, chips));
+  const [allNations, allDomains, allTypes, allEras, allStatuses] = alls;
   const excluding = all => all?.getAttribute('aria-pressed') === 'true';
-  const boxes = [['.nations', allNations, nationTags], ['.domains', allDomains, domainTags], ['.types', allTypes, tags], ['.eras', allEras, eraTags]].map(([s, all, chips]) => [form.querySelector(s), all, chips]);
+  const boxes = [['.nations', allNations, nationTags], ['.domains', allDomains, domainTags], ['.types', allTypes, tags], ['.eras', allEras, eraTags], ['.statuses', allStatuses, statusTags]].map(([s, all, chips]) => [form.querySelector(s), all, chips]);
   const keep = (all, chosen, value) => !chosen.length || chosen.includes(value) !== excluding(all);
   const pressed = list => list.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.value);
   const years = items.map(i => i.year).filter(Boolean);
@@ -136,23 +156,47 @@ function catalogue(root, matches, entries, [noun, none, each]) {
     filter();
   }, { root, rootMargin: '200px' });
 
+  // Sur mobile, les rangées de filtres sont repliées derrière ce bouton (masqué sur grand écran)
+  const panel = Object.assign(document.createElement('button'), { type: 'button', className: 'toggle-filters' });
+  panel.setAttribute('aria-expanded', 'false');
+  panel.onclick = () => panel.setAttribute('aria-expanded', form.classList.toggle('open'));
+  form.querySelector('button[type=reset]').before(panel);
+
+  // Filtres gardés au rafraîchissement (le temps de l’onglet)
+  const memory = `filtres:${root.id}`;
+  const buttons = () => [...form.querySelectorAll('fieldset button, button.grouping')];
+  const name = b => `${b.closest('fieldset')?.classList[0] || ''}:${b.value}`;
+  const save = () => sessionStorage.setItem(memory, JSON.stringify({ q: q.value, from: from.value, to: to.value, on: buttons().filter(b => b.getAttribute('aria-pressed') === 'true').map(name) }));
+  const saved = JSON.parse(sessionStorage.getItem(memory));
+  if (saved) {
+    q.value = saved.q; from.value = saved.from; to.value = saved.to;
+    for (const b of buttons()) b.setAttribute('aria-pressed', saved.on.includes(name(b)));
+  }
+
   function filter() {
+    const active = [...form.querySelectorAll('fieldset button[aria-pressed=true]:not(.all, .grouping)')].length;
+    panel.textContent = active ? `Filtres (${active})` : 'Filtres';
     let count = 0, total = 0;
     const hits = [], families = new Set();
     for (const [box, all, chips] of boxes) {
       box?.classList.toggle('excluding', excluding(all));   // filtres exclus : gris foncé, contour rouge
-      // le nom du bouton dit ce que font les filtres cliqués : « Tout », « Seulement : France », « Tout sauf : France »
+      // le nom du bouton dit ce que font les filtres cliqués : « Tout », « Seulement : France », « Tout sauf » (les exclus se voient en rouge)
       const names = pressed(chips).join(', ');
-      if (all) all.textContent = excluding(all) ? `Tout sauf${names ? ' : ' + names : '…'}` : names ? `Seulement : ${names}` : 'Tout';
+      if (all) all.textContent = excluding(all) ? 'Tout sauf' : names ? `Seulement : ${names}` : 'Tout';
     }
     const wantedDomains = pressed(domainTags);
-    const wanted = pressed(tags), wantedEras = pressed(eraTags), wantedNations = pressed(nationTags);
+    // Types des domaines non affichés : masqués, et relâchés pour ne pas filtrer sans être vus
+    const shownTypes = new Set(items.filter(i => keep(allDomains, wantedDomains, i.domain)).flatMap(i => i.tags));
+    for (const b of tags) { b.hidden = !shownTypes.has(b.value); if (b.hidden) b.setAttribute('aria-pressed', 'false'); }
+    for (const set of typesBox.querySelectorAll('.set')) set.hidden = [...set.querySelectorAll('button')].every(b => b.hidden);
+    const wanted = pressed(tags), wantedEras = pressed(eraTags), wantedNations = pressed(nationTags), wantedStatuses = pressed(statusTags);
     const flat = grouping && grouping.getAttribute('aria-pressed') === 'false';
     const pass = i => matches(i, q.value)
       && keep(allNations, wantedNations, i.nation)
       && keep(allDomains, wantedDomains, i.domain)
-      && (excluding(allTypes) ? !wanted.some(t => i.tags.includes(t)) : wanted.every(t => i.tags.includes(t)))
+      && (!wanted.length || wanted.some(t => i.tags.includes(t)) !== excluding(allTypes))   // plusieurs types = OU
       && keep(allEras, wantedEras, i.era)
+      && keep(allStatuses, wantedStatuses, i.status)
       && (!from.value || i.year >= +from.value)
       && (!to.value || i.year <= +to.value);
     // Vue groupée : une recherche ou un filtre qui ne vise qu'une partie d'une famille montre ces versions seules
@@ -173,6 +217,7 @@ function catalogue(root, matches, entries, [noun, none, each]) {
     const nounNow = onlyVehicles ? noun : 'fiche', nVehiclesNone = '';
     root.querySelector('.count').textContent = !count ? none
       : flat ? vehicles || nVehiclesNone : `${families.size} ${nounNow}${families.size > 1 ? 's' : ''}${vehicles ? ` · ${vehicles}` : ''}`;
+    save();
     // Réobserver relance le chargement si le bas est toujours visible.
     bottom.unobserve(more);
     if (count > limit) bottom.observe(more);
@@ -193,13 +238,13 @@ function catalogue(root, matches, entries, [noun, none, each]) {
   const restart = () => { limit = PAGE; filter(); };
   form.addEventListener('input', restart);
   form.addEventListener('submit', e => e.preventDefault());
-  form.addEventListener('reset', () => { [...tags, ...eraTags, ...nationTags, ...domainTags, ...alls].forEach(b => b?.setAttribute('aria-pressed', 'false')); grouping?.setAttribute('aria-pressed', 'true'); setTimeout(restart); }); // les champs sont vidés après l'événement
+  form.addEventListener('reset', () => { [...tags, ...statusTags, ...eraTags, ...nationTags, ...domainTags, ...alls].forEach(b => b?.setAttribute('aria-pressed', 'false')); grouping?.setAttribute('aria-pressed', 'true'); setTimeout(restart); }); // les champs sont vidés après l'événement
   filter();
   // Choix venu de l'accueil : un pays (ou tous) et un domaine
   return (country, domain) => {
     alls.forEach(b => b?.setAttribute('aria-pressed', 'false'));
     nationTags.forEach(b => b.setAttribute('aria-pressed', b.value === country));
-    [...domainTags, ...tags].forEach(b => b.setAttribute('aria-pressed', b.value === domain));
+    [...domainTags, ...tags, ...statusTags].forEach(b => b.setAttribute('aria-pressed', b.value === domain));
     restart();
   };
 }
@@ -229,12 +274,12 @@ export function initMenu(versions, matches) {
 
   function card(v, list, href, name, ...lines) {
     const li = document.createElement('li');
-    li.innerHTML = `<a href="${href}"><img class="view" src="img/${slug(v)}.svg" alt="" loading="lazy" decoding="async">`
-      + `<h2>${name}</h2>${flag(nation(v.m), INFO[v.m][1])}${lines.map(line => `<p>${line}</p>`).join('')}${eraChips(list)}${chips(types(list))}${plans(v)}</a>`;
+    li.innerHTML = `<a href="${href}"><img class="view" src="img/${slug(v)}.webp" alt="" loading="lazy" decoding="async">`
+      + about(name, `${flag(nation(v.m), INFO[v.m][1])}${lines.map(line => `<p>${line}</p>`).join('')}`, eraChips(list) + chips(types(list))) + plans(v) + `</a>`;
     return li;
   }
 
-  const item = w => ({ m: w.m, family: FAMILY[w.m] || w.m, base: base(w.m), words: w.words, nation: nation(w.m), era: era(w.m), domain: 'Blindé', year: INFO[w.m][1], tags: TYPES[w.m] });
+  const item = w => ({ m: w.m, family: FAMILY[w.m] || w.m, base: base(w.m), words: w.words, nation: nation(w.m), era: era(w.m), domain: TYPES[w.m].some(t => t === 'Avion de chasse' || t === 'Bombardier') ? 'Aérien' : 'Blindé', year: INFO[w.m][1], status: STATUSES.find(s => TYPES[w.m].includes(s)) || 'Série', tags: TYPES[w.m] });
   const grouped = shown.map((v, i) => {
     const count = families[i].length;
     return {
@@ -255,7 +300,7 @@ export function initMenu(versions, matches) {
   // Une ligne par version : fiche et image (un tiers), côtés alternés par la CSS.
   function row(v) {
     const li = document.createElement('li');
-    li.innerHTML = `<a class="picture" href="#${slug(v)}"><img src="img/${slug(v)}.svg" alt="${v.name} : voir en 3D" loading="lazy" decoding="async"></a>`
+    li.innerHTML = `<a class="picture" href="#${slug(v)}"><img src="img/${slug(v)}.webp" alt="${v.name} : voir en 3D" loading="lazy" decoding="async"></a>`
       + `<div><h2><a href="#${slug(v)}">${v.name}</a></h2>${eraChips([v])}<dl></dl></div>`;
     fillSheet(li.querySelector('dl'), v);
     return li;

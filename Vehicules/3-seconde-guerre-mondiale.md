@@ -486,3 +486,23 @@
 | ➕ | T-34 | Char moyen | Suède | [War Thunder](https://wiki.warthunder.com/unit/sw_t_34_1941) |
 | ➕ | T-50 | Char léger | Suède | [War Thunder](https://wiki.warthunder.com/unit/sw_t_50_fin) |
 | ➕ | Vickers Mk.E | Char léger | Suède | [War Thunder](https://wiki.warthunder.com/unit/sw_vickers_mk_e_37) |
+
+### ➕ Avions militaires · Divers · 0/6 · info 0 % · P4
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ➕ | Supermarine Spitfire | Avion | Royaume-Uni | [Wikipédia](https://en.wikipedia.org/wiki/Supermarine_Spitfire) |
+| ➕ | Messerschmitt Bf 109 | Avion | Allemagne | [Wikipédia](https://en.wikipedia.org/wiki/Messerschmitt_Bf_109) |
+| ➕ | North American P-51 Mustang | Avion | États-Unis | [Wikipédia](https://en.wikipedia.org/wiki/North_American_P-51_Mustang) |
+| ➕ | Ilyushin Il-2 | Avion | URSS | [Wikipédia](https://en.wikipedia.org/wiki/Ilyushin_Il-2) |
+| ➕ | Boeing B-17 Flying Fortress | Avion | États-Unis | [Wikipédia](https://en.wikipedia.org/wiki/Boeing_B-17_Flying_Fortress) |
+| ➕ | Avro Lancaster | Avion | Royaume-Uni | [Wikipédia](https://en.wikipedia.org/wiki/Avro_Lancaster) |
+
+### ➕ Navires militaires · Divers · 0/4 · info 0 % · P4
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ➕ | Cuirassé Bismarck | Navire | Allemagne | [Wikipédia](https://en.wikipedia.org/wiki/German_battleship_Bismarck) |
+| ➕ | USS Iowa (BB-61) | Navire | États-Unis | [Wikipédia](https://en.wikipedia.org/wiki/USS_Iowa_(BB-61)) |
+| ➕ | Sous-marin allemand Type VII | Navire | Allemagne | [Wikipédia](https://en.wikipedia.org/wiki/German_Type_VII_submarine) |
+| ➕ | Cuirassé Richelieu | Navire | France | [Wikipédia](https://en.wikipedia.org/wiki/French_battleship_Richelieu) |

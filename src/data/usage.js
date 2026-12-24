@@ -7,7 +7,8 @@ export const POSITIONS = {
   roues: 'Sur affût à roues, tireur à genoux',
   cart: 'Sur charrette à bras : arme, caisses et bidon sur le plateau, un homme à la flèche, un autre qui pousse',
   portage: 'En déplacement : arme, affût et caisses de munitions portés par trois hommes',
-  main: 'Portée, tirée à la hanche'
+  main: 'Portée, tirée à la hanche',
+  epaule: 'Épaulée, crosse fixée au talon (en carabine)'
 };
 // crew : positions où un servant alimente l'arme (caisse de munitions, bande ou chargeur)
 // Pièces d'artillerie : catégorie de l'affût (campagne, obusier, montagne, antichar, mortier, aa) et type de flèche (mono, split). Seulement les pièces qui ont réellement existé sur affût terrestre : pas d'image pour les canons de char, de casemate ou de marine sans version terrestre (bs75, tr75, tsar76, kw77, sixLong, sixShort, sa18, hps, vt37, nordenfelt57).
@@ -38,6 +39,7 @@ export const USAGE = {
   kspm14: { len: 95, modes: ['trepied'], water: true, crew: ['trepied'] },
   m1919: { len: 103, modes: ['trepied'], crew: ['trepied'] },
   maxim1910: { len: 107, modes: ['roues'], water: true, crew: ['roues'] },
+  luger1900: { len: 24, modes: ['main'] }, luger04: { len: 27, modes: ['main'] }, p08: { len: 22, modes: ['main'] }, lp08: { len: 32, modes: ['main'] }, lp08drum: { len: 32, modes: ['main'] }, lugercarbine: { len: 73, modes: ['epaule'] },
   h132: { len: 167, modes: ['trepied'], crew: ['trepied'] }
 };
 
