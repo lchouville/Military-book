@@ -45,11 +45,12 @@
 | ✅ | Mitrailleuse Degtiarev DT | Mitrailleuse | URSS | [fiche](#armes/dt) |
 | ✅ | Mitrailleuse Reibel MAC 31 | Mitrailleuse | France | [fiche](#armes/mac31) |
 
-### ✅ Canons de char · Divers · 1/1 · info 100 %
+### ✅ Canons de char · Divers · 2/2 · info 100 %
 
 | | Véhicule | Type | Pays | Info |
 |---|---|---|---|---|
 | ✅ | Canon de 37 mm Hotchkiss-PS | Canon | URSS | [fiche](#armes/hps) |
+| ✅ | Canon de char de 45 mm modèle 1932 (20-K) | Canon | URSS | [fiche](#armes/k20) |
 
 ### ✅ Pièces d’artillerie · Divers · 2/2 · info 100 %
 

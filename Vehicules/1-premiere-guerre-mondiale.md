@@ -241,6 +241,13 @@
 | ✅ | Garford-Putilov, version de l’armée | Automitrailleuse | Russie | [fiche](#famille/gar) |
 | ✅ | Garford-Putilov, version de la marine | Automitrailleuse | Russie | [fiche](#famille/gar) |
 
+### ✅ Jeffery-Poplavko · Russie · 2/2 · info 100 %
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ✅ | Jeffery-Poplavko | Automitrailleuse | Russie | [fiche](#famille/jep) |
+| ✅ | Jeffery-Poplavko « Tcharodeï » | Automitrailleuse, Prototype | Russie | [fiche](#famille/jep) |
+
 ### ➕ Russo-Balt · Russie · 0/2 · info 0 % · P4
 
 | | Véhicule | Type | Pays | Info |
@@ -284,7 +291,7 @@
 | ➕ | train blindé léger | Train blindé | Belgique | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
 | ➕ | train lourd anglo-belge | Train blindé | Belgique | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
 
-### Autres véhicules · 94
+### Autres véhicules · 93
 
 | | Véhicule | Type | Pays | Info |
 |---|---|---|---|---|
@@ -358,7 +365,6 @@
 | ➕ | Fiat-Omsky | Automitrailleuse | Russie | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
 | ➕ | Isotta-Fraschini-Mgebrov | Automitrailleuse | Russie | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
 | ➕ | Izorski-White | Automitrailleuse | Russie | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
-| ➕ | Jeffery-Poplavko | Automitrailleuse | Russie | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
 | ➕ | Renault-Mgebrov | Automitrailleuse | Russie | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
 | ➕ | White-Mgebrov | Automitrailleuse | Russie | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
 | ➕ | Zaamurets | Train blindé | Russie | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
@@ -383,7 +389,7 @@
 | ➕ | Piłsudski | Automitrailleuse | Pologne | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
 | ➕ | CFR 1915 et AB M1919 | Automitrailleuse | Roumanie | [liste WWI](https://en.wikipedia.org/wiki/List_of_combat_vehicles_of_World_War_I) |
 
-### ✅ Mitrailleuses · Divers · 13/13 · info 100 %
+### ✅ Mitrailleuses · Divers · 16/16 · info 100 %
 
 | | Véhicule | Type | Pays | Info |
 |---|---|---|---|---|
@@ -391,6 +397,7 @@
 | ✅ | Mitrailleuse Hotchkiss Mk I* (.303) | Mitrailleuse | Royaume-Uni | [fiche](#armes/hotchkiss303) |
 | ✅ | Mitrailleuse MG 08 | Mitrailleuse | Allemagne | [fiche](#armes/mg08) |
 | ✅ | Mitrailleuse Maxim PM M1910 | Mitrailleuse | Russie | [fiche](#armes/maxim1910) |
+| ✅ | Mitrailleuse Parabellum MG 14 | Mitrailleuse | Allemagne | [fiche](#armes/mg14) |
 | ✅ | Mitrailleuse Lewis | Mitrailleuse | Royaume-Uni | [fiche](#armes/lewis) |
 | ✅ | Mitrailleuse Vickers | Mitrailleuse | Royaume-Uni | [fiche](#armes/vickers) |
 | ✅ | Mitrailleuse Hotchkiss modèle 1914 | Mitrailleuse | France | [fiche](#armes/hotchkiss8) |
@@ -398,10 +405,12 @@
 | ✅ | Mitrailleuse Schwarzlose ksp m/14 | Mitrailleuse | Suède | [fiche](#armes/kspm14) |
 | ✅ | Mitrailleuse MG 08/15 | Mitrailleuse | Allemagne | [fiche](#armes/mg0815) |
 | ✅ | Mitrailleuse Fedorov jumelée de 6,5 mm | Mitrailleuse | Russie | [fiche](#armes/fedorov) |
+| ✅ | Mitrailleuse LMG 08/15 (aviation) | Mitrailleuse | Allemagne | [fiche](#armes/lmg0815) |
+| ✅ | Mitrailleuse Schwarzlose (aviation) | Mitrailleuse | Autriche-Hongrie | [fiche](#armes/schw16) |
 | ✅ | Mitrailleuse Marlin modèle 1917 | Mitrailleuse | États-Unis | [fiche](#armes/marlin) |
 | ✅ | Hotchkiss modèle 1914 de char (bande de 250) | Mitrailleuse | France | [fiche](#armes/hotchkiss8T) |
 
-### ✅ Canons de char · Divers · 9/9 · info 100 %
+### ✅ Canons de char · Divers · 10/10 · info 100 %
 
 | | Véhicule | Type | Pays | Info |
 |---|---|---|---|---|
@@ -412,6 +421,7 @@
 | ✅ | Canon de 75 mm Blockhaus Schneider | Canon | France | [fiche](#armes/bs75) |
 | ✅ | Canon de casemate de 7,7 cm (Sockel-Panzerwagengeschütz) | Canon | Allemagne | [fiche](#armes/kw77) |
 | ✅ | Canon de 37 mm SA 18 Puteaux | Canon | France | [fiche](#armes/sa18) |
+| ✅ | Canon de 105 mm court Schneider (char) | Canon | France | [fiche](#armes/sch105) |
 | ✅ | Canon de 37/40 Vickers-Terni | Canon | Italie | [fiche](#armes/vt37) |
 | ✅ | Canon de 6 livres 6 cwt (court) | Canon | Royaume-Uni | [fiche](#armes/sixShort) |
 
@@ -429,20 +439,74 @@
 | ✅ | Obusier de 220 mm Saint-Chamond modèle 1917 | Pièce d’artillerie | France | [fiche](#armes/ob220) |
 | ✅ | Canon de 194 mm GPF | Pièce d’artillerie | France | [fiche](#armes/gpf194) |
 
-### ➕ Avions militaires · Divers · 3/6 · info 0 % · P4
+### ✅ Mortiers de tranchée · Divers · 3/3 · info 100 %
 
 | | Véhicule | Type | Pays | Info |
 |---|---|---|---|---|
-| ✅ | Sopwith Camel | Avion | Royaume-Uni | [fiche](#camel) |
-| ✅ | SPAD S.XIII | Avion | France | [fiche](#spad13) |
-| ✅ | Fokker Dr.I | Avion | Allemagne | [Wikipédia](https://en.wikipedia.org/wiki/Fokker_Dr.I) · [fiche](#dr1) |
-| ✅ | Fokker D.VII | Avion | Allemagne | [Wikipédia](https://en.wikipedia.org/wiki/Fokker_D.VII) · [fiche](#d7) |
-| ✅ | Nieuport 17 | Avion | France | [Wikipédia](https://en.wikipedia.org/wiki/Nieuport_17) · [fiche](#n17) |
-| ✅ | Albatros D.III | Avion | Allemagne | [Wikipédia](https://en.wikipedia.org/wiki/Albatros_D.III) · [fiche](#d3) |
-| ✅ | Albatros D.III (Oeffag) | Avion | Autriche-Hongrie | [Wikipédia](https://de.wikipedia.org/wiki/Oeffag_D.III) · [fiche](#oe253) |
-| ✅ | Handley Page Type O | Avion | Royaume-Uni | [fiche](#hp400) |
-| ✅ | Gotha G.V | Avion | Allemagne | [fiche](#gotha5) |
-| ✅ | Caproni Ca.3 | Avion | Italie | [fiche](#ca33) |
+| ✅ | 7,58 cm leichter Minenwerfer | Mortier | Allemagne | [fiche](#armes/lemw) |
+| ✅ | Mortier de 58 mm T n°2 (crapouillot) | Mortier | France | [fiche](#armes/crapouillot) |
+| ✅ | Mortier Stokes de 3 pouces | Mortier | Royaume-Uni | [fiche](#armes/stokes3) |
+
+### ✅ Armes automatiques · Divers · 4/4 · info 100 %
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ✅ | Fusil-mitrailleur Chauchat (CSRG 1915) | Arme automatique | France | [fiche](#armes/chauchat) |
+| ✅ | Pistolet-mitrailleur MP 18 | Arme automatique | Allemagne | [fiche](#armes/mp18) |
+| ✅ | Fusil automatique Browning M1918 (BAR) | Arme automatique | États-Unis | [fiche](#armes/bar) |
+| ✅ | Fusil automatique RSC modèle 1917 | Arme automatique | France | [fiche](#armes/rsc1917) |
+
+### ✅ Fusils · Divers · 14/14 · info 100 %
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ✅ | Fusil Lebel modèle 1886 M93 | Fusil | France | [fiche](#armes/lebel) |
+| ✅ | Fusil Mosin-Nagant M1891 (infanterie) | Fusil | Russie | [fiche](#armes/mosin91) |
+| ✅ | Fusil Gewehr 98 | Fusil | Allemagne | [fiche](#armes/gewehr98) |
+| ✅ | Fusil Gewehr 88 | Fusil | Allemagne | [fiche](#armes/gewehr88) |
+| ✅ | Karabiner 98a (Kar 98AZ) | Fusil | Allemagne | [fiche](#armes/kar98a) |
+| ✅ | Gewehr 98 de tireur d’élite (à lunette) | Fusil | Allemagne | [fiche](#armes/g98scope) |
+| ✅ | Mauser Tankgewehr M1918 | Fusil | Allemagne | [fiche](#armes/tankgewehr) |
+| ✅ | Fusil M1903 Springfield | Fusil | États-Unis | [fiche](#armes/springfield03) |
+| ✅ | Fusil SMLE Mk III | Fusil | Royaume-Uni | [fiche](#armes/smle) |
+| ✅ | Fusil Berthier 1907/15 M16 | Fusil | France | [fiche](#armes/berthier) |
+| ✅ | Fusil Carcano M1891 | Fusil | Italie | [fiche](#armes/carcano) |
+| ✅ | Fusil Mannlicher M1895 | Fusil | Autriche-Hongrie | [fiche](#armes/m95) |
+| ✅ | Fusil Arisaka type 38 | Fusil | Japon | [fiche](#armes/arisaka) |
+| ✅ | Fusil M1917 Enfield | Fusil | États-Unis | [fiche](#armes/m1917) |
+
+### ✅ Pistolets · Divers · 17/17 · info 100 %
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ✅ | Mauser C96 (7,63 mm) | Pistolet | Allemagne | [fiche](#armes/c96) |
+| ✅ | Mauser C96 M1916 « 9 rouge » | Pistolet | Allemagne | [fiche](#armes/c96red9) |
+| ✅ | Carabine Mauser C96 | Pistolet | Allemagne | [fiche](#armes/c96carbine) |
+| ✅ | Mauser M712 « Schnellfeuer » | Pistolet | Allemagne | [fiche](#armes/m712) |
+| ✅ | Revolver modèle 1892 | Pistolet | France | [fiche](#armes/mas1892) |
+| ✅ | Revolver Nagant M1895 | Pistolet | Russie | [fiche](#armes/nagant1895) |
+| ✅ | Pistole 1900 (Luger suisse) | Pistolet | Allemagne | [fiche](#armes/luger1900) |
+| ✅ | Pistole 04 (Marine) | Pistolet | Allemagne | [fiche](#armes/luger04) |
+| ✅ | Pistole 08 (P08) | Pistolet | Allemagne | [fiche](#armes/p08) |
+| ✅ | Lange Pistole 08 (Luger d’artillerie) | Pistolet | Allemagne | [fiche](#armes/lp08) |
+| ✅ | Lange Pistole 08 à tambour de 32 cartouches | Pistolet | Allemagne | [fiche](#armes/lp08drum) |
+| ✅ | Luger Karabiner (carabine à crosse d’épaule) | Pistolet | Allemagne | [fiche](#armes/lugercarbine) |
+| ✅ | Revolver Webley Mk VI | Pistolet | Royaume-Uni | [fiche](#armes/webleyMk6) |
+| ✅ | Pistolet Colt M1911 | Pistolet | États-Unis | [fiche](#armes/m1911) |
+| ✅ | Pistolet FN Browning 1910 | Pistolet | Belgique | [fiche](#armes/fn1910) |
+| ✅ | Pistolet Steyr M1912 | Pistolet | Autriche-Hongrie | [fiche](#armes/steyr1912) |
+| ✅ | Pistolet Ruby | Pistolet | France | [fiche](#armes/ruby) |
+
+### ➕ Avions militaires · Divers · 0/6 · info 0 % · P4
+
+| | Véhicule | Type | Pays | Info |
+|---|---|---|---|---|
+| ➕ | Sopwith Camel | Avion | Royaume-Uni | [Wikipédia](https://en.wikipedia.org/wiki/Sopwith_Camel) |
+| ➕ | SPAD S.XIII | Avion | France | [Wikipédia](https://en.wikipedia.org/wiki/SPAD_S.XIII) |
+| ➕ | Fokker Dr.I | Avion | Allemagne | [Wikipédia](https://en.wikipedia.org/wiki/Fokker_Dr.I) |
+| ➕ | Handley Page Type O | Avion | Royaume-Uni | [Wikipédia](https://en.wikipedia.org/wiki/Handley_Page_Type_O) |
+| ➕ | Gotha G.V | Avion | Allemagne | [Wikipédia](https://en.wikipedia.org/wiki/Gotha_G.V) |
+| ➕ | Caproni Ca.3 | Avion | Italie | [Wikipédia](https://en.wikipedia.org/wiki/Caproni_Ca.3) |
 
 ### ➕ Navires militaires · Divers · 0/3 · info 0 % · P4
 

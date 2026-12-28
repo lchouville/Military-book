@@ -82,6 +82,8 @@ side([[72,215],[1020,215],[1020,300],[940,385],[220,385],[150,300]],-133,133,HUL
 part(0,310,0);
 const circle=(r,n,f)=>Array.from({length:n},(_,i)=>{const a=i/n*2*Math.PI;return f(r*Math.cos(a),r*Math.sin(a))});
 solid(circle(151,32,(u,v)=>P(522+u,35,v)),circle(151,32,(u,v)=>P(522+u,17,v)),HULL);
+part(0,315,0);
+for(let i=0;i<32;i++){const q=(r,j)=>[522+r*Math.cos(j*Math.PI/16),r*Math.sin(j*Math.PI/16)],p=[q(151,i),q(151,i+1),q(143,i+1),q(143,i)];solid(p.map(([x,z])=>P(x,15,z)),p.map(([x,z])=>P(x,17,z)),HULL2)}   // joint de la plaque du toit
 // Chenilles
 const track=[[80,292],[96,265],[132,252],[940,271],[970,295],[985,328],[976,355],[940,388],[850,421],[700,442],[550,453],[420,450],[300,436],[200,408],[135,370],[95,325]];
 for(const s of [-1,1]){
@@ -90,21 +92,30 @@ for(const s of [-1,1]){
   part(0,-15,s*115);
   box(260,850,285,360,Math.min(s*133,s*165),Math.max(s*133,s*165),HULL2);
 }
+const flank=x=>x<165?133:x<325?133+(x-165)*54/160:x<745?187:x<910?187-(x-745)*54/165:133;   // demi-largeur de la superstructure
+for(const s of [-1,1]){
+  part(0,20,s*140);for(const x of [236,345,455,565,675,800,905])solid([[x,-1],[x+9,-1],[x+9,3],[x,3]].map(([u,d])=>P(u,38,s*(flank(u)+d))),[[x,-1],[x+9,-1],[x+9,3],[x,3]].map(([u,d])=>P(u,212,s*(flank(u)+d))),HULL2);
+  part(-200,-40,s*150);solid(circle(22,14,(u,v)=>P(230,135+v,s*(192+u*.8))),circle(22,14,(u,v)=>P(256,135+v,s*(192+u*.8))),FRAME);
+  box(240,250,131,139,Math.min(s*150,s*180),Math.max(s*150,s*180),HULL2);   // patte du phare
+  part(0,160,s*60);box(830,995,31,35,Math.min(s*20,s*112),Math.max(s*20,s*112),HULL2);
+  for(let x=842;x<990;x+=18)box(x,x+7,28,32,Math.min(s*26,s*106),Math.max(s*26,s*106),FRAME);
+}
+part(260,0,0);solid(circle(28,14,(u,v)=>P(1046+u,80,v)),circle(28,14,(u,v)=>P(1046+u,205,v)),FRAME);
 // Train arrière : plateau, bras, essieu, roues
 part(160,70,0);
 box(1028,1215,226,266,-150,150,HULL2);
 for(const s of [-1,1]){
   part(230,-40,s*50);
-  side([[990,250],[1008,238],[1350,290],[1340,312]],s*100,s*122,WOOD);
+  side([[990,250],[1008,238],[1350,330],[1340,352]],s*100,s*122,WOOD);
   part(230,60,s*50);
-  side([[1020,125],[1038,115],[1345,292],[1330,305]],s*70,s*86,WOOD);
+  side([[1020,125],[1038,115],[1345,332],[1330,345]],s*70,s*86,WOOD);
   part(390,0,s*130);
-  solid(circle(116,28,(u,v)=>P(1340+u,297+v,s*162)),circle(116,28,(u,v)=>P(1340+u,297+v,s*212)),BELT,{cap:WOOD});
+  solid(circle(116,28,(u,v)=>P(1340+u,337+v,s*162)),circle(116,28,(u,v)=>P(1340+u,337+v,s*212)),BELT,{cap:WOOD});
   part(390,0,s*220);
-  solid(circle(24,12,(u,v)=>P(1340+u,297+v,s*212)),circle(24,12,(u,v)=>P(1340+u,297+v,s*228)),BELT);
+  solid(circle(24,12,(u,v)=>P(1340+u,337+v,s*212)),circle(24,12,(u,v)=>P(1340+u,337+v,s*228)),BELT);
 }
 part(390,0,0);
-box(1326,1354,283,311,-162,162,BELT);
+box(1326,1354,323,351,-162,162,BELT);
 
 // ---- Série des Mark : base relevée sur le plan du Mark V, puis variantes ----
 const willie=faces.splice(0);
@@ -136,6 +147,7 @@ const SHAPES={
   raf112:[[0,.15,.6],[.15,.65,1],[.65,1,.4]],
   raf1650:[[0,.2,.8],[.2,.7,1],[.7,1,.35]],
   mg0815:[[.1,.18,1],[.18,.72,.85],[.72,.78,1],[.78,1,.35]],
+  lmg0815:[[.1,.18,1],[.18,.72,.85],[.72,.78,1],[.78,1,.35]],
   marlin:[[.1,.72,.45],[.72,1,.62]],
   m1919:[[.1,.72,.8],[.72,.78,1],[.78,1,.4]],
   schw16:[[0,.06,1],[.06,.6,.4],[.6,1,1]],
@@ -157,6 +169,7 @@ const SHAPES={
   hps:[[0,.35,1.2],[.35,.9,.85],[.9,1,1]],
   fedorov:[[.1,.65,.55],[.65,1,.32]],
   dt:[[.1,.62,.55],[.62,.7,.8],[.7,.94,.4],[.94,1,.7]],
+  k20:[[0,.3,1.25],[.3,.92,.8],[.92,1,.9]],
   c76:[[0,.45,1.2],[.45,.88,.9],[.88,1,1.3]],
   tr75:[[0,.5,1.15],[.5,1,.8]],
   c75:[[0,.55,1.1],[.55,.96,.7],[.96,1,.85]],
@@ -203,12 +216,23 @@ function weapon(id,base,dir,L,R){
 // Arme entière entre sa bouche et son point le plus en arrière (repère du modèle, plan vertical)
 // anchor : point où poser l'axe des tourillons dessinés (la pièce entière est décalée jusqu'à lui)
 // behind : n'ajoute que les éléments situés derrière cette abscisse (cm depuis la bouche) : la partie que l'arme déjà en place ne montre pas
+const NOBORE=/^(ammo-|stokes3|lemw|crapouillot|cooper20|raf112|raf1650|bomb25)/;
+// [x, rayon, y, z] de chaque bouche : les tubes les plus en avant sur l’axe du tir ; à défaut (canon caché dans la culasse d’un pistolet), la tranche avant
+function bores(id,parts){
+  if(NOBORE.test(id))return[];
+  const tubes=parts.flatMap(([kind,a,b,c,y,z])=>kind==='t'?[[a,c,y,z]]:kind==='c'?[[a,c[0],y,z]]:kind==='s'&&a[1]===b[1]&&a[2]===b[2]?[[Math.min(a[0],b[0]),c,a[1],a[2]]]:[])
+    .filter(([,r,y])=>Math.abs(y)<r*.8);
+  const front=Math.min(...tubes.map(p=>p[0]),...parts.filter(p=>p[0]==='p'&&p[1].some(q=>q[1]>0)&&p[1].some(q=>q[1]<0)).map(p=>Math.min(...p[1].map(q=>q[0]))));
+  const mouths=new Map();   // une bouche par axe (deux pour les armes jumelées)
+  for(const [x,r,y,z] of tubes)if(x<=front+.6&&(!mouths.has(z)||x<mouths.get(z)[0]))mouths.set(z,[x,Math.min(r*.6,r<2?.55:r),y,z]);
+  return mouths.size?[...mouths.values()]:[[front,.45,0,0]];
+}
 let NOBELT=false;   // vrai dans les scènes avec tireurs : elles dessinent leur propre bande
 function fullWeapon(id,muzzle,rear,pivot,anchor,behind){
-  const from=faces.length,seq=++armSeq,parts=ARMS3D[id],ends=parts.flatMap(([kind,a,b])=>kind==='t'||kind==='c'?[b]:kind==='s'?[a[0],b[0]]:a.map(q=>q[0]));
+  const from=faces.length,seq=++armSeq,parts=ARMS3D[id],ends=parts.flatMap(([kind,a,b])=>kind==='t'||kind==='c'||kind==='h'?[b]:kind==='s'?[a[0],b[0]]:a.map(q=>q[0]));
   const d=sub(rear,muzzle),l=Math.hypot(...d),k=l/Math.max(...ends),u=d.map(v=>v/l),vv=sub([0,1,0],u.map(n=>n*u[1])),v=vv.map(n=>n/(Math.hypot(...vv)||1)),w=u[0]>1e-6?cross(u,v):cross(v,u); // côté : +z pour toute arme dans un plan vertical x-y, comme avant
   const at=(x,y,z)=>muzzle.map((m,i)=>m+k*(x*u[i]+y*v[i]+z*w[i]));
-  const COL={steel:GUN,dark:BELT,wood:WOOD,brass:[176,142,70]};
+  const COL={steel:GUN,dark:BELT,wood:WOOD,brass:[176,142,70],red:[150,44,38],green:[74,118,66],blue:[58,86,156],black:[34,34,38],olive:[108,110,72],yellow:[196,164,58],bag:[188,170,128]};
   for(let [kind,a,b,c,y,z,m] of parts){
     if(NOBELT&&z==='belt')continue;
     if(behind!==undefined){
@@ -216,10 +240,13 @@ function fullWeapon(id,muzzle,rear,pivot,anchor,behind){
       if(kind==='t'){if(b<=behind)continue;a=Math.max(a,behind)}else if(mid<behind)continue;
     }
     if(kind==='c'){const ring=(x,r)=>circle(r,8,(p,q)=>at(x,y+p,z+q));solid(ring(a,c[0]),ring(b,c[1]),COL[m])}   // tronc de cône, rayons [c0, c1]
+    else if(kind==='h')for(let i=0;i<8;i++){const wall=(x,r)=>[[r,i],[r,i+1],[r*.8,i+1],[r*.8,i]].map(([q,j])=>at(x,y+q*Math.cos(j*Math.PI/4),z+q*Math.sin(j*Math.PI/4)));solid(wall(a,c[0]),wall(b,c[1]),COL[m])}   // tube creux (bouche d’une douille)
     else if(kind==='t')rod(at(a,y,z),at(b,y,z),c*k,COL[m]);
     else if(kind==='s')rod(at(...a),at(...b),c*k,COL[c===undefined?'steel':y]);
     else solid(a.map(([x,h])=>at(x,h,c-b)),a.map(([x,h])=>at(x,h,c+b)),COL[y]);
   }
+  // Bouches à feu : un disque noir sur la tranche avant de chaque canon (mortiers : dessiné avec leur tube incliné)
+  if(behind===undefined)for(const [x,r,y,z] of bores(id,parts)){const ring=u=>circle(r,8,(p,q)=>at(u,y+p,z+q));solid(ring(x-.12),ring(x+.02),COL.black)}
   for(const f of faces.slice(from)){f.arm=true;f.armId=id;f.armSeq=seq;f.armDir=d.map(v=>-v)}
   // Pivot : l'axe des tourillons dessinés ; sans tourillons (mitrailleuse), à 40 % de la longueur depuis la bouche
   const tr=parts.find(([kind,a,b])=>kind==='s'&&a[0]===b[0]&&a[1]===b[1]&&a[2]===-b[2]);
@@ -263,7 +290,7 @@ function buildMark(m,male){
       part(0,0,s*560);gun(555,225,s*355,2,s*80);gun(745,225,s*355,2,s*80);
     }else{
       part(0,0,s*290);
-      box(458,830,296,415,s*252,s*257,HULL2);                    // porte sous le sponson
+      box(458,830,296,415,s*244,s*250,HULL2);                    // porte sous le sponson
       part(0,0,s*390);
       sponson([[470,252],[825,252],[825,275],[790,305],[505,305],[470,275]],135,292);
       part(-170,0,s*390);gun(470,213,s*278,0,-75);
@@ -284,6 +311,12 @@ function buildMark(m,male){
     }
   }
   if(m==='mk1'){part(450,0,0);box(1672,1698,374,398,-78,78,BELT)}
+  if(!four&&!v){
+    part(260,0,0);box(1294,1300,272,392,-60,60,HULL2);for(const y of [296,340])box(1299,1303,y,y+8,-44,44,BELT);
+    if(male)for(const s of [-1,1]){part(150,0,s*430);                                      // porte sur le pan coupé arrière du sponson
+      const q=[.18,.82].map(t=>[850-75*t,300+72*t]),o=([x,z],d)=>[x+.69*d,z+.72*d],door=[o(q[0],-2),o(q[0],5),o(q[1],5),o(q[1],-2)];
+      solid(door.map(([x,z])=>P(x,185,s*z)),door.map(([x,z])=>P(x,385,s*z)),HULL2)}
+  }
   part(0,0,0);
   side(prof([[240,135],[430,100],[900,100],[1180,185],[1295,260],[1295,400],[1180,455],[450,455],[240,330]]),-w,w,HULL2);
   if(two){                                                       // une seule cabine, moteur reculé
@@ -333,8 +366,8 @@ function buildFT(m){
   const sec=[[43,23,218,228],[105,45,193,277],[168,62,168,277],[183,66,123,277],[205,70,123,277],[465,70,123,277],[515,68,141,277],[590,27,162,262]];
   const ring=([x,w,t,b])=>[C(x,t,-w),C(x,t,w),C(x,b,w),C(x,b,-w)];
   const us=m.startsWith('m17'),bs=m==='ft75c',tsf=m==='ftTSF'||m==='m17tsf';
-  if(m==='m17a1')sec.splice(-2,2,[545,68,123,277],[595,68,141,277],[670,27,162,262]); // A1 : caisse allongée
-  const tail=m==='m17a1'?80:0;
+  if(m==='m17a1')sec.splice(-2,2,[507,68,123,277],[557,68,141,277],[632,27,162,262]); // A1 : caisse allongée
+  const tail=m==='m17a1'?42:0;
   part(0,0,0);
   for(let i=0;i<sec.length-1;i++)solid(ring(sec[i]),ring(sec[i+1]),i<2?HULL2:HULL,{noA:i>0,noB:i<sec.length-2});
   // Capot moteur en crête (la casemate du 75 BS le remplace)
@@ -376,7 +409,9 @@ function buildFT(m){
   part(330,0,0);
   prof([[699,180],[708,174],[712,180],[703,188]],-40,40,BELT);
   prof([[645,222],[653,217],[657,223],[649,228]],-21,21,BELT);
-  if(tail)for(const f of faces.slice(tailFrom)){f.pts=f.pts.map(([x,y,z])=>[x+tail*FTK,y,z]);f.d=dot(f.n,f.pts[0])}
+  if(us){for(const f of faces.slice(tailFrom)){f.pts=f.pts.map(([x,y,z])=>[x+tail*FTK,y,z*1.6]);f.d=dot(f.n,f.pts[0])}
+    part(330,0,0);for(const [y0,y1] of [[158,169],[256,268]])prof([[586+tail,y0],[598+tail,y0],[598+tail,y1],[586+tail,y1]],-44,44,HULL2);   // traverses qui portent la queue élargie
+    part(0,240,0);for(const s of [-1,1])for(const x of [186,330])prof([[x,112],[x+6,112],[x+6,124],[x,124]],s*68,s*76,BELT)}
 
   const gunType=m.endsWith('c')?'canon':m==='ftR'||m.endsWith('m')||m==='m17a1'||m==='ft31'?'mg':null;
   const gx=x=>x*FTK,gy=y=>580-(335-y)*FTK;
@@ -402,15 +437,19 @@ function buildFT(m){
     part(0,560,0);lathe(268,12,27,24,20,20,HULL2);
     part(-280,340,0);drum(176,200,88,-18,23,HULL2);
     part(-420,340,0);drum(132,182,66,-18,7,GUN);
-    weapon(ARMS.canon,P(gx(178),gy(90),-18*FTK),[-1,0,0],gx(50),19);turn(q2,'Tourelle',C(247,0,0),[-180,180],'logique');
+    weapon(ARMS.canon,P(gx(178),gy(90),-18*FTK),[-1,0,0],gx(50),19);
+    part(300,340,0);prof([[307,40],[312,40],[318,105],[313,105]],-36,36,HULL2);   // panneau arrière encadré
+    turn(q2,'Tourelle',C(247,0,0),[-180,180],'logique');
   }else if(tsf){
     const block=(x0,x1,y0,y1,z0,z1)=>{const q=[[x0,z0],[x0,z1],[x1,z1],[x1,z0]];solid(q.map(([x,z])=>C(x,y0,z)),q.map(([x,z])=>C(x,y1,z)),HULL)};
     const round=(r,y0,y1,col)=>solid(circle(r,16,(u,v)=>C(300+u,y0,42+v)),circle(r*.86,16,(u,v)=>C(300+u,y1,42+v)),col);
     part(0,340,0);block(188,356,123,60,-92,92);
     part(0,560,0);block(249,356,60,8,-8,92);round(38,8,-4,HULL);round(32,-4,-12,HULL2);
     prof([[340,8],[345,8],[345,-40],[340,-40]],39,45,BELT);
+    prof([[249,57],[341,57],[341,61],[249,61]],-80,-16,HULL2);
+    for(const s of [-1,1]){prof([[355,14],[359,14],[359,115],[355,115]],42+s*2,42+s*40,HULL2);for(const y of [28,96])prof([[358,y],[362,y],[362,y+6],[358,y+6]],42+s*36,42+s*44,BELT)}
   }else{
-    const round=m==='ftR',girod=m[2]==='G'||m==='ft31',n=round?20:girod?24:8,R=round?75:girod?76:80;
+    const round=m==='ftR'||m==='ft31',girod=m[2]==='G',n=round?20:girod?24:8,R=round?75:girod?76:80;
     part(0,230,0);lathe(258,24,123,76,118,76,HULL2);
     part(0,340,0);
     const cast=faces.length,t0=cast;
@@ -427,6 +466,9 @@ function buildFT(m){
     turn(c0,'Coupole',C(277,0,0),[-180,180],'logique');
     // Masque et armement
     const front=girod?186:182;
+    // Porte arrière à deux battants (vues arrière des plans)
+    part(300,340,0);
+    if(!us)for(const s of [-1,1]){const xa=girod?324:318,xb=girod?336:331,xr=y=>xa+(xb-xa)*(y-74)/40;prof([[xa-3,74],[xa+4,74],[xb+4,114],[xb-3,114]],s*2,s*26,HULL2);for(const y of [80,104])prof([[xr(y)+3,y],[xr(y)+7,y],[xr(y+5)+7,y+5],[xr(y+5)+3,y+5]],s*24,s*30,BELT)}
     part(-280,340,0);
     if(us){prof([[front-4,113],[front+10,68],[front+30,68],[front+30,113]],-27,27,HULL2);drum(front-12,front,92,0,24,HULL2)}
     else prof([[front-4,113],[front+10,68],[front+30,68],[front+30,113]],-31,31,HULL2);
@@ -434,6 +476,7 @@ function buildFT(m){
     const muzzle=us?front-8:front+4;
     if(gunType==='canon')cannon(gx(muzzle),gy(92),0,140);
     else if(gunType)gun(gx(muzzle),gy(92),0,0,-140);
+    if(m==='ft31')drum(front-34,front,92,0,9,GUN);
     const turretEnd=()=>turn(t0,'Tourelle',C(258,0,0),[-180,180],m[0]==='f'?'historique':'logique');
     if(m!=='ftProj')turretEnd();
     if(m==='ftProj'){
@@ -610,7 +653,7 @@ function planFCM(late){
   turn(r,'Tourelle',k.at(507,0,0),[-180,180],'logique');
   // Mitrailleuse de caisse, rotule basse à l'avant gauche ; phares
   part(-320,0,120);seg([266,405,32],[252,405,32],18,HULL2);gunTo([258,405,32],[215,405,32],4);
-  for(const z of [-72,72]){part(-200,0,z*2);seg([264,405,z],[246,405,z],14,HULL2)}
+  for(const z of [-72,72]){part(-200,0,z*2);seg([264,405,z],[246,405,z],19,BELT);seg([246,405,z],[242,405,z],13,METAL)}
   return faces.splice(0);
 }
 
@@ -625,13 +668,24 @@ function planA7(female){
   part(0,450,0);
   k.slab(k.rect(222,295,64),42,k.rect(231,286,55),6,HULL);
   k.slab(k.rect(240,278,34),6,k.rect(244,274,30),2,HULL2);
+  part(0,520,0);
+  for(const s of [-1,1])for(const [x0,d] of [[231,-1],[286,1]]){const x=y=>x0+d*9*(y-6)/36+d*1.5;
+    solid([[14,16],[34,16],[34,31],[14,31]].map(([z,y])=>k.at(x(y)-d*3,y,s*z)),[[14,16],[34,16],[34,31],[14,31]].map(([z,y])=>k.at(x(y),y,s*z)),HULL2)}
+  for(const s of [-1,1]){
+    part(-280,180,0);k.prof([[46,150],[54,130],[60,150]],s*27,s*32,BELT);k.prof([[48,82],[55,82],[55,104],[48,104]],s*17,s*31,HULL2);
+    part(280,180,0);k.prof([[460,150],[466,130],[474,150]],s*27,s*32,BELT);
+  }
+  part(280,120,0);solid(circle(10,14,(u,v)=>k.at(468,136+v*.7,u)),circle(10,14,(u,v)=>k.at(475,136+v*.7,u)),HULL2);
   // Le plan ne montre, à chaque sabord, que le court tronçon de MG 08 qui dépasse de la casemate (le reste —
   // culasse, poignées — est à l'intérieur) : la longueur du segment donné à gunTo reste celle, visible, du plan.
   for(const s of [-1,1]){
     part(0,120,s*300);
     for(const x of [168,343])k.gunTo([x,82,s*78],[x,82,s*107],3.6);
     part(330,120,s*110);k.gunTo([462,97,s*37],[488,97,s*37],3.6);
-    part(0,330,s*120);k.seg([226,152,s*93],[272,124,s*86],2.4,BELT);
+    const plate=(pts,col,a=-2,b=1.2)=>solid(pts.map(([x,y])=>k.at(x,y,s*(w(y)+a))),pts.map(([x,y])=>k.at(x,y,s*(w(y)+b))),col);
+    const box2=(x0,x1,y0,y1,col,b)=>plate([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],col,-2,b+2.6);   // assez saillant pour passer devant la tôle
+    if(female)plate([[70,166],[452,166],[428,186],[402,191],[130,191],[92,184]],HULL);     // jupe basse de l'A7V femelle
+    part(0,330,s*120);if(!female)k.seg([226,152,s*93],[272,124,s*86],2.4,BELT);
   }
   part(-300,180,0);
   if(female)for(const s of [-1,1])k.gunTo([54,92,s*24],[20,92,s*30],3.6);
@@ -650,6 +704,13 @@ function planMk8(){
   part(0,300,0);
   k.slab(k.rect(97,157,32),40,k.rect(104,150,27),8,HULL);
   part(300,0,0);k.prof([[298,85],[320,85],[320,112],[298,112]],-31,31,HULL);
+  part(0,600,0);k.prof([[108,8],[109,-7],[123,-7],[124,8]],-10,10,HULL);
+  part(-150,200,0);k.prof([[66,47],[68,28],[99,28],[99,47]],-19,19,HULL);
+  for(const s of [-1,1]){
+    part(150,200,s*40);k.seg([190,37,s*24],[285,66,s*24],3,BELT);
+    part(0,0,s*700);const c=[[28,48],[60,74],[110,100],[160,108],[210,100],[255,78],[285,56]];
+    c.slice(1).forEach((b,i)=>k.seg([...c[i],s*56.5],[...b,s*56.5],1.4,BELT));
+  }
   for(const s of [-1,1]){
     part(0,0,s*480);
     const plan=[[68,55],[79,76],[86,90],[117,90],[126,84],[128,55]].map(([x,z])=>[x,s*z]);
@@ -710,11 +771,12 @@ function planKW(){
     part(-300,0,s*620);k.gunTo([F(350),57,s*75],[F(382),57,s*101],3.4,true);
     part(300,0,s*620);k.gunTo([F(246),57,s*80],[F(210),57,s*108],3.4,true);
   }
+  part(0,160,0);k.prof([[12,42],[19,23],[32,12],[410,12],[424,23],[431,53],[405,32],[34,32],[20,42]].map(([x,y])=>[F(x),y]),-54,54,HULL);   // toit et tôles d’extrémité pleine largeur
   part(0,330,0);
   for(const z of [-10,10]){k.seg([F(146),14,z],[F(178),14,z],6,BELT);k.seg([F(178),14,z],[F(210),14,z],5,HULL2)}
-  k.slab(k.rect(F(357),F(331),14),22,k.rect(F(357),F(331),14),4,HULL);
+  k.lathe(F(344),12,22,14,4,13,HULL);
   k.lathe(F(298),12,22,11,11,9,HULL2);
-  part(-330,150,0);k.gunTo([15,44,16],[-4,44,16],1.7);                      // nez
+  part(-330,150,0);k.gunTo([10,44,16],[-4,44,16],1.7);                      // nez
   for(const d of [-1,1]){
     part(-200,150,d*300);k.gunTo([50,44,d*52],[50,44,d*71],1.7);              // flancs avant
     part(-200,150,d*680);k.gunTo([120,44,d*103],[110,44,d*118],1.7);          // pointe des sponsons
@@ -724,19 +786,38 @@ function planKW(){
 }
 
 // LK II : capot moteur à l'avant, casemate et tourelle à l'arrière
-function planLK(){
+// sw : Strv m/21 (21), son n° 5 à canon de 37 mm (37) ou m/21-29 (29), LK II assemblé en Suède ; formes propres relevées sur photos, positions estimées
+function planLK(sw){
   const k=LK();
   tracksOf(k,[[237,160],[242,148],[252,142],[610,172],[617,185],[616,194],[600,210],[570,226],[350,227],[310,217],[250,180],[239,170]],55,77,200);
   part(0,0,0);k.prof([[262,138],[600,168],[612,192],[570,215],[350,215],[262,170]],-47,47,HULL2);
-  part(-220,200,0);k.prof([[243,112],[432,104],[434,150],[262,139]],-46,46,HULL);
+  part(-220,200,0);
+  if(sw){ // capot à pans des Strv : bande centrale plate, deux pans inclinés, face avant hexagonale (photos)
+    k.loft([[243,46,22,112,124],[432,46,22,104,116]],HULL);
+    k.loft([[243,46,46,124,126],[262,46,46,123.2,139],[432,46,46,116,150]],HULL);
+    const on=(x,f,s)=>{const u=(x-243)/189,t=112-8*u,m=124-8*u;return[x,t+(m-t)*f-1.2,s*(22+24*f)]};
+    for(const s of [-1,1]){ // trappe moteur de chaque pan, et trois lames de persienne
+      const p=[[300,.12],[386,.12],[386,.92],[300,.92]].map(([x,f])=>on(x,f,s));
+      p.forEach((a,i)=>k.seg(a,p[(i+1)%4],1.4,HULL2));
+      for(const y of [126,134,142])k.prof([[390,y],[438,y],[438,y+4],[390,y+4]],s*45,s*50,HULL2);
+    }
+  }else k.prof([[243,112],[432,104],[434,150],[262,139]],-46,46,HULL);
   part(0,230,0);
   const m=(x,w,t,b)=>[x,w,w,t,b];
   k.loft([m(432,42,106,166),m(442,50,79,167),m(468,60,77,170),m(568,60,77,177),m(590,57,100,180),m(622,48,170,182)],HULL);
   const r1=faces.length;part(0,470,0);
   k.lathe(522,10,77,45,50,44,HULL);k.lathe(522,10,50,44,43,40,HULL2);
   k.lathe(540,12,43,26,32,25,HULL);
-  part(-300,470,0);k.gunTo([481,64,0],[447,64,0],4);turn(r1,'Tourelle',k.at(522,0,0),[-180,180],'logique');
-  part(330,0,0);k.prof([[612,166],[663,174],[663,178],[606,186]],-9,9,BELT);
+  if(sw){ // boîte à face plate à l’avant de la tourelle, puis manchon rond
+    k.prof([[465,51],[484,51],[484,76],[465,76]],-17,17,HULL);
+    k.seg([466,64,0],[453,64,0],10,HULL);
+    if(sw!==29)k.lathe(573,8,78,8,50,8,HULL2);   // réservoir d’acétylène de l’éclairage, à l’arrière de la tourelle
+  }
+  part(-300,470,0);if(sw===37)k.gunTo([465,64,0],[436,64,0],4,true);else if(sw)k.gunTo([467,64,0],[436,64,0],4);else k.gunTo([481,64,0],[447,64,0],4);turn(r1,'Tourelle',k.at(522,0,0),[-180,180],'logique');
+  if(sw){ // mitrailleuse de caisse (deux sources ; emplacement estimé) et phares électriques du m/21-29
+    part(-300,300,100);k.gunTo([439,92,24],[418,92,24],3);
+    if(sw===29){part(-300,200,0);for(const z of [-30,30])k.seg([250,119,z],[238,119,z],7,GUN)}
+  }
   return faces.splice(0);
 }
 
@@ -836,7 +917,7 @@ function planOrion2(turreted){
     part(0,0,s*520);prof(side,s*109,s*113,HULL);
     prof([[80,300],[130,285],[720,285],[755,320],[720,355],[640,385],[170,385],[80,340]],s*113,s*115,HULL2);   // tracé des rivets du chemin de patins
   }
-  part(0,160,0);prof([[18,268],[60,228],[310,228],[310,265]],-108,108,HULL2);                       // plage avant
+  part(0,160,0);prof(turreted?[[18,268],[60,228],[310,228],[310,265]]:[[18,268],[52,246],[68,265]],-108,108,HULL2);                       // plage avant
   prof([[745,265],[745,228],[775,228],[800,265]],-108,108,HULL2);                                   // tableau arrière
   if(turreted){
     part(0,300,0);prof([[310,266],[310,208],[600,208],[600,266]],-100,100,HULL);prof([[600,266],[600,228],[775,228],[800,265]],-106,106,HULL);
@@ -1258,7 +1339,7 @@ function planEhrhardt(){
   return faces.splice(0);
 }
 
-// ---- Oberschlesien II : cotes en pixels de la coupe de côté agrandie deux fois ----
+// ---- Oberschlesien : cotes en pixels de la coupe de côté agrandie deux fois ----
 const TRACKOBS=[[35,590],[55,515],[110,470],[175,458],[330,442],[440,425],[560,412],[1450,412],[1500,460],[1600,495],[1655,555],[1655,620],[1600,690],[1450,745],[1200,794],[700,794],[450,778],[200,745],[90,700],[40,640]];
 const OBS=()=>planKit(35,1620,797);
 function planOberschlesien(){
@@ -1586,6 +1667,7 @@ function planWhiteUS(){
   prof([[360,246],[418,266],[346,420],[288,396]],-78,78,HULL2);
   part(0,80,0);loft([[710,125,125,215,485],[890,160,150,88,485],[1250,160,150,88,485],[1445,158,150,275,485]],HULL);
   part(0,0,300);seg([780,205,168],[780,440,168],5,BELT);prof([[740,205],[850,222],[850,232],[740,215]],125,172,BELT);
+  part(0,0,-300);seg([780,205,-141],[780,440,-141],5,BELT);prof([[762,380],[798,380],[794,440],[766,440]],-146,-136,BELT);   // pelle
   // Tourelle d'un seul servant, projecteur à droite
   const r16=faces.length;part(0,300,0);lathe(1115,18,88,118,-6,118,HULL);lathe(1115,18,-6,112,-14,104,HULL2);
   part(0,480,-90);seg([1090,-10,-72],[1090,-40,-72],7,BELT);seg([1068,-60,-72],[1108,-60,-72],33,HULL2);seg([1064,-60,-72],[1068,-60,-72],26,METAL);
@@ -1713,7 +1795,7 @@ function planMinerva(canon){
     part(0,260,s*60);prof([[828,230],[915,230],[915,262],[828,262]],s*14,s*88,BELT);prof([[915,165],[930,165],[930,262],[915,262]],s*14,s*88,BELT);
     prof([[850,262],[900,262],[900,322],[850,322]],s*30,s*70,BELT);
   }
-  part(0,200,-80);seg([800,160,-55],[830,230,-55],5,METAL);seg([796,157,-55],[804,166,-55],34,BELT);
+  part(0,200,-80);seg([818,160,-55],[848,230,-55],5,METAL);seg([814,157,-55],[822,166,-55],34,BELT);
   part(0,-60,0);prof([[782,325],[1220,325],[1220,400],[782,400]],-100,100,HULL2);
   // Coffres : disposition différente à gauche et à droite
   part(0,0,320);prof([[853,240],[1013,240],[1013,320],[853,320]],112,188,HULL2);prof([[1018,222],[1208,222],[1208,400],[1018,400]],112,150,HULL);
@@ -1733,8 +1815,8 @@ function planMinerva(canon){
   for(const s of [-1,1])seg([1300,233,s*70],[1425,233,-s*70],4,METAL);
   seg([1420,300,60],[1465,462,60],5,BELT);
   // Projecteur et phare
-  part(-200,200,0);seg([770,150,-45],[748,150,-45],28,HULL2);seg([748,150,-45],[744,150,-45],22,METAL);seg([775,150,-45],[782,215,-45],6,BELT);
-  part(-240,0,-60);seg([534,300,-50],[512,300,-50],27,HULL2);seg([512,300,-50],[508,300,-50],21,METAL);
+  part(-200,200,0);seg([770,150,45],[748,150,45],28,HULL2);seg([748,150,45],[744,150,45],22,METAL);seg([775,150,45],[782,215,45],6,BELT);
+  
   // Bouclier et arme entière, au repos vers l'arrière
   part(150,420,0);prof([[1194,18],[1226,18],[1226,112],[1194,112]],-55,55,HULL);
   seg([1160,80,0],[1160,320,0],9,BELT);
@@ -1761,15 +1843,15 @@ function planAustin2(){
   part(0,130,0);prof([[320,152],[505,152],[505,345],[320,345]],-117,117,HULL);
   part(0,230,0);prof([[305,156],[375,103],[505,95],[505,152],[320,152]],-117,117,HULL);
   // Base élargie des deux tourelles
-  part(0,60,0);prof([[505,122],[690,122],[690,283],[505,283]],-196,196,HULL);
-  prof([[505,283],[690,283],[690,345],[505,345]],-196,196,HULL2);
+  part(0,60,0);const base=[[505,-110],[520,-160],[565,-196],[631,-196],[676,-160],[690,-110],[690,110],[676,160],[631,196],[565,196],[520,160],[505,110]];slab(base,283,base,122,HULL);
+  slab(base,345,base,283,HULL2);
   // Arrière, terminé en étrave
   part(160,60,0);prof([[690,122],[842,122],[842,350],[690,350]],-117,117,HULL);
   part(330,60,0);solid([at(842,350,-117),at(950,350,0),at(842,350,117)],[at(842,122,-117),at(950,200,0),at(842,122,117)],HULL);
   // Les deux tourelles côte à côte, chacune sa Maxim sous fourreau
   for(const s of [-1,1]){
     const round=(r,y0,y1,col)=>{const o=circle(r,20,(u,v)=>[598+u,s*105+v]);slab(o,y0,o,y1,col)};
-    const r17=faces.length;part(0,430,s*60);round(97,122,14,HULL);round(28,14,6,HULL2);round(10,6,0,BELT);
+    const r17=faces.length;part(0,430,s*60);round(97,122,16,HULL2);round(89,16,14,HULL);round(28,14,6,HULL2);round(10,6,0,BELT);
     part(-300,430,s*60);prof([[381,45],[503,45],[503,88],[381,90]],s*88,s*122,HULL2);
     gunTo([505,67,s*105],[345,67,s*105],6);turn(r17,'Tourelle ' + (s<0?'droite':'gauche') + '',k.at(598,0,s*105),[-180,180],'logique');
   }
@@ -1808,7 +1890,7 @@ function planPutilov(track){
     part(0,40,s*150);
     const plan=[[cx-70,s*92],[cx-52,s*132],[cx+60,s*132],[cx+75,s*92]];slab(plan,640,plan,512,HULL);
     const round=(r,y0,y1,col)=>{const o=circle(r,20,(u,v)=>[cx+u,s*56+v]);slab(o,y0,o,y1,col)};
-    const r18=faces.length;part(0,380,s*60);round(75,512,424,HULL);round(24,424,417,HULL2);
+    const r18=faces.length;part(0,380,s*60);round(75,512,426,HULL2);round(67,426,424,HULL);round(24,424,417,HULL2);
     part(-300,380,s*60);prof([[cx-145,450],[cx-70,450],[cx-70,495],[cx-135,495]],s*38,s*74,HULL2);
     gunTo([cx-68,472,s*56],[cx-172,472,s*56],4.5);turn(r18,'Tourelle ' + (cx<1250?'avant':'arrière') + '',k.at(cx,0,s*56),[-180,180],'logique');
   }
@@ -1910,6 +1992,7 @@ const TRACKF=[[78,252],[100,196],[135,162],[205,148],[350,152],[540,180],[690,21
 function planFord(){
   const k=FORD(),{prof,loft,seg,gunTo}=k;
   for(const s of [-1,1]){part(0,0,s*230);prof(TRACKF,s*132,s*178,BELT,{cap:FRAME})}
+  for(const s of [-1,1]){part(0,0,s*330);prof([[270,288],[598,288],[625,345],[248,345]],s*179,s*183,HULL)}   // jupe des galets (plan)
   // Caisse avant : glacis, plaque haute puis plaque basse en retrait
   part(-120,40,0);prof([[227,217],[227,145],[300,112],[430,112],[430,217]],-133,133,HULL);
   prof([[215,217],[430,217],[430,320],[215,320]],-133,133,HULL2);
@@ -1977,7 +2060,7 @@ function planGarford(){
   for(const [x,y] of [[250,618],[1147,590]])for(const s of [-1,1]){part(0,-80,0);prof([[x-30,515],[x+30,515],[x+30,y],[x-30,y]],s*110,s*150,BELT)}   // ressorts
   for(const s of [-1,1]){part(0,0,s*260);roadWheel(k,250,618,112,s*210,s*270,'wood');roadWheel(k,1147,590,135,s*215,s*290,'wood')}
   part(-220,40,0);prof([[50,450],[50,292],[250,190],[250,450]],-175,175,HULL);
-  part(0,140,0);prof([[220,205],[255,115],[480,115],[480,450],[250,450],[250,190]],-250,250,HULL);
+  part(0,140,0);prof([[255,115],[480,115],[480,450],[250,450],[250,190]],-250,250,HULL);prof([[220,205],[255,115],[250,190]],-250,250,HULL);
   part(0,80,0);prof([[480,122],[600,122],[600,470],[480,470]],-230,230,HULL);
   prof([[600,122],[905,122],[940,200],[940,470],[600,470]],-260,260,HULL);
   part(200,60,0);prof([[940,295],[1448,290],[1440,432],[1000,432],[940,470]],-285,285,HULL);
@@ -1985,7 +2068,7 @@ function planGarford(){
   const r23=faces.length;part(150,420,0);
   slab([[910,-150],[990,-230],[1180,-230],[1265,-110],[1265,110],[1180,230],[990,230],[910,150]],295,[[910,-130],[975,-200],[1110,-200],[1175,-95],[1175,95],[1110,200],[975,200],[910,130]],38,HULL);
   part(420,420,0);prof([[1210,162],[1390,165],[1390,180],[1485,182],[1485,270],[1245,272]],-80,80,HULL2);
-  weapon(ARMS.canon,k.at(1440,230,0),[1,0,0],k.len(75),k.len(26));turn(r23,'Tourelle arrière',k.at(1090,0,0),[-180,180],'logique');
+  weapon(ARMS.canon,k.at(1440,230,0),[1,0,0],k.len(75),k.len(26));turn(r23,'Tourelle arrière',k.at(1090,0,0),[-135,135],'Wikipédia (en) : 270°');
   part(420,560,0);gunTo([1195,98,0],[1280,90,0],6);
   for(const s of [-1,1]){part(-200,80,s*360);seg([555,215,s*230],[555,215,s*275],38,HULL2);gunTo([555,215,s*270],[470,222,s*290],6)}
   for(const s of [-1,1]){
@@ -1997,6 +2080,7 @@ function planGarford(){
 }
 
 // Train de roulement ou flanc dessiné sur la face de chaque chenille, relatif à son contour
+let SCHX=[338,404,464,522,614,670,738];   // galets du Schneider CA1
 const GEAR={
   // Flanc des automoteurs Saint-Chamond : moyeux, caissons évidés, galets, trappe de visite
   scA:[[115,380,1040,590],(poly,disc)=>{
@@ -2025,8 +2109,8 @@ const GEAR={
   medC:[[0,300,1464,624],(poly,disc)=>{
     const chute=(a,b)=>{poly([[a,350],[b-30,350],[b,372],[b,396],[a+12,396]],SLOT);poly([[a+14,384],[b-6,384],[b-6,391],[a+14,391]],PLATE,false)};
     chute(246,605);chute(782,962);chute(992,1160);
-    poly([[645,346],[755,346],[755,545],[645,545]],PLATE);poly([[728,430],[742,430],[742,466],[728,466]],SLOT);poly([[660,372],[700,372],[700,382],[660,382]],SLOT);
-    disc(823,477,38,PLATE);disc(823,477,13,SLOT,8);disc(1212,470,22,PLATE);disc(1212,470,8,SLOT,8);disc(370,455,18,PLATE);
+    poly([[639,340],[761,340],[761,551],[639,551]],SLOT);poly([[645,346],[755,346],[755,545],[645,545]],PLATE);poly([[728,430],[742,430],[742,466],[728,466]],SLOT);poly([[660,372],[700,372],[700,382],[660,382]],SLOT);
+    disc(823,477,43,SLOT);disc(823,477,37,PLATE);disc(823,477,13,SLOT,8);disc(1212,470,22,PLATE);disc(1212,470,8,SLOT,8);disc(370,455,18,PLATE);
     poly([[1312,470],[1405,470],[1405,516],[1312,516]],SLOT);
     poly([[60,358],[150,358],[150,384],[60,384]],PLATE);disc(82,371,11,SLOT,8);
     for(let x=300;x<=1240;x+=94)poly([[x,556],[x+52,556],[x+52,566],[x,566]],SLOT,false);
@@ -2061,6 +2145,9 @@ const GEAR={
     TRACK2C.forEach((p,i)=>{const q=TRACK2C[(i+1)%TRACK2C.length],n=Math.max(1,Math.round(Math.hypot(q[0]-p[0],q[1]-p[1])/26));
       for(let j=0;j<n;j++){const x=p[0]+(q[0]-p[0])*(j+.5)/n,y=p[1]+(q[1]-p[1])*(j+.5)/n;disc(x+(660-x)*.012,y+(398-y)*.06,5,SLOT,6,false)}});
     poly([[80,330],[190,312],[900,300],[1130,332],[1195,385],[1190,445],[900,472],[300,472],[105,430]],FRAME);
+    const cap=[[34,388],[46,342],[92,308],[168,300],[196,330],[196,452],[150,488],[66,446]];
+    poly(cap,SLOT);const c=[115,394];poly(cap.map(([x,y])=>[c[0]+(x-c[0])*.95,c[1]+(y-c[1])*.95]),HULL);   // carénage de la roue avant
+    for(const [x,y] of [[70,350],[120,320],[170,340],[170,440],[110,450],[60,420]])disc(x,y,4,RIVET,6,false);
     if(v==='L'){ // plaques de surblindage, persiennes couvertes
       for(const x of left?[447,565,684,803]:[450,569,688]){box(x+2,312,x+116,466,HULL);box(x+2,355,x+116,359,SLOT,false);box(x+50,372,x+68,378,SLOT,false)}
     }else for(const x of left?[467,586,705,825]:[458,575,695]){box(x,325,x+103,354,SLOT);for(let i=8;i<103;i+=12)box(x+i,327,x+i+3,352,METAL,false)}
@@ -2144,6 +2231,7 @@ const GEAR={
     }
     roller(335,655,30);roller(1205,655,30);
   }],
+  get fi34(){return this.fi2},
   md:[[25,248,1610,620],(poly,disc,z,L)=>{
     // Grandes roues à rayons à découvert aux deux bouts
     for(const [x,y,r] of [[140,435,80],[1495,365,80]]){
@@ -2182,17 +2270,18 @@ const GEAR={
     poly([[398,392],[470,346],[480,353],[408,398]],FRAME);
     poly([[352,317],[748,328],[748,347],[352,336]],FRAME);
     for(const x of [365,450,546,642,732])disc(x,327+(x-365)*.033,9,METAL,10);
-    for(const x of [338,404,464,522,614,670,738])wheel(x,442,22);
+    for(const x of SCHX)wheel(x,442,22);
     poly([[322,396],[760,396],[842,404],[788,440],[338,440],[316,418]],HULL2);
-    for(const x of [338,404,464,522,614,670,738]){disc(x,423,11,METAL,10);disc(x,423,4,SLOT,8)}
+    for(const x of SCHX){disc(x,423,11,METAL,10);disc(x,423,4,SLOT,8)}
   }],
   // Whippet : motifs du flanc tracés en pixels du plan (avant à droite, donc cadre donné de droite à gauche)
   whip:[[168,39,11,71],(poly,disc)=>{
     const bolt=(x,y,r=.7)=>disc(x,y,r,SLOT,6,false);
     const spokes=(x,y,r,n,w)=>{for(let i=0;i<n;i++){const a=(i+.5)*2*Math.PI/n,c=Math.cos(a),q=Math.sin(a);poly([[x-w*q,y+w*c],[x+r*c,y+r*q],[x+w*q,y-w*c]],METAL,false)}};
     // Panneaux des goulottes à boue ; le dernier est coupé en biais vers l'avant
-    for(const [x0,x1,y] of [[57.3,75.5,49.3],[78.5,96.5,48.5],[99.8,116.5,47.5]])poly([[x0,y],[x1,y],[x1,61.5],[x0+1.5,61.5],[x0,60]],PLATE);
-    poly([[119.8,46.3],[137,46.3],[143.5,48],[143.5,52],[142,54.5],[135,57.5],[125,61.5],[120.5,61.5],[119.8,60]],PLATE);
+    const chute=p=>{poly(p,PLATE);p.forEach((a,i)=>{const b=p[(i+1)%p.length],d=Math.hypot(b[0]-a[0],b[1]-a[1]),u=-(b[1]-a[1])/d*.35,v=(b[0]-a[0])/d*.35;poly([[a[0]+u,a[1]+v],[b[0]+u,b[1]+v],[b[0]-u,b[1]-v],[a[0]-u,a[1]-v]],SLOT,false)})};
+    for(const [x0,x1,y] of [[57.3,75.5,49.3],[78.5,96.5,48.5],[99.8,116.5,47.5]])chute([[x0,y],[x1,y],[x1,61.5],[x0+1.5,61.5],[x0,60]]);
+    chute([[119.8,46.3],[137,46.3],[143.5,48],[143.5,52],[142,54.5],[135,57.5],[125,61.5],[120.5,61.5],[119.8,60]]);
     // Auvents à l'angle avant de chaque panneau, avec leur rebord
     for(const [x,y] of [[69.3,47.5],[90.3,46.5],[110.3,45.5],[136.3,44.3]]){
       poly([[x,y],[x+8.5,y],[x+8.5,y+5],[x+3,y+5],[x+.5,y+2.5]],PLATE);
@@ -2253,7 +2342,12 @@ const GEAR={
     for(let x=340;x<580;x+=26)disc(x,212,3,SLOT,6,false);
   }]
 };
-GEAR.md0=GEAR.md2=GEAR.mdL=GEAR.mdT=GEAR.md;GEAR.sch2=GEAR.sch3=GEAR.sch3t=GEAR.sch;GEAR.sc220=GEAR.sc280=GEAR.scA;GEAR.c2bis=GEAR.c2L=GEAR.c2;GEAR.sc2=GEAR.sc1;
+GEAR.md2=GEAR.mdL=GEAR.mdT=GEAR.md;GEAR.strv21=GEAR.strv29=GEAR.strv21c=GEAR.lk2;
+// La maquette a des extrémités pleines : mêmes disques, sans rayons
+GEAR.md0=[GEAR.md[0],(poly,disc,z,L)=>GEAR.md[1]((p,col,l)=>col===METAL||poly(p,col,l),(x,y,r,col,...a)=>disc(x,y,r,col===SLOT||col===METAL?HULL2:col,...a),z,L),...GEAR.md.slice(2)];GEAR.sch2=GEAR.sch;
+// Le CA3 a un huitième galet (4 + 4 sur le plan et la coupe)
+GEAR.sch3=GEAR.sch3t=[GEAR.sch[0],(...a)=>{const s=SCHX;SCHX=[338,394,450,506,572,626,682,738];GEAR.sch[1](...a);SCHX=s},...GEAR.sch.slice(2)];GEAR.sc220=GEAR.sc280=GEAR.scA;GEAR.c2bis=GEAR.c2L=GEAR.c2;GEAR.sc2=GEAR.sc1;
+GEAR.sc25=[[0,0,100,40],(poly,disc)=>{for(let x=14;x<=86;x+=9)disc(x,31,1.1,METAL,8)},true];
 // Flanc du FCM 1A : caisson des galets, six rouleaux porteurs sur leurs supports, trappe ronde
 GEAR.fcm1a=GEAR.fcm1a75=[[196,366,1232,568],(poly,disc)=>{
   poly([[243,388],[330,430],[1180,465],[1180,487],[1100,522],[420,524],[300,505],[232,432]],FRAME);
@@ -2274,8 +2368,15 @@ function planGear(f,add,id){
 
 // Volets, portes, grilles et trappes des modèles relevés sur plan
 function planDetails(id,stamp){
+  const CERNE=new Set(['ev4','lz1','lzm','wam','wam15','wl50','wl80','a5p','pgAC','pgAM','wh17','gar','garN']);
   const make=k=>{
-    const rect=rectangle,at=(dir,a,b,shape,color)=>k.mark(stamp,dir,a,b,shape,color);
+    // PLATE est de la teinte de la caisse : sur les modèles CERNE, chaque panneau reçoit un trait sombre (joint mince : le trait seul)
+    const rect=rectangle,at=(dir,a,b,shape,color)=>{
+      if(color===PLATE&&CERNE.has(id)){
+        if(Math.min(...[0,1].map(i=>2*Math.max(...shape.map(p=>Math.abs(p[i])))))<=12)color=SLOT;
+        else k.mark(stamp,dir,a,b,shape.map(p=>p.map(v=>v+3*Math.sign(Math.round(v)))),SLOT);
+      }
+      k.mark(stamp,dir,a,b,shape,color)};
     const both=(x,y,shape,color)=>{at('z+',x,y,shape,color);at('z-',x,y,shape,color)};
     const door=(x,y,w,h)=>{both(x,y,rect(w,h),PLATE);both(x+w*.28,y,ngon(1.8,8),SLOT)};
     return{rect,at,both,door};
@@ -2284,7 +2385,7 @@ function planDetails(id,stamp){
     const {rect,at,both}=make(FCM());
     for(const z of [-47,47]){at('x-',z,350,rect(24,20),SLOT);at('x-',z,338,rect(26,4),PLATE)}   // volets de vision
     at('x+',0,358,rect(108,48),SLOT);for(let y=344;y<380;y+=12)at('x+',0,y,rect(100,3),PLATE);      // grille du radiateur
-    for(const x of [357,410,575])both(x,347,rect(24,9),SLOT);                                          // fentes de flanc
+    for(const x of [357,410,575]){both(x,347,ngon(17,12),SLOT);both(x,347,ngon(13,12),PLATE);both(x,347,rect(16,4),SLOT)}   // volets ronds des flancs (photos)
   }
   if(id==='lk1'){
     const {rect,at,both}=make(LK1());
@@ -2307,14 +2408,26 @@ function planDetails(id,stamp){
   }else if(id==='medC'){
     const {rect,at,both}=make(MC());
     for(const z of [-64,64])at('x-',z,196,ngon(25,12),PLATE);
-    at('x-',0,262,rect(78,76),PLATE);at('x-',0,262,rect(30,7),SLOT);
+    at('x-',0,262,rect(84,82),SLOT);at('x-',0,262,rect(78,76),PLATE);at('x-',0,262,rect(30,7),SLOT);
     for(const z of [-24,24])at('x-',z,168,rect(24,6),SLOT);
     both(450,205,ngon(26,12),PLATE);for(const x of [330,540])both(x,200,rect(26,7),SLOT);
     for(const x of [668,768]){both(x,266,rect(88,52),PLATE);for(let y=250;y<=282;y+=10.5)both(x,y,rect(74,4),SLOT)}  // persiennes
     both(1000,285,rect(5,90),PLATE);both(1120,290,rect(16,10),SLOT);
-    at('x+',-58,298,rect(84,76),PLATE);for(const y of [275,322])at('x+',-28,y,rect(22,6),SLOT);                   // porte arrière
+    at('x+',-58,298,rect(90,82),SLOT);at('x+',-58,298,rect(84,76),PLATE);for(const y of [275,322])at('x+',-28,y,rect(22,6),SLOT);                   // porte arrière
     at('x+',106,292,ngon(20,10),PLATE);at('x+',106,292,ngon(8,8),SLOT);
     at('y+',370,50,rect(110,80),PLATE);at('y+',1000,-45,rect(150,76),PLATE);
+  }else if(id==='jep'||id==='jepCh'){
+    const {rect,at,both}=make(JEP()),shutter=(d,x,y)=>at(d,x,y,rect(14,40),SLOT);
+    shutter('z+',815,170);shutter('z-',780,170);                                              // fentes entre les battants
+    // porte à cinq côtés à droite (ru.wikipedia ; contour d'après zolochiv-1917), traits coupés au joint de tôle x = 570
+    for(const [x,w] of [[525,90],[600,60]])at('z-',x,440,rect(w,6),SLOT);
+    at('z-',562,170,rect(14,6),SLOT);at('z-',600,170,rect(60,6),SLOT);
+    for(const y of [279,387])at('z-',480,y,rect(6,108),SLOT);at('z-',630,305,rect(6,270),SLOT);at('z-',500,330,rect(8,28),SLOT);
+    for(const y of [230,390])at('z-',642,y,rect(14,30),SLOT);                                // charnières (la porte s'ouvre contre la marche)
+    for(const x of [690,912])both(x,260,rect(4,370),PLATE);both(1190,430,rect(540,5),PLATE);
+    for(let x=940;x<=1440;x+=62)both(x,436,ngon(5,6),SLOT);for(let y=110;y<=430;y+=58){both(704,y,ngon(5,6),SLOT);both(898,y,ngon(5,6),SLOT)}   // rivets
+    at('x+',0,170,rect(70,70),PLATE);at('x+',0,170,rect(44,14),SLOT);                       // embrasure arrière
+    for(const z of [20,62])at('y+',538,z,rect(52,18),SLOT);                                  // fentes du conducteur
   }else if(id==='gar'||id==='garN'){
     const {rect,at,both}=make(GAR()),port=(x,y)=>{both(x,y,ngon(16,10),PLATE);both(x,y+2,rect(8,14),SLOT)};
     both(330,298,rect(158,286),PLATE);both(322,293,rect(32,24),SLOT);both(434,318,rect(10,155),SLOT);
@@ -2365,6 +2478,7 @@ function planDetails(id,stamp){
     const {rect,at,both,door}=make(AU());
     both(376,250,rect(108,180),PLATE);if(id==='au2')both(376,190,rect(96,58),SLOT);else both(376,186,rect(60,12),HOLE);
     both(420,274,ngon(6,8),SLOT);both(738,170,ngon(9,10),PLATE);both(738,170,ngon(3,8),SLOT);
+    if(id==='au2'){at('x+',0,160,rect(76,48),SLOT);at('x+',0,160,rect(70,42),PLATE);at('x+',0,151,rect(46,8),HOLE);for(const z of [-55,55])at('x+',z,265,ngon(9,8),SLOT)}
     at('x-',0,265,rect(112,112),PLATE);at('x-',0,128,rect(220,8),HOLE);
     at('y+',470,0,rect(66,62),PLATE);
   }else if(id==='auPut'||id==='auKeg'){
@@ -2386,6 +2500,7 @@ function planDetails(id,stamp){
     both(898,158,rect(48,18),HOLE);
     at('z+',1014,220,rect(4,200),PLATE);at('z-',1000,220,rect(4,200),PLATE);
     for(const z of [-38,38])at('x-',z,300,rect(70,80),PLATE);   // volets du radiateur
+    at('x-',-50,300,ngon(28,12),SLOT);at('x-',-50,300,ngon(21,12),METAL);   // phare de calandre
     at('x+',0,170,rect(40,18),HOLE);
   }else if(id==='obs'){
     const {rect,at,both}=make(OBS());
@@ -2435,7 +2550,8 @@ function planDetails(id,stamp){
     for(const [x,y0,y1] of [[722,230,470],[895,100,470],[1075,100,470],[1235,100,470]])for(let y=y0;y<=y1;y+=24)both(x,y,ngon(5,6),SLOT);
     both(857,180,rect(40,30),SLOT);both(1125,158,rect(46,32),SLOT);both(1348,285,rect(55,40),PLATE);
     for(const x of [500,575,650])both(x,268,rect(46,16),PLATE);
-    at('y+',575,0,rect(220,6),SLOT);at('x+',0,220,rect(70,40),PLATE);at('x+',0,222,rect(40,9),SLOT);
+    at('y+',575,0,rect(220,6),SLOT);
+    for(const z of [-42,42]){at('x+',z,380,rect(76,184),PLATE);at('x+',z/4,370,rect(8,34),SLOT)}   // portes arrière, seul accèsat('x+',0,220,rect(70,40),PLATE);at('x+',0,222,rect(40,9),SLOT);
     for(const z of [-70,70])at('x-',z,150,rect(60,16),SLOT);
   }else if(id==='gc1'||id==='gcg'){
     const {rect,at,both}=make(GC());
@@ -2531,27 +2647,29 @@ function planDetails(id,stamp){
     for(const z of [-62,62])at('x+',z,320,rect(104,190),PLATE);         // portes arrière
   }else if(id==='sc1'||id==='sc2'){
     const {rect,at,both}=make(SC()),m2=id==='sc2',joints=m2?[95,113,140,180,220,260]:[94,135,175,217,259],px=m2?139:131;
-    for(const x of joints)both(x,m2?168:167,rect(2,m2?27:31),PLATE);
+    for(const x of joints)both(x,m2?168:167,rect(.8,m2?27:31),SLOT);
     both(px,169,rect(10,10),PLATE);both(px,169,rect(3,6),HOLE);          // regard de flanc
-    if(!m2){at('z-',97,171,rect(21,29),PLATE);at('z-',105,171,rect(2,8),SLOT)} // porte, à droite seulement
+    // kiosques du M1 : même teinte que le toit, donc cernés pour se lire de dessus
+    if(!m2)for(const [x,z,rx,rz] of [[80,35,14,12],[80,-31,14,12],[76,0,10,9],[280,35,14,12]]){const o=d=>circle(1,14,(u,v)=>[u*(rx-d),v*(rz-d)]);at('y+',x,z,o(.5),SLOT);at('y+',x,z,o(2),PLATE)}
+    if(!m2){at('z-',97,171,rect(23,31),SLOT);at('z-',97,171,rect(21,29),PLATE);at('z-',105,171,rect(2,8),SLOT)} // porte, à droite seulement
     at('x-',14,167,rect(10,10),PLATE);                                    // volet de pilotage
     at('x+',-16,192,rect(24,20),PLATE);                                   // porte arrière
     const hatches=m2?[[141,23],[141,-23],[184,23],[184,-23],[285,32],[285,-32],[90,11],[90,-29]]
                     :[[113,25],[113,-25],[147,25],[147,-25],[180,25],[180,-25],[281,-27],[283,0]];
-    for(const [x,z] of hatches){at('y+',x,z,rect(17,17),PLATE);at('y+',x+5,z,rect(2,6),SLOT)}
+    for(const [x,z] of hatches){at('y+',x,z,rect(19,19),SLOT);at('y+',x,z,rect(17,17),PLATE);at('y+',x+5,z,rect(2,6),SLOT)}
   }else if(id==='a7'||id==='a7F'||id==='a7M'){
     const {rect,at,both,door}=make(AV());
-    door(118,100,30,53);
-    for(const x of [111,404])both(x,154,rect(66,29),PLATE);
-    for(const x of [211,308])both(x,150,rect(30,19),PLATE);
+    // panneau cerné d'un trait, avec ses deux charnières
+    const flap=(dir,x,y,w,h)=>{at(dir,x,y,rect(w,h),SLOT);at(dir,x,y,rect(w-3,h-3),PLATE);for(const d of [-1,1])at(dir,x+d*w*.3,y-h/2,rect(5,6),SLOT)};
+    flap('z+',118,108,31,54);flap('z-',420,108,31,54);                  // portes : avant gauche, arrière droite
+    for(const d of ['z+','z-']){const y=id==='a7F'?148:154;for(const x of [114,411])flap(d,x,y,68,28);for(const x of [200,315])flap(d,x,y+1,31,24)}   // 200 : ne pas chevaucher la jointure de tôle à 217 ; A7V femelle : au-dessus de la jupe
     for(const x of [168,343]){both(x,82,rect(20,12),PLATE);both(x,82,rect(11,3),SLOT)}
     for(const x of [148,224,297,371])both(x,106,rect(3,86),PLATE);
-    both(259,58,rect(46,12),PLATE);
-    for(const x of [248,270])at('x-',x-259,18,rect(24,10),HOLE);
+    for(const d of ['z+','z-'])flap(d,259,60,46,14);               // double trappe haute
     // Grilles d'aération du toit
     for(const [a,b] of [[86,196],[336,442]])for(let x=a+10;x<b;x+=20)for(let z=-33;z<=33;z+=11)at('y+',x,z,rect(15,5),SLOT);
     for(let z=-24;z<=24;z+=8)at('x-',z,55,rect(3,12),SLOT);
-  }else if(id==='f21'||id==='f30'){
+  }else if(id==='f21'||id==='f30'||id==='f30m'){
     const {rect,at,both}=make(FI());
     for(const x of [445,525,662])both(x,413,rect(8,58),PLATE);
     both(590,300,rect(66,92),PLATE);for(const y of [275,330])both(560,y,rect(14,20),SLOT);   // porte de tourelle
@@ -2562,11 +2680,16 @@ function planDetails(id,stamp){
     at('y+',805,0,ngon(17,14),PLATE);at('y+',865,0,rect(32,190),SLOT);
     for(let z=-84;z<=84;z+=21)at('y+',865,z,rect(40,6),PLATE);
     for(const z of [-62,62]){at('y+',760,z,ngon(12,10),SLOT);at('y+',900,z,ngon(12,10),SLOT)}
-  }else if(id==='su18'){
+  }else if(id==='su18'||id==='t18'||id==='t1829'||id==='t1830'||id==='t1845'||id==='t18m'){
     const {rect,at,both}=make(planKit(12,1470,722));
     const star=r=>Array.from({length:10},(_,i)=>{const a=i*Math.PI/5-Math.PI/2,d=i%2?r*.4:r;return[d*Math.cos(a),d*Math.sin(a)]});
-    both(655,170,star(52),[200,52,40]);
-    for(const z of [-38,38]){at('x+',z,130,rect(70,200),PLATE);at('x+',z>0?12:-12,130,rect(8,50),SLOT)}  // portes arrière
+    const cerne=(d,a,b,w,h)=>{at(d,a,b,rect(w+8,h+8),SLOT);at(d,a,b,rect(w,h),PLATE)};
+    if(id!=='su18')for(const z of [-42,42]){cerne('y+',318,z,100,66);at('y+',300,z,rect(8,30),SLOT)}  // volets du pilote
+    at('x-',0,420,rect(70,12),HOLE);                                                        // visière
+    for(const z of [-232,232]){at('y+',760,z,ngon(30,12),SLOT);at('y+',760,z,ngon(24,12),PLATE)}
+    cerne('x+',0,480,150,100);for(const z of [-55,55])for(const y of [446,514])at('x+',z,y,ngon(5,8),SLOT);
+    if(id==='su18'){both(655,170,star(52),[200,52,40]);
+      for(const z of [-40,40]){cerne('x+',z,130,68,196);at('x+',z>0?14:-14,130,rect(8,50),SLOT)}}  // portes arrière
   }else if(id==='mk8'){
     const {rect,at,both}=make(M8());
     for(const [x,y] of [[40,86],[49,93],[57,100],[67,108],[78,112]])both(x,y,ngon(3,8),SLOT);
@@ -2577,7 +2700,8 @@ function planDetails(id,stamp){
     for(let x=256;x<290;x+=9)at('y+',x,0,rect(4,48),SLOT);
   }else if(id==='mk4'||id==='mkD'){
     const {rect,at,both}=make(M4());
-    for(const x of [105,127,208,250,283])both(x,58,rect(2.5,52),PLATE);
+    for(const x of [105,127,250])both(x,58,rect(2.5,52),PLATE);
+    both(208,42,rect(2.5,20),PLATE);   // écourté : plus bas, il pend sous le sponson femelle
     both(160,38,rect(25,22),PLATE);hub(both,195,41,4);
     for(const [x,y,r] of [[103,48,4],[232,55,5],[242,62,5],[312,70,4],[330,78,5],[56,45,4]])hub(both,x,y,r);
     for(const z of [-12,12])at('x-',z,22,rect(13,6),HOLE);
@@ -2591,14 +2715,14 @@ function planDetails(id,stamp){
     for(const [x,r] of [[240,10],[298,11],[343,13]])at('y+',F(x),0,ngon(r,16),PLATE);
     for(const x of [145,175])for(const z of [-38,38])at('y+',F(x),z,rect(7,22),SLOT);
     for(const z of [-18,0,18])at('x-',z,30,rect(9,4),HOLE);
-  }else if(id==='lk2'){
-    const {rect,at,both,door}=make(LK());
-    door(490,117,44,64);both(535,100,rect(16,14),PLATE);both(535,100,rect(9,3),SLOT);both(414,146,rect(52,10),SLOT);
-    for(let x=250;x<285;x+=7)at('y+',x,0,rect(3,56),SLOT);
+  }else if(id==='lk2'||id==='strv21'||id==='strv29'||id==='strv21c'){
+    const {rect,at,both,door}=make(LK()),sw=id!=='lk2';
+    both(490,117,rect(48,68),SLOT);door(490,117,44,64);at('x+',0,128,rect(50,62),SLOT);at('x+',0,128,rect(46,58),PLATE);at('x+',0,112,rect(22,12),SLOT);both(535,100,rect(16,14),PLATE);both(535,100,rect(9,3),SLOT);if(!sw)both(414,146,rect(52,10),SLOT);
+    if(!sw)for(let x=250;x<285;x+=7)at('y+',x,0,rect(3,56),SLOT);
     at('y+',350,0,rect(120,44),PLATE);
     both(525,60,rect(14,5),HOLE);
-    for(const z of [-30,0,30])at('x-',z,96,rect(15,5),HOLE);
-    for(let y=117;y<=134;y+=4.2)at('x-',0,y,rect(70,2.4),SLOT); // calandre
+    for(const z of sw?[-30,0]:[-30,0,30])at('x-',z,96,rect(15,5),HOLE);
+    if(!sw)for(let y=117;y<=134;y+=4.2)at('x-',0,y,rect(70,2.4),SLOT); // calandre (nez plein sur les Strv)
   }else return false;
   return true;
 }
@@ -2619,6 +2743,16 @@ function buildA7(m){
   for(const s of [-1,1]){part(0,0,s*240);prof(track,s*72,s*122,BELT,{cap:FRAME})}
   part(0,0,0);prof([[160,40],[560,40],[560,86],[160,86]],-72,72,HULL2);
   if(m==='a7L'){
+    for(const s of [-1,1]){
+      part(0,0,s*380);
+      for(const x of [165,545]){
+        const disc=(r,z,col)=>solid(circle(r,16,(u,v)=>D(x+u,42+v,s*122)),circle(r,16,(u,v)=>D(x+u,42+v,s*z)),col);
+        disc(36,125,FRAME);disc(29,127,SLOT);disc(8,130,FRAME);
+        for(let n=0;n<8;n++){const a=n*Math.PI/4,c=Math.cos(a),q=Math.sin(a);prof([[x-q*3,42+c*3],[x+c*31-q*2,42+q*31+c*2],[x+c*31+q*2,42+q*31-c*2],[x+q*3,42-c*3]],s*126,s*129,FRAME)}
+      }
+      for(let x=232;x<490;x+=50)prof([[x+8,58],[x+12,58],[x+12,92],[x+8,92]],s*118,s*127,METAL);
+      for(let x=232;x<490;x+=50)for(let n=0;n<4;n++)prof([[x,58+n*7],[x+20,58+n*7],[x+20,62+n*7],[x,62+n*7]],s*118,s*127,METAL);
+    }
     part(0,190,0);prof([[40,86],[690,86],[690,104],[40,104]],-140,140,WOOD);
     // D'après une photo de mai 1918 : ridelles continues, capot et silencieux à l'air libre
     for(const s of [-1,1]){part(0,300,s*190);prof([[45,104],[685,104],[685,200],[45,200]],s*130,s*140,HULL)}
@@ -2659,10 +2793,23 @@ function buildA7U(){
     part(0,0,s*580);gun(920,230,s*364,2,s*75);
   }
   part(0,0,0);side([[160,140],[340,92],[850,98],[1170,185],[1300,300],[1300,440],[430,470],[170,300]],-140,140,HULL2);
-  part(0,250,0);box(330,640,-45,95,-125,125,HULL);                       // poste d'observation
+  part(0,120,0);
+  for(const [x0,x1,y0,y1] of [[668,748,90,94],[760,840,94,98],[880,1100,104,166]]){
+    const q=(a,ya,b,yb,w,col,lift)=>solid([[a,ya,-w],[b,yb,-w],[b,yb,w],[a,ya,w]].map(p=>P(...p)),[[a,ya,-w],[b,yb,-w],[b,yb,w],[a,ya,w]].map(([x,y,z])=>P(x,y-lift,z)),col);
+    q(x0,y0,x1,y1,105,HULL2,5);
+    for(let i=1;i<6;i++){const t=i/6,u=t+.04;q(x0+(x1-x0)*t,y0+(y1-y0)*t,x0+(x1-x0)*u,y0+(y1-y0)*u,95,BELT,7)}
+  }
+  for(const s of [-1,1]){part(0,0,s*520);for(const [x,y] of [[120,285],[150,335],[190,375],[240,415],[305,440],[375,455]])solid(circle(13,10,(u,v)=>P(x+u,y+v*1.3,s*252)),circle(13,10,(u,v)=>P(x+u,y+v*1.3,s*258)),BELT)}
+  part(0,250,0);side([[322,95],[358,-45],[612,-45],[648,95]],-125,125,HULL);        // poste d'observation
+  for(const s of [-1,1]){
+    part(-260,0,s*80);side([[153,170],[161,168],[167,232],[159,234]],s*22,s*72,HULL2);
+    part(150,0,s*430);box(1008,1015,185,365,Math.min(s*262,s*294),Math.max(s*262,s*294),HULL2);
+  }
+  part(260,0,0);box(1297,1307,315,425,-48,48,HULL2);for(const y of [335,395])box(1305,1311,y,y+12,-44,-20,BELT);
+  for(const s of [-1,1]){part(-260,0,s*80);for(const y of [182,215])side([[151,y],[157,y],[159,y+9],[153,y+9]],s*58,s*76,BELT)}
   side([[330,-45],[640,-45],[600,-78],[370,-78]],-100,100,HULL2);
-  part(-250,250,0);gun(330,20,0,0,-90);
-  part(250,250,0);gun(640,20,0,0,90);
+  part(-250,250,0);gun(340,20,0,0,-90);
+  part(250,250,0);gun(630,20,0,0,90);
   return faces.splice(0);
 }
 
@@ -2704,12 +2851,13 @@ function medD(v){
   // à l’avant, la chenille s’enroule autour de la grande roue (photos) : arc centré sur son axe
   const arc=Array.from({length:7},(_,i)=>{const a=(90+i*30)*Math.PI/180;return[140+108*Math.cos(a),435-108*Math.sin(a)]});
   k.tracks(hull2d(pr([...arc,[400,320],[900,290],[1200,262],[1500,248],[1590,255],[1610,330],[1590,420],[1500,520],[1300,590],[900,620],[500,610],[200,560]])),inner,outer);
-  // DM et D** construits : flanc profond qui suit la courbe de la chenille (photos) ; la maquette et le Tropical gardent la plaque courte
-  const deep=v==='md'||v==='md2';
-  const skirt=deep?[[240,405],[900,345],[1430,305],[1470,380],[1440,500],[1300,556],[900,586],[520,574],[300,520],[235,455]]:v==='mdL'?[[300,385],[1430,362],[1470,420],[1420,480],[320,490]]:[[300,395],[400,385],[1380,360],[1450,415],[1400,515],[1280,575],[500,590],[340,540],[290,465]];
+  // DM et D** construits : flanc profond qui suit la courbe de la chenille (photos) ; la maquette garde la plaque courte
+  const deep=v==='md'||v==='md2';   // ferrures et disque arrière : DM et D** seulement
+  const skirt=deep||v==='mdT'?[[240,405],[900,345],[1430,305],[1470,380],[1440,500],[1300,556],[900,586],[520,574],[300,520],[235,455]]:v==='mdL'?[[300,385],[1430,362],[1470,420],[1420,480],[320,490]]:[[300,395],[400,385],[1380,360],[1450,415],[1400,515],[1280,575],[500,590],[340,540],[290,465]];
   for(const z of [-1,1]){
     part(0,0,z*230);k.prof(pr(skirt),z*outer,z*(outer+3),HULL);
-    if(v==='md')k.seg([X(700),Y(450),z*(outer+3)],[X(700),Y(450),z*(outer+7)],66,HULL2);      // grande trappe ronde du flanc
+    if(v==='mdT')k.seg([X(560),Y(455),z*(outer+3)],[X(560),Y(455),z*(outer+6)],17,BELT);          // hublot du Tropical
+    if(v==='md')k.seg([X(700),Y(450),z*(outer+3)],[X(700),Y(450),z*(outer+7)],33,HULL2);      // trappe ronde du flanc
     if(deep){
       // coque boulonnée sur la roue arrière, et ferrures des galets au bas du flanc
       k.prof(pr([[1420,330],[1455,292],[1505,280],[1550,300],[1570,345],[1555,400],[1500,455],[1435,468]]),z*(outer+3),z*(outer+6),HULL2);
@@ -2727,6 +2875,8 @@ function medD(v){
   if(v==='mdT'){                                                                               // Tropical : petite casemate, long cadre arrière ouvert
     k.prof(pr([[350,345],[350,205],[610,205],[610,335]]),-w,w,HULL);
     k.prof(pr([[470,205],[470,155],[580,155],[580,205]]),-w*.6,w*.6,HULL2);
+    for(let py=232;py<=322;py+=22)k.prof(pr([[343,py],[351,py],[351,py+8],[343,py+8]]),-w*.8,w*.8,BELT);   // lames de la face avant
+    for(const s of [-1,1])k.seg([X(480),Y(265),s*w],[X(480),Y(265),s*(w+4)],15,BELT);                       // hublot de casemate
     for(const z of [-w,w]){k.seg([X(610),Y(225),z],[X(1150),Y(225),z],8,HULL2);for(const px of [850,1150])k.seg([X(px),Y(225),z],[X(px),Y(310),z],6,HULL2)}
     return;
   }
@@ -2738,14 +2888,15 @@ function medD(v){
     part(200,300,0);k.prof(pr([[780,320],[800,272],[880,272],[900,320]]),w*.1,w*.7,HULL2);     // coffre du pont
     part(0,400,0);
   }else if(v==='md2'){
-    k.prof(pr([[450,345],[450,190],[520,130],[680,150],[730,165],[730,340]]),-w,w,HULL);
-    k.slab(front(26,w),Y(190),[[X(420),-12],[X(450),-w],[X(450),w],[X(420),12]],Y(165),HULL2);
+    k.prof(pr([[450,345],[450,190],[490,175],[680,125],[730,115],[730,340]]),-w,w,HULL);   // toit remontant vers l'arrière
+    k.slab(front(26,w),Y(190),[[X(420),-12],[X(450),-w],[X(450),w],[X(420),12]],Y(172),HULL2);
   }else{
     k.prof(pr([[450,345],[450,190],[490,165],[680,115],[725,112],[725,340]]),-w,w,HULL);       // toit remontant vers l’arrière
     k.slab(front(26,w),Y(190),front(14,w*.7),Y(172),HULL2);
     if(v==='md')for(const z of [-34,34])cupola(625,z,135);
   }
   nose();sides();
+  if(v==='md0')return;                                                                         // la maquette n'a pas de silencieux
   part(300,400,0);                                                                             // échappement sur le pont arrière
   const ez=-w*.5;k.seg([X(900),Y(262),ez],[X(1200),Y(248),ez],14,BELT);
   for(const px of [940,1150])k.seg([X(px),Y(262),ez],[X(px),Y(310),ez],4,BELT);
@@ -2780,7 +2931,7 @@ const BUILD={
       part(280,120,z*90);k.seg([X(1196),Y(190),z*3],[X(1110),Y(256),z*72],3.5,BELT);
     }
     part(-260,260,0);k.seg([X(150),Y(300),80],[X(158),Y(120),80],6,GUN);k.seg([X(158),Y(120),80],[X(196),Y(30),80],6,GUN);  // échappement
-    part(0,520,0);k.seg([X(842),Y(40),-30],[X(812),Y(40),-30],13,BELT);                      // phare
+    part(0,520,0);k.seg([X(842),Y(40),30],[X(812),Y(40),30],13,BELT);                      // phare
     k.lathe(c(740,0)[0],0,c(0,40)[1],40,c(0,18)[1],28,8,HULL);
     // Rotules de mitrailleuse sur les flancs, canon de 75 à l'avant droit
     for(const z of [-1,1]){
@@ -2815,11 +2966,14 @@ const BUILD={
     const L=545,k=kit(L),s=.65,X=px=>(px-52)*s,Y=py=>(382-py)*s,pr=a=>a.map(([x,y])=>[X(x),Y(y)]);
     k.tracks(hull2d(pr([[55,285],[75,245],[130,225],[640,225],[700,255],[716,300],[690,355],[600,380],[140,380],[70,340]])),55,100);
     part(0,0,0);k.prof(pr([[110,205],[868,205],[868,235],[715,320],[140,320]]),-55,55,HULL2);
-    part(0,200,0);k.prof(pr([[105,205],[875,205],[875,215],[105,215]]),-106,106,HULL2);   // ceinture
+    part(0,200,0);k.prof(pr([[105,205],[640,205],[640,215],[105,215]]),-106,106,HULL2);   // ceinture
+    const tail=(xa,xb,wa=104,wb=70)=>[[xa,-wa],[xb,-wb],[xb,wb],[xa,wa]];
+    k.slab(tail(X(640),X(875),106,72),Y(215),tail(X(640),X(875),106,72),Y(205),HULL2);
     k.prof(pr([[180,48],[640,48],[640,205],[180,205]]),-106,106,HULL);
     k.prof(pr([[58,125],[180,48],[180,205],[112,205]]),-92,92,HULL);                      // avant incliné
-    k.slab(k.rect(X(640),X(868),104),Y(205),k.rect(X(640),X(815),104),Y(115),HULL);
-    k.slab(k.rect(X(640),X(815),104),Y(115),k.rect(X(640),X(642),104),Y(48),HULL);        // toit arrière en pente
+    k.slab(tail(X(640),X(868)),Y(205),tail(X(640),X(815),104,78),Y(115),HULL);
+    k.slab(tail(X(640),X(815),104,78),Y(115),tail(X(640),X(642),104,104),Y(48),HULL);        // toit arrière en pente
+    part(300,200,0);k.seg([X(845),Y(152),-66],[X(845),Y(152),66],11,BELT);                  // silencieux transversal
     part(0,330,0);k.prof(pr([[177,12],[278,12],[278,48],[177,48]]),-100,-20,HULL2);        // poste surélevé
     for(const [px,z] of [[595,-57],[405,53]]){part(0,420,z*2);k.lathe(X(px),z,Y(48),29,Y(20),24,10,HULL);k.lathe(X(px),z,Y(20),24,Y(14),12,10,HULL2)}
     part(-260,200,-30);k.shot(X(70),Y(142),-12,-1,0,0,42,9);
@@ -2885,8 +3039,10 @@ const BUILD={
     // Superstructure fixe : pan arrière incliné, face avant arrondie (à pans)
     part(0,300,0);k.prof(pr([[420,285],[476,213],[492,197],[560,196],[560,285]]),-55,55,HULL);
     const face=(x0,x1,w,n)=>[[X(x1),-n],[X(x0),-w],[X(x0),w],[X(x1),n]];
+    const cast=faces.length;
     k.slab(face(560,612,55,34),Y(285),face(560,608,55,34),Y(230),HULL);
     k.slab(face(560,608,55,34),Y(230),face(560,585,50,24),Y(197),HULL);
+    for(const f of faces.slice(cast))f.edge=f.edge.map(()=>false);   // bloc coulé : ni arêtes ni rivets
     part(0,420,0);k.prof(pr([[500,196],[500,190],[560,190],[560,196]]),-26,26,HULL2);        // trappe de toit
     for(const z of [-1,1]){part(0,300,z*200);k.prof(pr([[492,215],[548,215],[548,282],[492,282]]),z*55,z*57,HULL2)}   // portes latérales
     for(const z of [-22,22]){part(-200,330,z*6);k.slab([[X(436),z-14],[X(431),z-14],[X(431),z+14],[X(436),z+14]],Y(264),[[X(478),z-14],[X(473),z-14],[X(473),z+14],[X(478),z+14]],Y(210),HULL2)}   // portes arrière sur le pan
@@ -2896,6 +3052,7 @@ const BUILD={
     part(260,300,-260);k.seg([X(635),Y(285),-50],[X(635),Y(240),-50],3,BELT);k.seg([X(624),Y(237),-50],[X(644),Y(237),-50],13,BELT);
     part(300,250,100);k.seg([X(604),Y(247),18],[X(617),Y(247),18],21,HULL2);
     k.shot(X(617),Y(247),18,-1,0,0,34,6);
+    k.seg([X(617),Y(237),18],[X(646),Y(237),18],3,BELT);                 // petit tube au-dessus (photos)
   },
   md(){medD('md')},md0(){medD('md0')},md2(){medD('md2')},mdL(){medD('mdL')},mdT(){medD('mdT')},
   // Mark VI (projet de 1917) : d’après la photo de la maquette en bois ; cotes estimées (environ 8 m), flanc droit supposé symétrique
@@ -2949,7 +3106,8 @@ const BUILD={
     }
   },
   // cotes relevées sur le plan agrandi (vue de côté, avant à droite) : 7,40 m entre les bouts de chenille, 3,81 m à la coupole
-  fi2(){
+  fi34(){BUILD.fi2(true)},
+  fi2(g34){
     const k=kit(740),s=.5522,X=px=>(1448-px)*s,Y=py=>(735-py)*s,pr=a=>a.map(([x,y])=>[X(x),Y(y)]);
     k.tracks(hull2d(pr([[108,545],[125,490],[170,450],[250,430],[1320,430],[1385,450],[1440,500],[1448,565],[1420,620],[1340,660],[1050,725],[500,725],[200,650],[125,590]])),96,138,250);
     // caisse entre les chenilles, puis les deux jupes qui descendent jusqu’aux chariots
@@ -2967,13 +3125,16 @@ const BUILD={
     part(-220,200,0);k.prof(pr([[1105,270],[1190,262],[1270,295],[1340,388],[1340,402],[1180,402]]),-55,55,HULL2);
     k.prof(pr([[1195,262],[1268,293],[1268,287],[1195,256]]),-30,30,PLATE);
     // coupole hémisphérique et canon
-    part(0,420,0);const t=X(692),h=Y(197);
+    part(0,420,0);const t=X(692),h=Y(197),r=faces.length;
     k.lathe(t,0,h,82,h+43,71,16,HULL);k.lathe(t,0,h+43,71,h+68,48,16,HULL);k.lathe(t,0,h+68,48,h+82,22,16,HULL);k.lathe(t,0,h+82,22,h+86,8,16,HULL2);
-    part(-300,420,0);k.shot(t-74,h+35,0,-1,0,0,60,9);
+    part(-300,420,0);k.shot(t-74,h+35,0,-1,0,0,30,9);
+    turn(r,'Coupole du canon de 65',P(t*1500/740,580-h*1500/740,0),[-180,180],'historique');
     // 7 mitrailleuses sous masque : 2 aux angles avant, 1 par flanc, 3 à l'arrière, chacune dans son boîtier
     const box=(x0,x1,z0,z1)=>k.prof([[x0,248],[x1,248],[x1,284],[x0,284]],z0,z1,HULL2),mg=66;
     for(const z of [-1,1]){
-      part(-230,200,z*150);box(X(1100),X(1020),z*82,z*122);k.aim(X(1100),266,z*102,-1,0,0,mg);
+      part(-230,200,z*150);box(X(1100),X(1020),z*82,z*122);
+      // en 1934, les deux mitrailleuses avant deviennent des canons de 37/40 Vickers-Terni
+      if(g34){const c=ARMS.canon;ARMS.canon='vt37';k.shot(X(1100),266,z*102,-1,0,0,110,7);ARMS.canon=c}else k.aim(X(1100),266,z*102,-1,0,0,mg);
       part(0,200,z*290);box(X(690),X(585),z*122,z*140);k.aim(X(637),266,z*140,0,z,0,mg);
       part(230,200,z*150);box(X(360),X(285),z*82,z*122);k.aim(X(285),266,z*102,1,0,0,mg);
     }
@@ -3053,6 +3214,7 @@ function planTsar(){
     for(const y of [330,408])k.seg([782,y,s*467],[782,y,s*472],9,BELT);
     // jambes de force vers la poutre arrière
     part(300,0,s*200);k.seg([862,450,s*210],[1022,450,s*70],7,HULL2);
+    k.seg([862,330,s*210],[1022,450,s*70],6,HULL2);for(const t of [.33,.66]){const x=862+160*t,z=s*(210-140*t);k.seg([x,450,z],[x,330+120*t,z],4,HULL2)}
   }
   // Tourelle haute : collier, col étroit, cylindre à regards, calotte
   part(0,330,0);
@@ -3075,21 +3237,25 @@ function planTsar(){
   return faces.splice(0);
 }
 // ---- T-18 et SU-18 : cotes en pixels du plan du T-18 (le SU-18 reprend son châssis) ----
-function planT18(spg){
+function planT18(spg,g45,m30,m29,m18){
   const k=planKit(12,1470,722),{prof,slab,loft,lathe,seg,gunTo}=k;
   const track=[[12,560],[22,510],[50,465],[90,440],[135,432],[420,410],[600,412],[800,430],[1080,470],[1140,520],[1158,570],[1140,620],[1090,670],[1000,700],[850,722],[250,722],[120,690],[40,630]];
   for(const s of [-1,1]){part(0,0,s*230);prof(track,s*188,s*295,BELT,{cap:FRAME})}
   part(0,0,0);
-  loft([[120,100,100,402,440],[215,135,135,390,520],[420,186,186,362,650],[480,186,186,270,650],[960,186,186,270,650],[1065,186,186,282,600],[1100,150,150,420,560]],HULL);
+  loft([[120,100,100,402,440],[215,135,135,390,520],[m18?412:420,186,186,362,650],[m18?430:480,186,186,270,650],[960,186,186,270,650],[1065,186,186,282,600],[1100,150,150,420,560]],HULL);
   // Niches au-dessus des chenilles
   for(const s of [-1,1]){part(0,80,s*300);
     const plan=[[500,s*180],[630,s*277],[885,s*277],[975,s*180]];
     slab(plan,372,plan,278,HULL);
     // Garde-boue : tôle mince sur toute la longueur de la chenille, avec sa patte avant
-    const fender=[[150,396],[420,362],[665,360],[965,427],[1075,449]];
+    const fender=[[150,396],[420,362],[665,360],[965,427],[1075,449],...m18?[[1136,471]]:[]];
     for(let i=0;i<fender.length-1;i++){const [[a,ya],[b,yb]]=[fender[i],fender[i+1]];prof([[a,ya],[b,yb],[b,yb+10],[a,ya+10]],s*188,s*296,HULL2)}
     prof([[150,400],[172,398],[172,434],[150,436]],s*272,s*292,HULL2);
   }
+  if(m18){ // T-18M, profil seul : caisson arrière et volet incliné à la place de la prise d'air, plus de queue (largeurs estimées)
+    part(160,260,0);prof([[874,300],[885,251],[980,251],[1000,300],[1000,414],[874,414]],-150,150,HULL2);
+    prof([[1000,300],[1045,300],[1105,425],[1070,432]],-140,140,HULL2);
+  }else{
   part(160,260,0);prof([[858,270],[893,222],[915,215],[1000,270]],-70,70,HULL2);   // prise d'air du moteur
   // Queue de franchissement
   for(const s of [-1,1]){part(330,0,s*90);
@@ -3099,6 +3265,7 @@ function planT18(spg){
     prof([[1396,398],[1468,312],[1482,320],[1420,420]],s*66,s*86,BELT);
   }
   part(330,0,0);prof([[1330,398],[1405,397],[1405,410],[1330,411]],-66,66,HULL2);
+  }
   if(spg){
     // Casemate : pan avant évasé puis flanc arrière en triangle (arête en diagonale sur le plan couleur)
     part(0,380,0);
@@ -3119,19 +3286,39 @@ function planT18(spg){
   }else{
     const r24=faces.length;part(0,330,0);
     const low=[[462,0],[515,-183],[750,-183],[855,0],[750,183],[515,183]],high=[[500,0],[540,-142],[730,-142],[815,0],[730,142],[540,142]];
-    slab(low,270,high,117,HULL);
-    part(0,520,0);lathe(652,16,117,102,78,102,HULL2);
-    lathe(652,16,78,118,45,112,HULL);lathe(652,16,45,112,14,70,HULL);
+    if(m30){ // tourelle à niche arrière, cotes du plan du modèle 1930
+      slab([[441,0],[510,-174],[760,-174],[847,-120],[847,120],[760,174],[510,174]],270,[[452,0],[519,-164],[760,-164],[840,-115],[840,115],[760,164],[519,164]],219,HULL);
+      slab([[452,0],[519,-164],[750,-164],[905,-144],[905,144],[750,164],[519,164]],219,[[473,0],[535,-144],[750,-144],[905,-144],[905,144],[750,144],[535,144]],117,HULL);
+    }else slab(low,270,high,117,HULL);
+    part(0,520,0);
+    if(m18){lathe(652,16,117,145,105,145,HULL2);lathe(652,16,105,138,69,100,HULL)} // couvercle conique du T-18M
+    else{lathe(652,16,117,102,78,102,HULL2);
+    lathe(652,16,78,118,45,112,HULL);lathe(652,16,45,112,14,70,HULL)}
     // Canon à gauche, mitrailleuse jumelée à droite, chacun sur son pan avant
+    if(g45){ // canon de 45 mm sous mantelet en caisson, niche arrière (photo d’archive et profil)
+      part(300,520,0);prof([[800,128],[895,138],[895,232],[805,245]],-105,105,HULL);
+      part(-300,330,0);prof([[405,138],[535,132],[535,218],[410,214]],-70,70,HULL2);
+      seg([405,170,0],[345,170,0],30,HULL2);
+      gunTo([370,170,0],[70,170,0],15,true);turn(r24,'Tourelle',k.at(652,0,0),[-180,180],'logique');
+    }else if(m30){ // 37 mm à gauche, mitrailleuse DT en rotule à droite ; porte sur le flanc droit
+      part(-300,330,120);prof([[445,160],[520,160],[520,238],[450,238]],28,132,HULL2);
+      gunTo([495,181,73],[305,181,73],13,true);seg([470,212,73],[390,212,73],12,BELT);
+      part(-300,330,-120);seg([505,210,-77],[468,210,-77],28,HULL2);gunTo([478,210,-77],[425,210,-77],7);
+      part(0,330,-200);prof([[632,154],[696,154],[696,218],[632,218]],-163,-150,HULL2);prof([[640,157],[688,157],[688,165],[640,165]],-167,-160,BELT); // porte et sa poignée
+      part(300,330,0);prof([[903,128],[909,128],[909,208],[903,208]],-70,70,HULL2); // trappe de la niche : deux charnières, une poignée
+      for(const z of [-45,45])prof([[904,122],[913,122],[913,142],[904,142]],z-9,z+9,BELT);prof([[907,182],[914,182],[914,190],[907,190]],-18,18,BELT);
+      turn(r24,'Tourelle',k.at(652,0,0),[-180,180],'logique');
+    }else{
     part(-300,330,120);prof([[462,150],[515,145],[515,235],[466,232]],55,125,HULL2);
     gunTo([495,181,90],[312,181,143],13,true);seg([480,208,95],[372,208,126],12,BELT);
     part(-300,330,-120);seg([505,198,-86],[478,198,-94],30,HULL2);
-    for(const dz of [-9,9])gunTo([500,198,-88+dz],[405,198,-116+dz],7);turn(r24,'Tourelle',k.at(652,0,0),[-180,180],'logique');
+    if(m29)gunTo([500,198,-88],[405,198,-116],7);else for(const dz of [-9,9])gunTo([500,198,-88+dz],[405,198,-116+dz],7);turn(r24,'Tourelle',k.at(652,0,0),[-180,180],'logique');
+    }
   }
   return faces.splice(0);
 }
 // Train de roulement du T-18 : suspension à ressorts verticaux
-function t18Gear(f,add){
+function t18Gear(f,add,m18){
   const xs=f.pts.map(p=>p[0]),ys=f.pts.map(p=>p[1]),z=f.pts[0][2];
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const at=([x,y])=>[x0+(x-12)/1146*(x1-x0),y1-(y-410)/312*(y1-y0),z];
@@ -3140,14 +3327,19 @@ function t18Gear(f,add){
   const cx=(x0+x1)/2,cy=(y0+y1)/2,hx=(x1-x0)/2,hy=(y1-y0)/2;
   add(f,f.pts.map(p=>[cx+(p[0]-cx)*(hx-24)/hx,cy+(p[1]-cy)*(hy-24)/hy,z]),SLOT);
   poly([[230,470],[600,445],[900,460],[1000,540],[960,625],[270,625],[225,560]],HULL2,false);
-  for(const [x,y] of [[390,445],[490,442],[590,442],[825,462]]){disc(x,y,26,METAL,14);disc(x,y,8,SLOT,8,false)}
+  for(const [x,y] of m18?[[449,432],[687,432]]:[[390,445],[490,442],[590,442],[825,462]]){disc(x,y,26,METAL,14);disc(x,y,8,SLOT,8,false)} // T-18M : deux rouleaux
+  if(m18)poly([[449,450],[520,466],[616,466],[687,450],[616,476],[520,476]],FRAME);
   for(const x of [435,655,880]){poly([[x-14,490],[x+14,490],[x+14,525],[x-14,525]],METAL);poly([[x-28,525],[x+28,525],[x+28,615],[x-28,615]],FRAME);poly([[x-12,615],[x+12,615],[x+12,660],[x-12,660]],METAL)}
   for(const x of [282,377,492,600,715,818,932]){disc(x,673,40,METAL,18);disc(x,673,27,PAD,16);disc(x,673,9,SLOT,8,false)}
   poly([[303,632],[318,642],[418,508],[403,498]],METAL);                                  // tendeur
   poly([[135,553],[300,545],[300,560],[135,568]],FRAME);
-  disc(135,560,115,METAL,30);disc(135,560,96,HULL,28);disc(135,560,32,METAL,14);disc(135,560,12,SLOT,8,false);
+  disc(135,560,115,METAL,30);disc(135,560,96,m18?FRAME:HULL,28);
+  if(m18)for(let i=0;i<6;i++){const a=i*Math.PI/3,u=Math.cos(a),v=Math.sin(a);poly([[135-v*9,560+u*9],[135+u*98-v*9,560+v*98+u*9],[135+u*98+v*9,560+v*98-u*9],[135+v*9,560-u*9]],METAL,false)} // roue à six rayons
+  disc(135,560,32,METAL,14);disc(135,560,12,SLOT,8,false);
   poly(circle(1,28,(u,v)=>[u,v]).map(([u,v],i)=>[1052+u*(i%2?80:96),580+v*(i%2?80:96)]),METAL);
-  disc(1052,580,66,HULL,22);disc(1052,580,32,METAL,14);disc(1052,580,15,SLOT,8,false);
+  if(!m18)disc(1052,580,66,HULL,22);
+  if(m18)for(let i=0;i<8;i++)disc(1052+44*Math.cos(i*Math.PI/4),580+44*Math.sin(i*Math.PI/4),13,BELT,8,false); // barbotin ajouré (pas en SLOT : dressTracks le prendrait pour un maillon peint)
+  disc(1052,580,m18?22:32,METAL,14);disc(1052,580,m18?10:15,SLOT,8,false);
 }
 
 // Medium Mark C, en pixels de la coupe de 1918 (x retourné depuis l'avant ; 1,86 px par cm).
@@ -3278,10 +3470,61 @@ function planSPG(id){
   }
   return faces.splice(0);
 }
+// Jeffery-Poplavko : relevé en pixels sur la photo de côté de Zolochiv (1917) agrandie ×3, retournée avant à gauche ;
+// 1440 px = 4,52 m. Largeur 2 m ; plan et dessus d'après les photos plongeantes (reconstruction).
+const JEP=()=>planKit(30,1440,722);
+function planPoplavko(proto){
+  const k=JEP(),{prof,loft,seg,gunTo}=k;
+  part(0,-130,0);prof([[260,560],[1340,560],[1340,600],[260,600]],-90,90,BELT);
+  for(const x of [488,1300]){
+    seg([x,604,-260],[x,604,260],16,BELT);seg([x,604,-30],[x,604,30],40,BELT);
+    for(const s of [-1,1]){part(0,0,s*260);roadWheel(k,x,604,118,s*232,s*296,'disc')}
+  }
+  // Caisse : nez fuyant, pan du conducteur, casemate aux flancs en deux pans, puis partie arrière basse et fermée
+  part(0,150,0);
+  loft([[92,200,200,440,450],[150,218,215,235,450],[440,262,255,215,450],[570,292,280,68,450],[690,318,307,68,450],[912,295,278,68,450]],HULL);
+  part(330,100,0);loft([[912,288,235,300,450],[1470,255,200,335,450]],HULL);
+  // Bas de caisse entre les roues, sous le nez et sous l'arrière
+  part(0,0,0);
+  prof([[92,450],[330,450],[330,650],[70,530]],-200,200,HULL2);
+  loft([[130,205,205,540,560],[335,310,310,520,645]],HULL);                              // tôles évasées du nez aux garde-boue
+  prof([[330,450],[912,450],[912,610],[700,662],[330,650]],-225,225,HULL2);
+  prof([[912,450],[1470,450],[1440,520],[1130,640],[912,610]],-222,222,HULL2);
+  for(const s of [-1,1]){
+    part(0,0,s*330);
+    prof([[640,450],[912,450],[912,605],[700,662],[640,655]],s*225,s*296,HULL);
+    prof([[912,450],[1140,450],[1140,640],[912,610]],s*222,s*282,HULL);
+    fender(k,[[335,645],[330,560],[370,480],[440,447],[540,480],[600,560],[640,655]],s*220,s*312);
+    fender(k,[[1130,640],[1150,530],[1220,460],[1305,440],[1390,465],[1440,540]],s*215,s*306);
+  }
+  // Volet du radiateur, relevé sur le nez au-dessus de son ouverture ; capots de vision du conducteur
+  part(-120,0,0);prof([[134,300],[102,419],[94,417],[126,298]],-130,130,SLOT);
+  part(-250,0,0);
+  if(proto)k.slab([[132,-160],[147,-160],[147,160],[132,160]],282,[[20,-90],[35,-90],[35,90],[20,90]],392,HULL2);   // volet en trapèze, pendu à ses charnières
+  else prof([[132,278],[147,296],[-45,412],[-58,396]],-160,160,HULL2);
+  part(-150,300,0);prof([[478,176],[512,137],[484,140],[464,162]],5,80,HULL2);prof([[492,160],[545,99],[524,101],[482,148]],95,165,HULL2);
+  // Pan coupé de la porte droite : en volume, un trait peint serait rogné par la facette
+  part(0,200,-260);seg([480,227,-264],[526,192,-274],3.5,BELT);seg([526,192,-274],[556,171,-280],3.5,BELT);
+  // Volets d'embrasure à deux battants, en relief sur les flancs
+  for(const [x,s,z] of [[630,1,297],[815,1,303],[780,-1,304]]){
+    part(0,200,s*260);for(const d of [-42,16])prof([[x+d,139],[x+d+26,139],[x+d+26,201],[x+d,201]],s*(z-16),s*(z+10),HULL2);
+  }
+  // Deux Maxim : pan avant droit et flanc gauche
+  part(-260,300,-150);gunTo([505,152,-110],[385,152,-110],7);
+  part(-100,200,450);gunTo([630,170,292],[566,170,398],7);
+  if(proto){
+    // « Tcharodeï » : projecteur sur le toit et avant-bec en cornières pour franchir les barbelés
+    part(-100,420,0);seg([615,70,0],[615,30,0],9,HULL2);seg([625,12,0],[585,12,0],36,HULL2);seg([585,12,0],[580,12,0],29,METAL);
+    part(-450,0,0);
+    for(const s of [-1,1]){seg([185,262,s*190],[-260,262,s*20],9,HULL2);seg([80,515,s*180],[-260,262,s*20],9,HULL2);seg([125,340,s*170],[-130,365,s*85],8,HULL2)}
+    seg([-260,262,-24],[-260,262,24],11,BELT);
+  }
+  return faces.splice(0);
+}
 function buildExtra(m){
   if(m==='mkD')return buildMark('mk4',false);
   if(m==='a7M')return buildA7('a7');
-  const drawn={sc1:()=>planSaint(false),sc2:()=>planSaint(true),fcm1a:()=>planFCM(false),fcm1a75:()=>planFCM(true),mk8:planMk8,scA:()=>planSPG('scA'),sc220:()=>planSPG('sc220'),sc280:()=>planSPG('sc280'),medB:planMedB,medC:planMedC,kw:planKW,lk2:planLK,lk1:planLK1,orion1:planOrion1,orion2:()=>planOrion2(false),orion2t:()=>planOrion2(true),f21:()=>planFiat(false),f30:()=>planFiat(true),rr14:()=>planRolls('rr14'),rr21i:planRollsIndian,pgAC:()=>planPeugeot(true),pgAM:()=>planPeugeot(false),a5p:planBussing,ev4:planEhrhardt,lzm:planLancia,lz1:planLancia1Z,wam:()=>planWhite(false),wam15:()=>planWhite(false,'steel'),wl50:()=>planWhite(true),wl80:planLaffly80,wh17:planWhiteUS,gc1:()=>planGunCarrier(false),gcg:()=>planGunCarrier(true),obs:planOberschlesien,rr20:()=>planRolls('rr20'),rr20a:()=>planRolls('rr20a'),rr24:()=>planRolls('rr24'),lanch:planLanchester,min14:()=>planMinerva(false),min37:()=>planMinerva(true),au2:planAustin2,au3:planAustin2,auPut:()=>planPutilov(false),auKeg:()=>planPutilov(true),c2:planC2,c2bis:()=>planC2('bis'),c2L:()=>planC2('L'),ford3:planFord,mk9:planMk9,gar:planGarford,garN:planGarford,tsar:planTsar,t18:()=>planT18(false),su18:()=>planT18(true)}[m];
+  const drawn={sc1:()=>planSaint(false),sc2:()=>planSaint(true),fcm1a:()=>planFCM(false),fcm1a75:()=>planFCM(true),mk8:planMk8,scA:()=>planSPG('scA'),sc220:()=>planSPG('sc220'),sc280:()=>planSPG('sc280'),medB:planMedB,medC:planMedC,kw:planKW,lk2:()=>planLK(),strv21:()=>planLK(21),strv29:()=>planLK(29),strv21c:()=>planLK(37),lk1:planLK1,orion1:planOrion1,orion2:()=>planOrion2(false),orion2t:()=>planOrion2(true),f21:()=>planFiat(false),f30:()=>planFiat(true),f30m:()=>planFiat(false),rr14:()=>planRolls('rr14'),rr21i:planRollsIndian,pgAC:()=>planPeugeot(true),pgAM:()=>planPeugeot(false),a5p:planBussing,ev4:planEhrhardt,lzm:planLancia,lz1:planLancia1Z,wam:()=>planWhite(false),wam15:()=>planWhite(false,'steel'),wl50:()=>planWhite(true),wl80:planLaffly80,wh17:planWhiteUS,gc1:()=>planGunCarrier(false),gcg:()=>planGunCarrier(true),obs:planOberschlesien,rr20:()=>planRolls('rr20'),rr20a:()=>planRolls('rr20a'),rr24:()=>planRolls('rr24'),lanch:planLanchester,min14:()=>planMinerva(false),min37:()=>planMinerva(true),au2:planAustin2,au3:planAustin2,auPut:()=>planPutilov(false),auKeg:()=>planPutilov(true),c2:planC2,c2bis:()=>planC2('bis'),c2L:()=>planC2('L'),ford3:planFord,mk9:planMk9,gar:planGarford,garN:planGarford,jep:()=>planPoplavko(false),jepCh:()=>planPoplavko(true),tsar:planTsar,t18:()=>planT18(false),t1829:()=>planT18(false,false,false,true),t1830:()=>planT18(false,false,true),t1845:()=>planT18(false,true),t18m:()=>planT18(false,false,false,true,true),su18:()=>planT18(true)}[m];
   if(drawn)return drawn();
   BUILD[m]();
   return faces.splice(0);
@@ -3289,10 +3532,13 @@ function buildExtra(m){
 // ---- Style dessin animé et détails peints sur les faces ----
 // Un détail est un polygone dans le plan d'une face, placé juste après elle : l'arbre BSP conserve cet ordre.
 const INK=[34,36,32],PAD=[118,120,116],SLOT=[62,64,62],PLATE=[1,1,1],RIVET=[2,2,2],METAL=[150,154,150],HOLE=[44,46,44];
-const PALETTES={ // coque, coque sombre, chenille, flanc, bois, armes
+const PALETTES={
+  'Suède':[[104,110,78],[86,92,64],[66,68,62],[96,102,72],[150,120,80],[52,56,58]], // vert olive, choisi : teinte de service non sourcée // coque, coque sombre, chenille, flanc, bois, armes
   'Royaume-Uni':[[168,160,92],[142,136,78],[88,86,80],[156,149,86],[176,132,82],[66,70,76]],
   'France':[[126,160,140],[104,136,120],[82,86,86],[114,148,130],[178,138,90],[62,68,76]],
   'Allemagne':[[148,160,150],[124,136,128],[80,82,84],[136,148,138],[170,132,90],[60,64,72]],
+  // gris-vert du Fiat 2000 présenté en 1934
+  'fi34':[[118,132,108],[100,113,92],[84,84,78],[108,122,98],[168,122,78],[66,68,72]],
   'Italie':[[184,170,116],[158,144,96],[90,86,78],[172,158,106],[168,122,78],[66,68,72]],
   'États-Unis':[[128,134,88],[108,114,74],[80,82,74],[118,124,80],[170,128,80],[62,64,68]],
   'URSS':[[108,140,86],[90,118,72],[80,82,74],[98,128,78],[176,132,80],[58,62,66]],
@@ -3300,7 +3546,7 @@ const PALETTES={ // coque, coque sombre, chenille, flanc, bois, armes
   'Autriche-Hongrie':[[136,148,150],[114,126,128],[80,82,84],[124,136,138],[176,132,82],[62,66,70]],
   'Russie':[[112,156,96],[92,132,80],[82,84,78],[102,144,88],[180,134,80],[60,64,68]]
 };
-const FRAMED=['willie','mother','mk1','mk2','mk3','mk4','mark5','mk5s','mk5ss','mkD','a7U','medB','medC','scA','sc220','sc280','kw','whip'];
+const FRAMED=['willie','mother','mk1','mk2','mk3','mk4','mark5','mk5s','mk5ss','mk6','mk7','mkD','a7U','medB','medC','scA','sc220','sc280','kw','whip'];
 
 function inside(pt,poly,i,j){
   let sign=0;
@@ -3351,11 +3597,11 @@ function decorate(list,id){
       disc(.82,SLOT);
       for(let i=0;i<12;i++){const a=i*Math.PI/6,c=Math.cos(a),n=Math.sin(a),w=r*.045;add(f,[[cx-w*n,cy+w*c,z],[cx+r*.84*c-w*n,cy+r*.84*n+w*c,z],[cx+r*.84*c+w*n,cy+r*.84*n-w*c,z],[cx+w*n,cy-w*c,z]],WOOD,false)}
       disc(.24,WOOD);
-    }else if(f.track==='cap'&&(id==='t18'||id==='su18')){
-      t18Gear(f,spun(add));
+    }else if(f.track==='cap'&&(id==='t18'||id==='t1829'||id==='t1830'||id==='t1845'||id==='t18m'||id==='su18')){
+      t18Gear(f,spun(add),id==='t18m');
     }else if(f.track==='cap'&&isFT(id)){
       ftRunningGear(f,add,id.startsWith('m17'));
-    }else if(f.track==='cap'&&(GEAR[id]||id==='f21'||id==='f30')){
+    }else if(f.track==='cap'&&(GEAR[id]||id==='f21'||id==='f30'||id==='f30m')){
       planGear(f,spun(add),id);
     }else if(f.track==='cap'){
       const wheels=spun(add);
@@ -3431,7 +3677,7 @@ function details(id,stamp){
   if(SPAD.has(id))return spadDetails(id,stamp);
   if(GOTHA.has(id))return gothaDetails(id,stamp);
   if(HP.has(id))return hpDetails(stamp);
-  if(D7.has(id))return d7Details(stamp);
+  if(D7.has(id))return d7Details(id,stamp);
   if(D3.has(id))return d3Details(stamp,id);
   if(N17.has(id))return n17Details(id,stamp);
   if(planDetails(id,stamp))return;
@@ -3470,11 +3716,11 @@ function details(id,stamp){
     if(id.startsWith('m17'))for(const s of [-1,1])stamp('x-',Z(s*30),Y(160),rectangle(20,8)); // fentes en plus
     }
     stamp('x+',Z(0),Y(215),rectangle(110,170),PLATE);                           // porte arrière
-    if(id==='ft31'){stamp('z+',X(466),Y(150),circle(52,18,(u,v)=>[u,v]),SLOT);stamp('z+',X(466),Y(150),circle(30,14,(u,v)=>[u,v]),METAL)}
+    if(id==='ft31'||id==='ftR'||id==='ftOc'){stamp('z+',X(466),Y(150),circle(52,18,(u,v)=>[u,v]),SLOT);stamp('z+',X(466),Y(150),circle(30,14,(u,v)=>[u,v]),METAL)}
     if(id==='ft75c')flanks(X(362),Y(0),rectangle(40,11));
     else if(id!=='ftTSF'&&id!=='m17tsf')flanks(X(262),Y(id==='ft75'?55:88),rectangle(40,10));
     else flanks(X(250),Y(90),rectangle(55,12));
-    const rear=id==='m17a1'?558:478;
+    const rear=id==='m17a1'?520:478;
     for(let k=0;k<4;k++)stamp('y+',X(rear+k*10),Z(48),rectangle(10,70),SLOT);    // persiennes du moteur
     for(let k=0;k<4;k++)stamp('y+',X(rear+k*10),Z(-48),rectangle(10,70),SLOT);
     stamp('z+',X(260),Y(133),rectangle(110,14),PLATE);
@@ -3487,7 +3733,8 @@ function details(id,stamp){
     for(const z of [-50,50])stamp('x-',z*S,at(0,235)[1],rectangle(48,13));
     hatch(at(190,0)[0],0,90,110);hatch(at(540,0)[0],0,90,110);
   }else if(id==='a7U'){
-    slit(380,10);slit(470,10);slit(560,10);eye('x-',-60,0);eye('x-',60,0);
+    flanks(470,10,ngon(17,12),SLOT);   // un sabord par flanc
+    eye('x-',-60,0);eye('x-',60,0);
     hub(flanks,1330,420,32);hub(flanks,180,240,28);door(500,330,130,150);
   }else if(id==='a7L'){
     for(let x=190;x<=1260;x+=153)flanks(x,276,rectangle(12,180),SLOT);
@@ -3500,7 +3747,7 @@ function details(id,stamp){
       whip:[609,[],[[360,240],[430,240]],[]],
       lk2:[510,[[360,150,70,70]],[[280,205],[420,205],[100,135]],[[130,0],[350,0]]],
       kw:[1298,[[300,200,90,100],[1000,200,90,100]],[[520,278],[920,278],[200,220],[1100,220]],[[330,0],[760,0]]]
-    }[id];
+    }[id.startsWith('strv')?'lk2':id];
     if(!T)return;
     const [len,doors,slits,hatches]=T,S=1500/len;
     // Goulottes à boue sur les flancs du Whippet
@@ -3513,7 +3760,7 @@ function details(id,stamp){
       flanks(X(70),Y(16.7),ngon(1.8*u,10),PLATE);flanks(X(70),Y(16.7),rectangle(2*u,.7*u),SLOT);
       stamp('x+',-52*S,580-222*S,ngon(7*S,10),PLATE);stamp('x+',-52*S,580-222*S,rectangle(8*S,3*S),SLOT);
       // porte arrière, sa trappe et sa rotule
-      stamp('x+',30*S,580-190*S,rectangle(58*S,104*S),PLATE);stamp('x+',30*S,580-151*S,rectangle(28*S,36*S),SLOT);
+      stamp('x+',30*S,580-190*S,rectangle(64*S,110*S),SLOT);stamp('x+',30*S,580-190*S,rectangle(58*S,104*S),PLATE);stamp('x+',30*S,580-151*S,rectangle(28*S,36*S),SLOT);
       // face avant, moitié droite : joint en biais et volet du pilote
       stamp('x-',-23*S,580-204*S,[[-23*S,12*S],[23*S,-6*S],[23*S,-10*S],[-23*S,8*S]],SLOT);
       stamp('x-',-23*S,580-232*S,rectangle(40*S,14*S),PLATE);
@@ -3530,7 +3777,7 @@ function details(id,stamp){
     for(const [x,y,w,h] of doors)door(x*S,580-y*S,w*S,h*S);
     for(const [x,y] of slits)slit(x*S,580-y*S);
     for(const [x,z] of hatches)hatch(x*S,z*S,90,100);
-    if(id!=='whip'&&id!=='fi2')for(const z of [-28,28])stamp('x-',z*S,580-({sch:180,sc1:170,sc2:170,whip:130,lk2:140,kw:225}[id])*S,rectangle(30,11));
+    if(id!=='whip'&&id!=='fi2'&&id!=='fi34')for(const z of [-28,28])stamp('x-',z*S,580-({sch:180,sc1:170,sc2:170,whip:130,lk2:140,strv21:140,strv29:140,strv21c:140,kw:225}[id])*S,rectangle(30,11));
   }
 }
 
@@ -3635,11 +3882,13 @@ function buildAir(id){
       const n=faces.length;solid(foil(x0,y0,c,t,s*m),foil(x0,y0,c,t,s*half,.7),skin);paint(n,s+3);
     }
   };
-  wing(65,250,113,12,359.5,90,0,'top',[200,290]);   // aile supérieure
+  wing(65,250,113,12,332,90,0,'top',[200,290]);   // aile supérieure (les cornes d’aileron vont jusqu’à 359,5)
   wing(90,178,108,10,311.5,45,34);                  // aile médiane
   wing(104,107,108,8,271,-55,0,'under',[180,246]);    // aile inférieure (envergure mesurée sur le dessin)
   part(0,90,0);
-  for(const s of [-1,1]){const tab=z=>[[168,251],[192,251],[192,253],[168,258]].map(([x,y])=>D(x,y,s*z)),n=faces.length;solid(tab(318),tab(362),skin);paint(n,2)}   // ailerons débordants
+  for(const s of [-1,1]){const horn=[[126,318],[186,318],[186,359.5],[126,359.5]].map(([x,z])=>[x,s*z]);if(s<0)horn.reverse();const n=faces.length;k.slab(horn,249,horn,253,skin);paint(n,2)}   // ailerons à corne débordante
+  part(0,-55,0);
+  for(const s of [-1,1]){k.seg([122,106,s*250],[146,88,s*256],2,WALNUT);k.seg([146,88,s*256],[178,105,s*250],2,WALNUT)}   // patins de bout d’aile
   // Mâts : une large lame entre les plans, cabane
   const st=(a,b,r=2.4,col=DARK)=>k.seg(a,b,r,col);
   part(0,70,0);
@@ -3664,7 +3913,7 @@ function buildAir(id){
   part(60,0,0);
   const TAIL=[[412,0],[520,-138],[548,-120],[560,-60],[568,0],[560,60],[548,120],[520,138]];
   {const n=faces.length;k.slab(TAIL,156,TAIL,160,skin);paint(n,2)}
-  k.prof(circle(40,20,(u,v)=>[538+u,182+v]),-1.2,1.2,red?RED:LINEN);
+  k.prof([[522,132],[555,140],[574,162],[578,190],[566,214],[545,223],[522,214],[510,192]],-1.2,1.2,LINEN);   // gouverne blanche, jusqu’au bas de l’étambot
   for(const s of [-1,1])st([505,130,0],[525,156,s*80],1.6);
   st([505,128,0],[525,108,0],2.4,WALNUT);
   // Pilote assis derrière l'aile, mains sur le manche, jambes vers le palonnier
@@ -3673,7 +3922,7 @@ function buildAir(id){
   makePerson(n=>n*S,outfit(nat,era,'Aviateur'))(D(186,134,0),D(184,184,0),[-1,0],[[D(150,146,10),D(122,124,10)],[D(150,146,-10),D(122,124,-10)]],[D(162,154,6),D(162,154,-6)]);
   // Deux LMG 08/15 sur le dessus du fuselage, fixes
   part(0,0,0);
-  for(const s of [-1,1])fullWeapon('mg0815',D(62,194,s*9),D(135,194,s*9));
+  for(const s of [-1,1])fullWeapon('lmg0815',D(70,190,s*9),D(155,190,s*9));
   return faces.splice(0);
 }
 // Croix noires à liseré blanc (forme simplifiée) : ailes, flancs et gouvernail
@@ -3686,6 +3935,7 @@ function airDetails(id,stamp){
   }
   for(const d of ['z+','z-']){X(d,u(310),580-u(148),u(27));X(d,u(540),580-u(186),u(28))}   // fuselage et gouvernail
   for(const s of [-1,1])stamp('x-',s*u(17),580-u(166),ngon(u(5),10),SLOT);                  // ouïes du capot
+  for(const s of [-1,1]){for(let z=236;z<318;z+=9)stamp('y+',u(150),s*u(z+4.5),rectangle(u(2),u(9.4)),SLOT);stamp('y+',u(528),s*u(62),rectangle(u(2),u(118)),SLOT)}   // charnières
   return true;
 }
 // Croix pattée : quatre bras évasés, liseré blanc
@@ -3710,10 +3960,10 @@ function buildCamel(id){
   const at=x=>{const i=FUS0.findIndex((q,j)=>j<FUS0.length-1&&x<=FUS0[j+1][0]),a=FUS0[i],b=FUS0[i+1],t=(x-a[0])/(b[0]-a[0]);return[x,...[1,2,3].map(j=>a[j]+(b[j]-a[j])*t)]};
   const sec=([x,w,yt,yb],top=yt)=>{const ym=Math.min(top,yb+(yt-yb)*.85);return[[-w/2,yb],[w/2,yb],[w/2,ym],[w/4,top],[-w/4,top],[-w/2,ym]].map(([z,y])=>D(x,y,z))};
   const holes=comic?[[164,218]]:trainer?[[136,184],[222,278]]:[[136,190]];
-  const cuts=[...new Set([...FUS0.map(q=>q[0]),...holes.flat()])].sort((a,b)=>a-b);
+  const cuts=[...new Set([...FUS0.map(q=>q[0]),...holes.flat(),110])].sort((a,b)=>a-b);   // 110 : fin des tôles de capotage
   part(0,0,0);
   for(let i=0;i<cuts.length-1;i++){
-    const a=at(cuts[i]),b=at(cuts[i+1]),skin=a[0]<135?WOODRED:PC10;
+    const a=at(cuts[i]),b=at(cuts[i+1]),skin=a[0]<110?ALU:a[0]<135?WOODRED:PC10;
     if(!holes.some(h=>a[0]>=h[0]&&a[0]<h[1])){solid(sec(a),sec(b),skin);continue}
     solid(sec(a,132),sec(b,132),PC10);
     for(const sg of [-1,1]){
@@ -3722,8 +3972,7 @@ function buildCamel(id){
     }
     k.slab(k.rect(a[0],b[0],18),132,k.rect(a[0],b[0],18),134,SEAT);
   }
-  if(!trainer)k.prof([[95,205],[136,212],[136,220],[112,218]],-24,24,WOODRED);   // bosse des culasses
-  if(tf)k.slab(k.rect(58,200,30),102,k.rect(58,200,30),105,DARK);                // plancher blindé
+  if(!trainer&&!comic&&!tf)k.prof([[95,205],[136,212],[136,220],[112,218]],-24,24,ALU);   // bosse des culasses
   // Capot ouvert à l'avant, moteur rotatif à 9 cylindres, hélice bipale
   part(-40,0,0);
   solid(ring(16,151,52),ring(56,151,50),ALU);
@@ -3786,13 +4035,13 @@ function buildCamel(id){
     makePerson(n=>n*S,outfit(nat,era,'Aviateur'))(D(180+x,154,0),D(176+x,210,0),[-1,0],[[D(148+x,166,10),D(120+x,138,10)],[D(148+x,166,-10),D(120+x,138,-10)]],[D(152+x,164,3),D(152+x,164,-3)])}
   // Armes
   part(0,0,0);
-  const vickers=z=>fullWeapon('vickers',D(34,213,z),D(138,213,z));
+  const vickers=z=>{const b=NOBELT;NOBELT=true;fullWeapon('vickers',D(34,213,z),D(138,213,z));NOBELT=b};   // sans bande : elle traversait le flanc
   const overwing=z=>{fullWeapon('lewis',D(48,283,z),D(176,283,z));k.seg([72,271,z],[72,281,z],1.5,DARK);k.seg([140,271,z],[140,281,z],1.5,DARK)};
   if(id==='camel'||taper)for(const s of [-1,1])vickers(s*13);
   if(ship){vickers(13);overwing(0)}
   if(comic)for(const s of [-1,1])overwing(s*14);
   if(id==='camel')for(const z of [-24,-9,9,24])fullWeapon('cooper20',D(150,97,z),D(212,97,z));
-  if(tf){overwing(0);for(const s of [-1,1])fullWeapon('lewis',D(72,88,s*14),D(182,128,s*14))}   // angle vers le bas estimé
+  if(tf){overwing(0);for(const s of [-1,1])fullWeapon('lewis',D(84,98,s*14),D(194,138,s*14))}   // angle vers le bas estimé
   return faces.splice(0);
 }
 function camelDetails(id,stamp){
@@ -3800,6 +4049,9 @@ function camelDetails(id,stamp){
   const roundel=(dir,a,b,r)=>{for(const [q,c] of [[1.04,RWHITE],[1,RBLUE],[.62,RWHITE],[.22,RRED]])stamp(dir,a,b,ngon(u(r*q),24),c)};
   for(const s of [-1,1]){roundel('y+',u(120),s*u(half-120),60);roundel('y-',u(167),s*u(half-120),56)}
   for(const d of ['z+','z-'])roundel(d,u(297),580-u(153),32);
+  // trappe ovale des flancs, sur la tôle de l’avant (plan F.1)
+  const oval=(q)=>ngon(1,20).map(([a,b])=>[a*u(19)*q,b*u(24)*q]);
+  for(const d of ['z+','z-']){stamp(d,u(82),580-u(155),oval(1),SLOT);stamp(d,u(82),580-u(155),oval(.92),ALU)}
   return true;
 }
 
@@ -3839,6 +4091,11 @@ function buildSpad(id){
   const blade=[[98,-5],[98,5],[50,12],[-50,12],[-98,5],[-98,-5],[-50,-12],[50,-12]];
   propel(()=>solid(blade.map(([y,z])=>D(0,151+y,z)),blade.map(([y,z])=>D(4,151+y,z)),WALNUT));
   for(const s of [-1,1]){k.seg([42,176,s*50],[62,167,s*51],4,DARK);k.seg([62,167,s*51],[205,167,s*51],6,DARK);k.seg([205,167,s*51],[228,167,s*50],3,DARK)}
+  // Bossage du capot (à droite de l’appareil), carénage au-dessus de l’échappement, pare-brise, viseur
+  solid(circle(9,12,(u,v)=>D(24,180+u,v-34)),circle(9,12,(u,v)=>D(48,176+u,v-30)),CREAM);
+  for(const s of [-1,1])k.seg([50,180,s*44],[170,180,s*48],4,CREAM);
+  k.prof([[150,196],[156,196],[164,209],[160,209]],-10,10,ALU);
+  k.seg([96,213,0],[160,213,0],2,DARK);for(const x of [106,146])k.seg([x,213,0],[x,222,0],1.5,DARK);
   // Ailes plates, saumons presque carrés ; la S.XXII a les ailes en flèche (angle estimé)
   const foil=(x0,y,c,z,s=1)=>AIRFOIL.map(([u,v])=>D(x0+c*(.5+(u-.5)*s),y+v*11*s,z));
   const wing=(x0,y,c,z0,h,sweep,lift)=>{
@@ -3850,11 +4107,15 @@ function buildSpad(id){
     }
   };
   wing(74,221,137,46,half,s22?28:0,90);
-  solid(foil(74,221,75,-46),foil(74,221,75,46),CREAM);      // section centrale échancrée
+  // section centrale : échancrure en demi-cercle au bord de fuite
+  const notch=z=>137-62*Math.sqrt(Math.max(0,1-(z/46)**2));
+  for(let i=0;i<8;i++){const a=-46+i*11.5,b=a+11.5;solid(foil(74,221,notch(a),a),foil(74,221,notch(b),b),CREAM)}
   wing(s22?115:87,110,122,40,low,s22?-28:0,-55);
   solid(foil(s22?115:87,110,122,-40),foil(s22?115:87,110,122,40),CREAM);
   // Mâts : deux paires par côté (milieu et bout), cabane
   const st=(a,b,r=2.8,col=WALNUT)=>k.seg(a,b,r,col);
+  // fente d’aileron sur le dessus de l’aile basse (XXI, XXII) : les détails peints ne touchent que la face la plus haute
+  if(id==='spad21'||id==='spad22'){part(0,-55,0);for(const s of [-1,1])k.seg([s22?184:180,s22?119:116,s*52],[s22?164:180,s22?119:116,s*(low-24)],1.2,DARK)}
   part(0,60,0);
   for(const s of [-1,1]){
     for(const z of [172,314]){const du=s22?28*z/half:0,dl=s22?28-28*z/low:0;st([112+du,222,s*z],[112+dl,120,s*z]);st([180+du,222,s*z],[172+dl,120,s*z])}
@@ -3893,7 +4154,12 @@ function spadDetails(id,stamp){
   const roundel=(dir,a,b,r)=>{for(const [q,c] of [[1,[204,24,24]],[.64,RWHITE],[.28,[72,76,200]]])stamp(dir,a,b,ngon(u(r*q),24),c)};
   const up=id==='spad22'?20:0;
   for(const s of [-1,1]){roundel('y+',u(140+up),s*u(279),52);roundel('y-',u(id==='spad22'?159:148),s*u(270),48)}
-  if(id==='spad21')for(const s of [-1,1])stamp('y+',u(190),s*u(280),rectangle(u(2),u(150)),SLOT);   // ailerons sur les deux ailes
+  // ailerons : aile haute (XIII, XVII), les deux (XXI), aile basse (XXII)
+  if(id!=='spad22')for(const s of [-1,1])stamp('y+',u(180),s*u(280),rectangle(u(2),u(150)),SLOT);
+  if(id==='spad21'||id==='spad22')for(const s of [-1,1])stamp('y-',u(180),s*u(id==='spad22'?260:280),rectangle(u(2),u(id==='spad22'?380:150)),SLOT);
+  for(const d of ['z+','z-'])for(let i=0;i<6;i++)stamp(d,u(52+i*6),580-u(114),rectangle(u(3),u(6)),SLOT);   // ouïes basses du nez
+  const ray=id==='spad13'?36.5:40.5;
+  for(let i=0;i<6;i++){const a=(i-2.5)*.25;stamp('x-',u(ray*Math.sin(a)),580-u(149-ray*Math.cos(a)),ngon(u(2.6),8),SLOT)}   // ouïes en arc sous le radiateur
   for(const d of ['z+','z-'])for(const [y,x0] of [[146,62],[135,70]])for(let i=0;i<7;i++)stamp(d,u(x0+i*8),580-u(y),rectangle(u(3),u(7)),SLOT);
   return true;
 }
@@ -3905,7 +4171,7 @@ const GOTHA=new Set(['gotha5','gotha5a','gotha5b']);
 const NIGHT=[88,94,82],PALE=[160,160,142],LIGHTSTRUT=[168,168,156];
 function buildGotha(id){
   const S=1500/580,D=(x,y,z)=>P(x*S,580-y*S,z*S),k=kit(580),va=id!=='gotha5',vb=id==='gotha5b';
-  const FUS0=[[va?30:0,80,235,190],[va?55:35,130,267,181],[100,136,266,165],[200,136,266,148],[480,130,245,126],[700,100,215,118],[956,60,181,116],[1180,10,160,108]];
+  const FUS0=[[va?30:0,80,235,190],[va?55:35,130,267,181],[100,136,266,165],[200,136,266,148],[480,130,245,126],[700,100,215,142],[956,60,181,118],[1180,10,160,108]];
   const at=x=>{const i=FUS0.findIndex((q,j)=>j<FUS0.length-1&&x<=FUS0[j+1][0]),a=FUS0[i],b=FUS0[i+1],t=(x-a[0])/(b[0]-a[0]);return[x,...[1,2,3].map(j=>a[j]+(b[j]-a[j])*t)]};
   const box4=([x,w,yt,yb])=>[[-w/2,yb],[w/2,yb],[w/2,yt],[-w/2,yt]].map(([z,y])=>D(x,y,z));
   const holes=[[60,125],[150,225],[505,600]],cuts=[...new Set([...FUS0.map(q=>q[0]),...holes.flat()])].sort((a,b)=>a-b);
@@ -3942,6 +4208,8 @@ function buildGotha(id){
     const tab=z=>{const x=le(z)+(z>1040?200:230),y=upY(z);return[[x,y],[x+38,y],[x+38,y+3],[x,y+5]].map(([a,b])=>D(a,b,s*z))};
     solid(tab(z0),tab(z1),NIGHT);
   }
+  // Réservoir d’appoint sur le plan central supérieur
+  part(0,150,0);k.prof([[275,354],[345,354],[345,374],[290,374]],-45,45,NIGHT);
   // Mâts : trois paires par aile, mâts des fuseaux et cabane
   const st=(a,b,r=4.5,col=LIGHTSTRUT)=>k.seg(a,b,r,col);
   part(0,90,0);
@@ -3957,6 +4225,7 @@ function buildGotha(id){
     const N=[[190,66,295,205],[220,92,305,185],[385,90,300,188],[440,40,272,222]];
     for(let i=0;i<N.length-1;i++)solid(nac(N[i]),nac(N[i+1]),NIGHT);
     k.prof([[187,215],[190,215],[190,288],[187,288]],s*227-28,s*227+28,[52,52,54]);        // radiateur
+    for(let z=-20;z<=20;z+=10)st([186,217,s*227+z],[186,286,s*227+z],1,ALU);                  // lamelles verticales
     for(let i=0;i<6;i++)st([235+i*26,298,s*227],[235+i*26,330,s*227],9,[70,70,72]);          // six cylindres
     st([232,330,s*227],[372,330,s*227],3,ALU);
     st([230,285,s*(227+50)],[390,285,s*(227+50)],6,[60,52,48]);                              // échappement
@@ -3985,8 +4254,8 @@ function buildGotha(id){
     const TP=[[1000,0],[1000,26],[1150,250],[1215,250],[1215,0]];
     for(const s of [-1,1]){const h=TP.map(([x,z])=>[x,z*s]);k.slab(h,122,h,129,NIGHT)}
     k.prof([[956,181],[1130,250],[1130,135]],-2,2,NIGHT);
-    k.prof([[1130,118],[1200,118],[1228,252],[1130,252]],-2.5,2.5,NIGHT);
-    k.prof([[1100,252],[1236,252],[1236,306],[1112,306],[1100,292]],-2.5,2.5,NIGHT);
+    k.prof([[1140,100],[1175,88],[1212,100],[1230,140],[1230,252],[1130,252],[1130,130]],-2.5,2.5,NIGHT);   // gouverne haute et arrondie, sous le fuselage
+    k.prof([[1100,252],[1236,252],[1236,284],[1231,296],[1221,304],[1208,306],[1134,306],[1117,302],[1105,292],[1100,280]],-2.5,2.5,NIGHT);
     for(const s of [-1,1])st([1150,226,0],[1185,129,s*120],2,LIGHTSTRUT);
   }
   st([945,118,0],[975,85,0],5,DARK);
@@ -4001,7 +4270,7 @@ function buildGotha(id){
   // Trois Parabellum MG 14 : avant, arrière, et sous le fuselage (tunnel)
   part(0,0,0);
   const gun=(a,b)=>fullWeapon('mg14',D(...a),D(...b));
-  gun([-45,280,0],[82,280,0]);gun([687,266,0],[560,266,0]);gun([735,96,0],[622,152,0]);
+  gun([-45,280,0],[82,280,0]);gun([687,266,0],[560,266,0]);gun([738,118,0],[628,164,0]);
   // Couronnes de tourelle sur le bord des postes, et pivot de chaque arme
   for(const [cx,r,x0,y0,x1,y1] of [[92,32,60,267,52,278],[552,44,596,232,603,263]]){
     const ring=circle(r,16,(u,v)=>[cx+u,at(cx+u)[2]+3,v]);
@@ -4022,7 +4291,9 @@ function gothaDetails(id,stamp){
     balken(stamp,'y-',u(345),s*u(895),u(66));
   }
   const va=id!=='gotha5';
-  for(const d of ['z+','z-'])balken(stamp,d,u(va?1171:1170),580-u(va?200:279),u(va?30:22));
+  for(const d of ['z+','z-'])balken(stamp,d,u(va?1171:1178),580-u(va?200:212),u(va?30:36));
+  // ailerons des deux ailes (légende de la photo arrière), réservoir et hublots exclus
+  for(const s of [-1,1])for(let z=760;z<1120;z+=40){const x=205+70*(z+20)/1185+168;stamp('y+',u(x),s*u(z+20),rectangle(u(3),u(41)),SLOT);stamp('y-',u(x),s*u(z+20),rectangle(u(3),u(41)),SLOT)}
   return true;
 }
 // ---- Handley Page Type O (mêmes unités que le Gotha) ----
@@ -4030,7 +4301,7 @@ function gothaDetails(id,stamp){
 const HP=new Set(['hp100','hp400']);
 function buildHP(id){
   const S=1500/580,D=(x,y,z)=>P(x*S,580-y*S,z*S),k=kit(580),o4=id==='hp400';
-  const FUS0=[[0,66,304,232],[25,88,310,222],[45,94,312,224],[190,120,368,190],[300,136,376,178],[400,140,376,172],[640,145,378,170],[750,142,378,176],[1260,105,381,240],[1780,66,385,325],[1911,46,368,352]];
+  const FUS0=[[0,42,300,244],[8,68,306,232],[20,84,309,224],[45,94,312,224],[190,120,368,190],[300,136,376,178],[400,140,376,172],[640,145,378,170],[750,142,378,176],[1260,105,381,240],[1780,66,385,325],[1911,46,368,352]];
   const at=x=>{const i=FUS0.findIndex((q,j)=>j<FUS0.length-1&&x<=FUS0[j+1][0]),a=FUS0[i],b=FUS0[i+1],t=(x-a[0])/(b[0]-a[0]);return[x,...[1,2,3].map(j=>a[j]+(b[j]-a[j])*t)]};
   const box4=([x,w,yt,yb])=>[[-w/2,yb],[w/2,yb],[w/2,yt],[-w/2,yt]].map(([z,y])=>D(x,y,z));
   const holes=[[8,85],[105,205],[700,820]],cuts=[...new Set([...FUS0.map(q=>q[0]),...holes.flat()])].sort((a,b)=>a-b);
@@ -4117,15 +4388,15 @@ function buildHP(id){
   part(0,140,0);
   const nat='Royaume-Uni',era=Math.max(0,eras(nat).findIndex(e=>INFO[id][1]<=e.to)),man=makePerson(n=>n*S,outfit(nat,era,'Aviateur'));
   const crew=(x,y,z,d,hand)=>man(D(x,y,z),D(x+d*4,y+62,z),[-d,0],[[D(x-d*20,y-4,z+10),D(x-d*22,y-34,z+10)],[D(x-d*20,y-4,z-10),D(x-d*22,y-34,z-10)]],[D(x-d*26,y+hand,z+6),D(x-d*26,y+hand,z-6)]);
-  crew(170,304,21,1,30);crew(170,304,-21,1,30);
+  crew(170,304,21,1,30);   // pilote seul au poste : l’observateur est le mitrailleur avant
   const gunner=(x,y,d,grip,gy)=>{const z=d*10;man(D(x,y,z),D(x+d*4,y+62,z),[-d,0],[[D(x-d*20,y-4,z+d*10),D(x-d*22,y-34,z+d*10)],[D(x-d*20,y-4,z-d*10),D(x-d*22,y-34,z-d*10)]],[D(grip,gy,d*3),D(grip,gy,-d*3)])};
-  gunner(60,266,1,30,322);gunner(744,320,-1,777,382);
+  gunner(60,266,1,30,322);gunner(744,320,-1,777,382);gunner(720,214,-1,762,196);   // le troisième : mitrailleur ventral, dans le fuselage
   // Lewis : O/400 2 à l'avant, 2 sur le dos, 1 sous le fuselage ; O/100 une par poste du plan
   part(0,0,0);
   const gun=(a,b)=>fullWeapon('lewis',D(...a),D(...b));
   if(o4){gun([-70,328,6],[46,328,6]);gun([-70,328,-13],[46,328,-13]);gun([882,392,0],[755,392,0]);gun([900,400,-52],[780,400,-52]);st([790,378,-52],[800,400,-52],3,DARK)}
   else{gun([-70,328,0],[46,328,0]);gun([882,392,0],[755,392,0])}
-  gun([1010,160,0],[890,197,0]);
+  gun([870,158,0],[762,194,0]);   // ventrale : sous le poste dorsal (plan, « M.G. Schützen untereinander »)
   for(const [cx,r,x1,y1] of [[46,34,30,326],[758,48,790,390]]){
     const ring=circle(r,16,(u,v)=>[cx+u,at(cx+u)[2]+3,v]);
     ring.forEach((p,i)=>st(p,ring[(i+1)%ring.length],2.5,DARK));
@@ -4136,7 +4407,8 @@ function buildHP(id){
 function hpDetails(stamp){
   const S=1500/580,u=cm=>cm*S;
   const roundel=(dir,a,b,r)=>{for(const [q,c] of [[1.04,RWHITE],[1,RBLUE],[.62,RWHITE],[.22,RRED]])stamp(dir,a,b,ngon(u(r*q),24),c)};
-  for(const s of [-1,1]){roundel('y+',u(517),s*u(1260),105);roundel('y-',u(517),s*u(840),95)}
+  for(const s of [-1,1]){roundel('y+',u(517),s*u(1260),105);roundel('y-',u(517),s*u(840),95);roundel('y-',u(517),s*u(1260),95)}
+  stamp('y-',u(805),0,rectangle(u(80),u(40)),SLOT);   // trappe de la mitrailleuse ventrale
   for(const d of ['z+','z-'])roundel(d,u(1080),580-u(297),40);
   return true;
 }
@@ -4150,10 +4422,12 @@ function buildCaproni(id){
   const FUS0=[[0,70,238,160],[25,112,238,148],[70,130,236,135],[200,132,228,122],[330,128,222,122],[455,110,215,135],[500,80,208,150]];
   const at=x=>{const i=FUS0.findIndex((q,j)=>j<FUS0.length-1&&x<=FUS0[j+1][0]),a=FUS0[i],b=FUS0[i+1],t=(x-a[0])/(b[0]-a[0]);return[x,...[1,2,3].map(j=>a[j]+(b[j]-a[j])*t)]};
   const box4=([x,w,yt,yb])=>[[-w/2,yb],[w/2,yb],[w/2,yt],[-w/2,yt]].map(([z,y])=>D(x,y,z));
+  // Ca.33 : cellule claire d’après les photos d’époque ; bois rouge verni et roues à rayons : Ca.36 du musée
+  const museum=id==='ca36',wood=museum?WOODRED:DOPED;
   const holes=[[20,110],[200,300]],cuts=[...new Set([...FUS0.map(q=>q[0]),...holes.flat()])].sort((a,b)=>a-b);
   part(0,0,0);
   for(let i=0;i<cuts.length-1;i++){
-    const a=at(cuts[i]),b=at(cuts[i+1]),col=cuts[i]<150?DOPED:WOODRED;
+    const a=at(cuts[i]),b=at(cuts[i+1]),col=cuts[i]<150?DOPED:wood;
     if(!holes.some(h=>a[0]>=h[0]&&a[0]<h[1])){solid(box4(a),box4(b),col);continue}
     const low=([x,w,yt,yb])=>[x,w,yt-60,yb];
     solid(box4(low(a)),box4(low(b)),col);
@@ -4184,7 +4458,7 @@ function buildCaproni(id){
     part(0,60,s*90);
     const zc=s*230,sec=([x,w,yt,yb])=>[[-w/2,yb],[w/2,yb],[w/2,yt],[-w/2,yt]].map(([z,y])=>D(x,y,zc+z));
     const N=[[305,60,210,133],[440,66,205,133],[620,50,192,145],[960,22,180,160],[1090,16,178,164]];
-    for(let i=0;i<N.length-1;i++)solid(sec(N[i]),sec(N[i+1]),i<2?WOODRED:DOPED);
+    for(let i=0;i<N.length-1;i++)solid(sec(N[i]),sec(N[i+1]),i<2?wood:DOPED);
     engine(312,208,zc);
     k.prof([[418,204],[434,204],[434,312],[418,312]],zc-30,zc+30,ALU);
     for(let i=-2;i<=2;i++)st([416,212,zc+i*11],[416,308,zc+i*11],1.5,DARK);
@@ -4203,7 +4477,9 @@ function buildCaproni(id){
   cage.forEach(([x,z],i)=>{const [x1,z1]=cage[(i+1)%4];st([x,372,z],[x1,372,z1],2,DARK);st([x,300,z],[x,372,z],2,DARK);st([x,210,z*.4],[x,300,z],2.5,DARK)});
   // Train : roues doubles sous les moteurs avant et sous le nez ; béquilles sous les poutres
   part(0,-90,0);
-  const wheel=(x,y,z,r)=>{solid(circle(r,20,(u,v)=>D(x+u,y+v,z-6)),circle(r,20,(u,v)=>D(x+u,y+v,z+6)),BLACKTYRE);
+  const wheel=(x,y,z,r)=>{
+    if(museum)return roadWheel({at:D},x,y,r,z-6,z+6,'wire',true);   // « secours » : pas de braquage sur un avion
+    solid(circle(r,20,(u,v)=>D(x+u,y+v,z-6)),circle(r,20,(u,v)=>D(x+u,y+v,z+6)),BLACKTYRE);
     solid(circle(r*.72,16,(u,v)=>D(x+u,y+v,z-8)),circle(r*.72,16,(u,v)=>D(x+u,y+v,z+8)),DOPED)};
   for(const s of [-1,1]){
     for(const z of [200,260])wheel(370,40,s*z,40);
@@ -4214,6 +4490,8 @@ function buildCaproni(id){
     st([990,162,s*230],[1025,100,s*230],4,DARK);st([990,100,s*230],[1060,82,s*230],4,DARK);
   }
   st([72,40,-22],[72,40,22],4,DARK);
+  // Ca.36 : patins inclinés sous les bouts de l’aile basse
+  if(museum)for(const s of [-1,1]){const z=s*(lowHalf-60);st([LE+60,116,z],[LE+150,62,z],5,WALNUT);st([LE+180,116,z],[LE+138,70,z],3,DARK)}
   // Empennage : un plan et trois dérives aux couleurs italiennes
   part(90,0,0);
   const tp=[[950,-330],[950,330],[1100,310],[1100,-310]];
@@ -4290,6 +4568,8 @@ function buildD7(id){
     }
   };
   wing(105,258,155,17,445,90,[272,350]);
+  for(const s of [-1,1]){const horn=[[198,436],[248,436],[248,464],[198,464]].map(([x,z])=>[x,s*z]);if(s<0)horn.reverse();k.slab(horn,261,horn,265,STREAKS[1])}   // cornes d’aileron, dans le plan de l’aile
+  k.seg([650,121,-138],[650,121,138],1,DARK);   // charnière de profondeur
   wing(166,106,115,12,348,-55,[218,286]);
   // Mâts en N et cabane
   const st=(a,b,r=3,col=olive)=>k.seg(a,b,r,col);
@@ -4302,14 +4582,14 @@ function buildD7(id){
   // Train : jambes en V, essieu dans une petite aile, roues à pneus
   part(0,-30,0);
   for(const s of [-1,1]){
-    st([66,155,s*36],[100,42,s*78]);st([172,116,s*40],[106,42,s*78]);st([66,155,s*36],[172,116,s*40],2);
+    st([66,155,s*36],[100,42,s*78]);st([172,116,s*40],[106,42,s*78]);st([66,155,s*36],[172,116,s*40],2);st([66,155,s*36],[104,44,-s*78],.8,DARK);
     for(const [z0,z1,r,col] of [[86,94,42,BLACKTYRE],[85,95,33,olive],[83,97,7,ALU]])
       solid(circle(r,20,(u,v)=>D(102+u,42+v,s*z0)),circle(r,20,(u,v)=>D(102+u,42+v,s*z1)),col);
   }
   k.prof([[76,46],[88,54],[124,44],[88,38]],-86,86,olive);
   // Empennage arrondi, dérive et gouvernail ovale, béquille
   part(60,0,0);
-  const TP=[[560,0],[635,-130],[652,-145],[678,-135],[680,-30],[668,0],[680,30],[678,135],[652,145],[635,130]];
+  const TP=[[560,0],[598,-78],[626,-124],[648,-144],[668,-142],[678,-118],[682,-70],[681,-28],[668,0],[681,28],[682,70],[678,118],[668,142],[648,144],[626,124],[598,78]];
   k.slab(TP,116,TP,120,STREAKS[1]);
   k.prof([[570,128],[640,185],[655,128]],-2,2,STREAKS[2]);
   k.prof(circle(1,20,(u,v)=>[666+u*30,140+v*56]),-1.5,1.5,LINEN);
@@ -4320,13 +4600,16 @@ function buildD7(id){
   const nat='Allemagne',era=Math.max(0,eras(nat).findIndex(e=>INFO[id][1]<=e.to));
   makePerson(n=>n*S,outfit(nat,era,'Aviateur'))(D(312,152,0),D(308,206,0),[-1,0],[[D(276,160,10),D(248,138,10)],[D(276,160,-10),D(248,138,-10)]],[D(284,176,6),D(284,176,-6)]);
   part(0,0,0);
-  for(const s of [-1,1])fullWeapon('mg0815',D(150,230,s*16),D(245,222,s*16));
+  for(const s of [-1,1])fullWeapon('lmg0815',D(150,230,s*16),D(228,224,s*16));
   return faces.splice(0);
 }
-function d7Details(stamp){
+function d7Details(id,stamp){
   const S=1500/580,u=cm=>cm*S;
   for(const s of [-1,1]){balken(stamp,'y+',u(182),s*u(311),u(30));balken(stamp,'y-',u(224),s*u(252),u(27))}
   for(const d of ['z+','z-']){balken(stamp,d,u(460),580-u(117),u(24));balken(stamp,d,u(668),580-u(150),u(23))}
+  // ailerons de l’aile haute seule, charnière de profondeur, persiennes du capot (plus nombreuses sur le D.VII F, disposition estimée)
+  for(const s of [-1,1]){for(let z=292;z<440;z+=17)stamp('y+',u(222),s*u(z+8.5),rectangle(u(2),u(17.4)),SLOT);}
+  for(const d of ['z+','z-'])for(const y of id==='d7f'?[206,186]:[198])for(let i=0;i<6;i++)stamp(d,u(100+i*7.5),580-u(y),rectangle(u(3),u(14)),SLOT);
   return true;
 }
 // ---- Nieuport 17 (mêmes unités que le Dr.I) ----
@@ -4338,7 +4621,7 @@ function buildN17(id){
   // Fuselage [x, largeur, haut, bas] ; le 17 bis a les flancs arrondis
   const FUS0=[[65,104,192,112],[110,92,189,104],[157,76,188,100],[204,70,200,100],[276,54,188,107],[350,39,190,124],[420,24,191,140],[495,12,187,156]];
   const at=x=>{const i=FUS0.findIndex((q,j)=>j<FUS0.length-1&&x<=FUS0[j+1][0]),a=FUS0[i],b=FUS0[i+1],t=(x-a[0])/(b[0]-a[0]);return[x,...[1,2,3].map(j=>a[j]+(b[j]-a[j])*t)]};
-  const sec=([x,w,yt,yb])=>{const e=bis?Math.min(w*.18,12):0;return[[-w/2,yb],[w/2,yb],[w/2+e,(yt+yb)/2],[w/2,yt],[-w/2,yt],[-w/2-e,(yt+yb)/2]].map(([z,y])=>D(x,y,z))};
+  const sec=([x,w,yt,yb])=>{const e=bis?Math.min(w*.18,12):0;return(bis?[[-w/2,yb],[w/2,yb],[w/2+e,(yt+yb)/2],[w/2,yt],[-w/2,yt],[-w/2-e,(yt+yb)/2]]:[[-w/2,yb],[w/2,yb],[w/2,yt],[-w/2,yt]]).map(([z,y])=>D(x,y,z))};   // flanc plat : une seule face, pour les détails
   part(0,0,0);
   const cuts=[65,110,150,157,204,276,350,420,495];
   for(let i=0;i<cuts.length-1;i++){
@@ -4417,8 +4700,8 @@ function buildN17(id){
   // Armes : Vickers synchronisée devant le pilote (décalée à droite sur le 23), Lewis sur l’aile supérieure
   part(0,0,0);
   const vz=id==='n23'?-12:0;
-  if(id==='n17'||id==='n23'||bis)fullWeapon('vickers',D(30,212,vz),D(144,212,vz));
-  if(id==='n17uk'||id==='n21'||bis){
+  if(id==='n17'||id==='n21'||id==='n23'||bis)fullWeapon('vickers',D(30,212,vz),D(144,212,vz));
+  if(id==='n17uk'||bis){
     fullWeapon('lewis',D(46,258,0),D(164,258,0));
     for(const x of [66,134])k.seg([x,243,0],[x,255,0],2,DARK);
     if(id==='n17uk')for(const [a,b] of [[[128,257],[150,250]],[[150,250],[158,236]],[[158,236],[160,222]]])k.seg([...a,5],[...b,5],1.6,DARK);   // rail Foster
@@ -4431,6 +4714,20 @@ function n17Details(id,stamp){
   const rings=id==='n17uk'?[[1,RBLUE],[.65,RWHITE],[.3,RRED]]:[[1,RRED],[.67,RWHITE],[.33,RBLUE]];
   const roundel=(dir,a,b,r)=>{for(const [q,c] of rings)stamp(dir,a,b,ngon(u(r*q),24),c)};
   for(const s of [-1,1]){roundel('y+',u(132),s*u(304),62);roundel('y-',u(167),s*u(295),36)}
+  // ailerons de l’aile haute, moitié extérieure (plan du 17)
+  for(const s of [-1,1]){stamp('y+',u(155),s*u(305),rectangle(u(2),u(176)),SLOT);for(let x=155;x<196;x+=6)stamp('y+',u(x+3),s*u(217),rectangle(u(6.4),u(2)),SLOT)}   // décrochement, facette par facette
+  // flancs : trappe ovale, hublot, marchepied, joints de tôle. Un détail ne tient que sur une face : on le coupe
+  // au raccord des tronçons (x = 110). Flanc arrondi du 17 bis : ni trappe ni joints (pas de plan de cette version)
+  const clip=(p,i,v,s)=>p.flatMap((a,n)=>{const b=p[(n+1)%p.length],da=(a[i]-v)*s,db=(b[i]-v)*s,o=da>=0?[a]:[];if(da*db<0)o.push([0,1].map(k=>a[k]+(b[k]-a[k])*da/(da-db)));return o});
+  const side=(d,pts,col)=>{const parts=[clip(pts,0,110,1),clip(pts,0,110,-1)];
+    for(const p of parts)if(p.length>2){const [cx,cy]=[0,1].map(k=>p.reduce((n,q)=>n+q[k],0)/p.length);stamp(d,u(cx),580-u(cy),p.map(([x,y])=>[u(x-cx),-u(y-cy)]),col)}};
+  const oval=(cx,cy,rx,ry,n=20)=>ngon(1,n).map(([a,b])=>[cx+a*rx,cy+b*ry]),box=(x,y,w,h)=>[[x-w/2,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2],[x-w/2,y+h/2]];
+  for(const d of ['z+','z-']){
+    if(id!=='n17bis'){side(d,oval(103,136,15,18),SLOT);side(d,oval(103,136,13.5,16.2),DOPE)}
+    side(d,oval(97,167,4,4,12),SLOT);
+    side(d,oval(214,118,9,9,16),SLOT);
+    if(id!=='n17bis')for(const x of [70,194])side(d,box(x,150,2,62),SLOT);
+  }
   return true;
 }
 // ---- Albatros D.III (mêmes unités que le Dr.I) ----
@@ -4484,7 +4781,7 @@ function buildD3(id){
   for(const s of [-1,1]){
     const z=s*306;
     st([189,128,z],[133,256,z]);st([189,128,z],[211,256,z]);
-    st([117,202,s*40],[136,256,s*55]);st([189,208,s*42],[136,256,s*55]);st([189,208,s*42],[211,256,s*55]);
+    st([117,202,s*40],[136,256,s*95]);st([189,208,s*42],[136,256,s*95]);st([189,208,s*42],[211,256,s*95]);
   }
   // Train en V, essieu, roues à flasques
   part(0,-30,0);
@@ -4509,8 +4806,10 @@ function buildD3(id){
   makePerson(n=>n*S,outfit(nat,era,'Aviateur'))(D(268,166,0),D(266,216,0),[-1,0],[[D(232,172,10),D(204,148,10)],[D(232,172,-10),D(204,148,-10)]],[D(240,192,6),D(240,192,-6)]);
   part(0,0,0);
   // Oeffag : Schwarzlose noyées sous le capot, remontées sur le pont à la fin de la série 253
-  const gy=id==='oe253'?216:oef?207:218;
-  for(const s of [-1,1])fullWeapon(oef?'schw16':'mg0815',D(108,gy,s*14),D(218,gy+4,s*14));
+  const gy=id==='oe253'?216:oef?207:214;
+  const nobelt=NOBELT;NOBELT=true;   // la bande du Schwarzlose traversait le flanc
+  for(const s of [-1,1])fullWeapon(oef?'schw16':'lmg0815',D(108,gy,s*14),D(oef?218:198,gy+4,s*14));
+  NOBELT=nobelt;
   return faces.splice(0);
 }
 function d3Details(stamp,id){
@@ -4585,9 +4884,10 @@ export function rigFlight(list,id=''){
     }else if(dz<dx*.15&&dy>L*.07&&(x0+x1)/2>X0+L*.75&&Math.abs(p.cz)<H*.45)fins.push(p);
   }
   const ctl=new Map(),set=(group,c)=>{for(const p of group)ctl.set(p.piece,c)};
-  const both=/^(camel|spad|ca3)/.test(id),top=Math.max(...wings.map(p=>p.cy));
+  const both=/^(camel|ca3|spad21|gotha)/.test(id),top=Math.max(...wings.map(p=>p.cy));
+  const low=id==='spad22';   // S.XXII : ailerons à l’aile basse seulement
   const groups=new Map();
-  for(const p of wings)if(both||p.cy>top-(Y1-Y0)*.2){const key=p.move+' '+Math.sign(p.cz);(groups.get(key)||groups.set(key,[]).get(key)).push(p)}
+  for(const p of wings)if(both||(p.cy>top-(Y1-Y0)*.2)!==low){const key=p.move+' '+Math.sign(p.cz);(groups.get(key)||groups.set(key,[]).get(key)).push(p)}
   for(const group of groups.values()){
     // droite de charnière x = a + b·|z|, ajustée sur les 70 % de corde de chaque tronçon
     const sum=(f)=>group.reduce((t,p)=>t+p.area*f(p),0),W=sum(()=>1),mz=sum(p=>Math.abs(p.cz))/W,mx=sum(p=>p.x1-p.dx*.3)/W,
@@ -4633,7 +4933,7 @@ export function rigFlight(list,id=''){
 // Le flanc plein disparaît : il cacherait ce qu’il recouvre ; la boucle de maillons, les roues et le châssis descendent dessous.
 // shortcut: derrière une caisse, roues déduites du contour (folle, barbotin, galets fixes), pas relevées engin par engin ; à préciser si un plan du train est trouvé.
 // Train à découvert : la plaque de flanc disparaît. Ailleurs (Mark, 2C…) le flanc est la caisse et reste.
-const OPEN_GEAR=/^(ft.*|m17.*|sch.*|pg18|f21|f30|t18|su18|ford3|auKeg|sc1|sc2|a7|a7F|a7M|a7L|fi2|md.*)$/;
+const OPEN_GEAR=/^(ft.*|m17.*|sch.*|pg18|f21|f30|f30m|t18|t1829|t1830|t1845|t18m|su18|ford3|auKeg|sc1|sc2|a7|a7F|a7M|a7L|fi2|fi34|md.*)$/;
 export function dressTracks(list,id,exploded=false){
   const tracks=trackOutlines(list);
   if(!tracks.length)return list;
@@ -4839,9 +5139,9 @@ const COUPES={
 const LEN_M={willie:8,willieT:8,mother:9.9,mk1:9.9,mk2:9.9,mk3:9.9,mk4:8.05,mkD:8.05,mark5:8.05,mk5s:9.8,mk5ss:9.8,mk8:10.4,mk9:9.7,fcm1a:8.35,fcm1a75:8.35,
   ftR:5,ftOm:5,ftOc:5,ftGm:5,ftGc:5,ft75:5,ft75c:5,ft31:5,ftProj:5,ftTSF:5,m17m:5,m17c:5,m17tsf:5,m17a1:5,
   a7:7.35,a7F:7.35,a7U:7.35,a7M:7.35,a7L:8,medB:6.45,medC:6.6,whip:6.1,sch:6.3,sch2:4.63,sch3:5.45,sch3t:5.45,sc25:8.3,mk6:8,mk7:8.4,md:9.7,md0:9.7,md2:9.7,mdL:9.7,mdT:9.7,pg18:4,sc1:8.8,sc2:8.8,scA:8.9,sc220:8.9,sc280:8.9,
-  lk2:5.1,lk1:5.08,orion1:7,orion2:7,orion2t:7,kw:13,obs:8,fi2:4.9,f21:5,f30:5,t18:3.5,su18:3.5,ford3:4.1,
+  lk2:5.1,strv21:5.7,strv29:5.7,strv21c:5.7,lk1:5.08,orion1:7,orion2:7,orion2t:7,kw:13,obs:8,fi2:4.9,fi34:4.9,f21:5,f30:5,f30m:5,t18:3.5,t1829:3.5,t1830:3.5,t1845:3.5,t18m:3.5,su18:3.5,ford3:4.1,
   rr14:4.9,rr20:4.9,rr20a:4.9,rr21i:4.9,rr24:4.9,lanch:5,min14:5,min37:5,au2:4.9,au3:4.9,auPut:5,auKeg:5,pgAC:4.5,pgAM:4.5,
-  lzm:4.8,lz1:4.8,wam:5,wam15:5,wl50:5,wl80:5,wh17:5,gc1:8.5,gcg:9,ev4:6,a5p:6.5,c2:10.3,c2bis:12,c2L:10.3,gar:5.5,garN:5.5,tsar:17.8};
+  lzm:4.8,lz1:4.8,wam:5,wam15:5,wl50:5,wl80:5,wh17:5,gc1:8.5,gcg:9,ev4:6,a5p:6.5,c2:10.3,c2bis:12,c2L:10.3,gar:5.5,garN:5.5,jep:4.52,jepCh:4.52,tsar:17.8};
 // Renault FT (char mitrailleur) : coupe de profil, avant à gauche ; coordonnées en pixels de plans/historique/renault-ft/ft-coupe.jpg agrandie ×3
 const FT_CUT={px:[2,1045],sol:625,floor:510,deck:300,front:'left',standing:true,boxes:[
     [135,1060,505,515,.9,'iron'],[622,632,175,505,.98,'iron'],                       // plancher, cloison pare-feu

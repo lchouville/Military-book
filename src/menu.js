@@ -1,10 +1,11 @@
 // Menu principal (une carte par famille) et page de famille.
 import { fillSheet, families as texts } from './sheet.js';
 import { planTags, weaponPlanTags } from './data/plans.js';
-import { showWeapon } from './weapons.js';
+import { showWeapon, showAmmo } from './weapons.js';
 import { showSoldier } from './soldier.js';
-import { INFO, TYPES, FAMILY, FAMILY_NAMES, ORDER, NATION_WORDS, ERAS, era, base, single, slug, nation, plain } from './data/tanks.js';
+import { INFO, TYPES, FAMILY, FAMILY_NAMES, ORDER, NATION_WORDS, countries, countryLabel, ERAS, era, base, single, slug, nation, plain } from './data/tanks.js';
 import { WEAPONS } from './data/weapons.js';
+import { AMMO } from './data/ammo.js';
 import { USAGE } from './data/usage.js';
 import { flagSVG } from './data/flags.js';
 import { typeIcon, typeGroups } from './data/icons.js';
@@ -33,25 +34,47 @@ const flag = (n, year) => `<p>${flagSVG(n, year)}${n}</p>`;
 // Sous le nom : infos à gauche, étiquettes à droite
 const about = (name, info, marks) => `<h2>${name}</h2><div class="about"><div>${info}</div><div class="marks">${marks}</div></div>`;
 
-export const KINDS = { canon: 'Canon', mg: 'Mitrailleuse', pistol: 'Pistolet', bomb: 'Bombe' };
+export const KINDS = { canon: 'Canon', mg: 'Mitrailleuse', pistol: 'Pistolet', bomb: 'Bombe', mortar: 'Mortier', rifle: 'Fusil', auto: 'Arme automatique' };
 // Les armes, rangées comme les véhicules : par nation puis par année, une carte par famille.
 const weaponEntries = () => {
   const groups = new Map();
   Object.entries(WEAPONS)
     .sort(([, a], [, b]) => ORDER.indexOf(a.nation) - ORDER.indexOf(b.nation) || a.year - b.year)
     .forEach(([id, arm]) => groups.set(arm.family || id, [...groups.get(arm.family || id) || [], [id, arm]]));
-  return [...groups.values()].map(group => {
+  const entry = (group, single) => {
     const [id, arm] = group[0], several = group.length > 1;
     const card = document.createElement('li');
     card.innerHTML = `<a href="#armes/${id}"><img class="view" src="img/arme-${id}.webp" alt="" loading="lazy" decoding="async">`
       + about(several ? arm.family : arm.name, `${flag(arm.nation, arm.year)}<p>${arm.year}${several ? ` · ${group.length} versions` : ''}</p>`, chips([KINDS[arm.kind]])) + weaponPlans(id) + `</a>`;
-    const items = group.map(([, a]) => ({
+    const items = group.map(([i, a]) => ({
+      family: `arme:${a.family || i}`,
       words: plain(`${a.family || ''} ${a.name} ${a.calibre || ''} ${KINDS[a.kind]} ${NATION_WORDS[a.nation]}`).split(/[^a-z0-9*]+/).filter(Boolean),
       nation: a.nation, year: a.year, tags: [KINDS[a.kind]]
     }));
-    return { card, items };
-  });
+    return { card, items, single };
+  };
+  // comme les véhicules : une carte par famille, puis une par version pour la vue non groupée
+  return [...groups.values()].flatMap(group => [entry(group), ...group.map(version => entry([version], true))]);
 };
+
+// Munitions : une carte par famille, puis une par type pour la vue non groupée ; rangées par calibre.
+// Une carte répond au pays et à l'année de chacune des armes qui la tirent (un élément par pays).
+const size = a => a.dims?.d ?? a.shell.d;
+const ammoEntries = () => Object.entries(AMMO).sort(([, a], [, b]) => size(a) - size(b)).flatMap(([id, ammo]) => {
+  const arms = ammo.arms.map(a => WEAPONS[a]).sort((a, b) => a.year - b.year), count = ammo.types.length;
+  const entry = (title, image, href, line, words, single) => {
+    const card = document.createElement('li');
+    card.innerHTML = `<a href="${href}"><img class="view" src="img/munition-${image}.webp" alt="" loading="lazy" decoding="async">`
+      + about(title, `<p>${line}</p><p>${arms.length} arme${arms.length > 1 ? 's' : ''}</p>`, chips([ammo.tag])) + `</a>`;
+    const items = [...new Set(arms.map(a => a.nation))].map(nation => ({
+      ammo: true, family: `mun:${id}`, nation, year: arms.find(a => a.nation === nation).year, tags: [ammo.tag], domain: 'Armement',
+      words: plain(`munition ${words} ${ammo.name} ${ammo.kind} ${arms.map(a => a.name).join(' ')} ${NATION_WORDS[nation]}`).split(/[^a-z0-9*]+/).filter(Boolean)
+    }));
+    return { card, items, single };
+  };
+  return [entry(ammo.name, id, `#munition/${id}`, `${ammo.kind} · ${count} type${count > 1 ? 's' : ''}`, ammo.types.map(t => t[0]).join(' ')),
+    ...ammo.types.map(([name], i) => entry(name, `${id}-${i}`, `#munition/${id}/${i}`, ammo.name, name, true))];
+});
 
 // Les soldats, sans arme : une carte par nation, époque et rôle (vignettes de tools/vignettes.js), mêlées aux armes (rôle « Arme »)
 const soldierEntries = () => {
@@ -72,6 +95,13 @@ const soldierEntries = () => {
   return [...soldiers, ...weapons].sort((x, y) => key(x)[0] - key(y)[0] || key(x)[1] - key(y)[1]);
 };
 
+// Boutons de pays : un par pays, avec les drapeaux de chacune de ses époques présentes dans la liste
+const countryFlags = list => [...new Set(ORDER.filter(n => list.some(i => i.nation === n)).flatMap(countries))].map(c => {
+  const eras = ORDER.filter(n => countries(n).includes(c) && list.some(i => i.nation === n));
+  const own = n => countries(n).length > 1 ? c : n;   // Autriche-Hongrie : le drapeau du pays choisi
+  return [c, [...new Set(eras.map(own))].map(n => flagSVG(n, Math.min(...list.filter(i => eras.includes(i.nation) && i.year && own(i.nation) === n).map(i => i.year)))).join('')];
+});
+
 // Liste de cartes filtrable (recherche, nations, générations, période, types), chargée par paquets.
 // Une carte reste si au moins un de ses éléments répond à tous les critères.
 function catalogue(root, matches, entries, [noun, none, each]) {
@@ -88,8 +118,8 @@ function catalogue(root, matches, entries, [noun, none, each]) {
   const picture = (button, art) => {
     if (!art) return button;
     button.innerHTML = art;
-    button.title = button.value;
-    button.setAttribute('aria-label', button.value);
+    button.title = countryLabel(button.value);
+    button.setAttribute('aria-label', countryLabel(button.value));
     button.classList.add('picture');
     return button;
   };
@@ -111,8 +141,7 @@ function catalogue(root, matches, entries, [noun, none, each]) {
     form.querySelector('button[type=reset]').before(grouping);
   }
   // Nations et générations : en cocher plusieurs élargit la liste (l'une ou l'autre)
-  const nationTags = ORDER.filter(n => items.some(i => i.nation === n))
-    .map(n => picture(toggle(n), flagSVG(n, Math.min(...items.filter(i => i.nation === n && i.year).map(i => i.year)))));
+  const nationTags = countryFlags(items).map(([c, art]) => picture(toggle(c), art));
   form.querySelector('.nations').append(...nationTags);
   const eraTags = ERAS.map(([name]) => name).filter(name => items.some(i => i.era === name)).map(name => picture(toggle(name), typeIcon(name)));
   form.querySelector('.eras')?.append(...eraTags);
@@ -192,7 +221,7 @@ function catalogue(root, matches, entries, [noun, none, each]) {
     const wanted = pressed(tags), wantedEras = pressed(eraTags), wantedNations = pressed(nationTags), wantedStatuses = pressed(statusTags);
     const flat = grouping && grouping.getAttribute('aria-pressed') === 'false';
     const pass = i => matches(i, q.value)
-      && keep(allNations, wantedNations, i.nation)
+      && (!wantedNations.length || countries(i.nation).some(c => wantedNations.includes(c)) !== excluding(allNations))
       && keep(allDomains, wantedDomains, i.domain)
       && (!wanted.length || wanted.some(t => i.tags.includes(t)) !== excluding(allTypes))   // plusieurs types = OU
       && keep(allEras, wantedEras, i.era)
@@ -200,12 +229,12 @@ function catalogue(root, matches, entries, [noun, none, each]) {
       && (!from.value || i.year >= +from.value)
       && (!to.value || i.year <= +to.value);
     // Vue groupée : une recherche ou un filtre qui ne vise qu'une partie d'une famille montre ces versions seules
-    const split = new Set(!grouping ? [] : entries.filter(e => !e.single && e.items.some(pass) && !e.items.every(pass)).map(e => e.items[0].family));
+    const split = new Set(!grouping ? [] : entries.filter(e => !e.single && !e.items[0].ammo && e.items.some(pass) && !e.items.every(pass)).map(e => e.items[0].family));
     for (const { card, items, single: version } of entries) {
-      if (items[0].m && !!version !== (flat || split.has(items[0].family))) { card.hidden = true; continue; }   // seuls les véhicules ont une vue groupée ou non
+      if (items[0].family && !!version !== (flat || split.has(items[0].family))) { card.hidden = true; continue; }   // les soldats n’ont pas de famille
       const found = items.filter(pass);
       const ok = found.length > 0;
-      total += found.length;
+      total += found[0]?.ammo ? 1 : found.length;   // une munition reste une seule fiche, quel que soit le nombre de pays
       card.hidden = !ok || count >= limit;
       count += ok;
       if (ok) families.add(items[0].family ?? card);
@@ -214,9 +243,9 @@ function catalogue(root, matches, entries, [noun, none, each]) {
     showRelated(hits, flat);
     const nVehicles = hits.filter(i => i.m).length, onlyVehicles = nVehicles === hits.length;   // soldats et armes mêlés aux véhicules : le compte parle alors de fiches
     const vehicles = each && nVehicles && `${nVehicles} ${each(nVehicles > 1 ? 's' : '')}`;
-    const nounNow = onlyVehicles ? noun : 'fiche', nVehiclesNone = '';
+    const nounNow = onlyVehicles ? noun : 'fiche';
     root.querySelector('.count').textContent = !count ? none
-      : flat ? vehicles || nVehiclesNone : `${families.size} ${nounNow}${families.size > 1 ? 's' : ''}${vehicles ? ` · ${vehicles}` : ''}`;
+      : flat ? vehicles || `${total} fiche${total > 1 ? 's' : ''}` : `${families.size} ${nounNow}${families.size > 1 ? 's' : ''}${vehicles ? ` · ${vehicles}` : ''}`;
     save();
     // Réobserver relance le chargement si le bas est toujours visible.
     bottom.unobserve(more);
@@ -227,7 +256,7 @@ function catalogue(root, matches, entries, [noun, none, each]) {
     const section = root.querySelector('.related');
     if (!section) return;
     const seen = new Set(hits.map(i => i.m)), bases = new Set(hits.map(i => i.base));
-    const others = bases.size !== 1 ? [] : entries.filter(({ items, single }) => {
+    const others = bases.size !== 1 || bases.has(undefined) ? [] : entries.filter(({ items, single }) => {
       if (!bases.has(items[0].base)) return false;
       const partly = entries.some(e => e.single && e.items[0].family === items[0].family && seen.has(e.items[0].m));
       return !items.some(i => seen.has(i.m)) && (flat || partly ? single : !single);
@@ -254,8 +283,8 @@ function initAccueil(root) {
   const step2 = root.querySelector('.step2'), models = Object.keys(INFO);
   let chosen = '';
   const button = (label, art) => Object.assign(document.createElement('button'), { type: 'button', className: 'choice', innerHTML: art + `<span>${label}</span>` });
-  const year = n => Math.min(...models.filter(m => nation(m) === n).map(m => INFO[m][1]).filter(Boolean));
-  const nations = [['', 'Tous les pays', '🌍'], ...ORDER.filter(n => models.some(m => nation(m) === n)).map(n => [n, n, flagSVG(n, year(n))])]
+  const list = models.map(m => ({ nation: nation(m), year: INFO[m][1] }));
+  const nations = [['', 'Tous les pays', '🌍'], ...countryFlags(list).map(([c, art]) => [c, countryLabel(c), `<span class="flags">${art}</span>`])]
     .map(([n, label, art]) => Object.assign(button(label, art), { onclick() {
       chosen = n;
       nations.forEach(b => b.setAttribute('aria-pressed', b === this));
@@ -289,10 +318,9 @@ export function initMenu(versions, matches) {
   });
   const versionEntry = v => ({ card: card(v, [v], `#${slug(v)}`, v.name), items: [item(v)], single: true });
   // Soldats et armes, mêlés aux véhicules : le domaine (Blindé, Infanterie, Armement) les départage
-  const others = soldierEntries().map(e => ({ ...e, items: e.items.map(i => ({ ...i, domain: i.tags.includes('Arme') ? 'Armement' : 'Infanterie' })) }));
-  const preset = catalogue(document.getElementById('menu'), matches, [...grouped.flatMap((family, i) => [family, ...families[i].map(versionEntry)]), ...others], ['famille', 'Aucune fiche ne correspond.', s => `véhicule${s} modélisé${s}`]);
+  const others = soldierEntries().map(e => ({ ...e, items: e.items.map(i => ({ ...i, domain: i.tags.includes('Arme') ? 'Armement' : 'Infanterie', tags: i.tags.filter(t => t !== 'Arme') })) }));
+  const preset = catalogue(document.getElementById('menu'), matches, [...grouped.flatMap((family, i) => [family, ...families[i].map(versionEntry)]), ...others, ...ammoEntries()], ['famille', 'Aucune fiche ne correspond.', s => `véhicule${s} modélisé${s}`]);
   initMenu.soldats = catalogue(document.getElementById('soldats'), matches, soldierEntries(), ['carte', 'Aucun soldat ni arme ne correspond.']);
-  catalogue(document.getElementById('arsenal'), matches, weaponEntries(), ['arme', 'Aucune arme ne correspond.']);
 
   initAccueil(document.getElementById('accueil'));
   const page = document.getElementById('family');
@@ -309,10 +337,11 @@ export function initMenu(versions, matches) {
   showFamily.preset = preset;
   return showFamily;
   function showFamily(id) {
-    const arm = id.startsWith('armes/'), soldier = id.startsWith('soldat/');
-    page.querySelector('.back').href = arm ? '#armes' : soldier ? '#soldats' : '#vehicules';
+    const ammo = id.startsWith('munition/'), arm = ammo || id.startsWith('armes/'), soldier = id.startsWith('soldat/');
+    page.querySelector('.back').href = arm ? '#vehicules/all/armement' : soldier ? '#soldats' : '#vehicules';
     page.querySelector('.back').textContent = arm ? '← Toutes les armes' : soldier ? '← Tous les soldats' : '← Tous les véhicules';
     if (soldier) return showSoldier(page, id.slice(7));
+    if (ammo) return showAmmo(page, id.slice(9));
     if (arm) return showWeapon(page, versions, id.slice(6));
     const i = shown.findIndex(v => v.m === id);
     if (i < 0) return;

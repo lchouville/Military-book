@@ -50,7 +50,6 @@ main{flex:1;min-height:0;overflow:auto;padding:14px 16px}
 .filters input[type=number]{width:6em}
 .count{margin:10px 0}
 .more{height:1px}
-#arsenal h1{margin-top:10px}
 #family h1{margin-top:10px}
 #family h2{margin:0;font-size:15px}
 .note{font-size:12px;font-style:italic}
@@ -180,7 +179,7 @@ button.all[aria-pressed=true]{background:transparent;color:#d33;border-color:#d3
 .stats .cross thead span{display:block;font-size:10px;font-weight:400;color:var(--muted)}
 .stats .cross td{background:color-mix(in srgb,var(--bar) calc(var(--v,0) * 45%),transparent)}
 
-.tag.picture{display:inline-flex;align-items:center}.tag.picture .icon{width:24px;height:16px}
+.tag.picture{display:inline-flex;align-items:center;gap:3px}.flags{display:flex;gap:4px}.tag.picture .icon{width:24px;height:16px}
 
 .cards .about{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .cards .about>div{display:flex;flex-direction:column;gap:4px;min-width:0}

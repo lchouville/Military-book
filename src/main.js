@@ -325,25 +325,26 @@ function show(){
 }
 
 const accueil=document.getElementById('accueil'),menu=document.getElementById('menu'),viewer=document.getElementById('viewer');
-const family=document.getElementById('family'),liste=document.getElementById('liste'),soldats=document.getElementById('soldats'),arsenal=document.getElementById('arsenal'),stats=document.getElementById('stats'),scroll=new Map();
+const family=document.getElementById('family'),liste=document.getElementById('liste'),soldats=document.getElementById('soldats'),stats=document.getElementById('stats'),scroll=new Map();
 let familyId,lastMenu=sessionStorage.getItem('lastMenu'),lastSoldats=sessionStorage.getItem('lastSoldats');
 initListe(liste);
 initStats(stats,VERSIONS,KINDS);
 const showFamily=initMenu(VERSIONS,matches);
 function route(){
+  if(location.hash==='#armes'){lastMenu=null;location.replace('#vehicules/all/armement');return}   // liste des armes = le menu, filtré
   const v=VERSIONS.find(v=>'#'+slug(v)===location.hash);
-  const onMenu=location.hash.startsWith('#vehicules'),onSoldats=location.hash.startsWith('#soldats'),onArsenal=location.hash==='#armes',onListe=location.hash==='#liste',onStats=location.hash==='#stats';
-  const id=location.hash.startsWith('#famille/')?location.hash.slice(9):location.hash.startsWith('#armes/')||location.hash.startsWith('#soldat/')?location.hash.slice(1):'';
-  for(const page of [accueil,menu,family,arsenal,liste,soldats,stats])if(!page.hidden)scroll.set(page,page.scrollTop);
+  const onMenu=location.hash.startsWith('#vehicules'),onSoldats=location.hash.startsWith('#soldats'),onListe=location.hash==='#liste',onStats=location.hash==='#stats';
+  const id=location.hash.startsWith('#famille/')?location.hash.slice(9):location.hash.startsWith('#armes/')||location.hash.startsWith('#soldat/')||location.hash.startsWith('#munition/')?location.hash.slice(1):'';
+  for(const page of [accueil,menu,family,liste,soldats,stats])if(!page.hidden)scroll.set(page,page.scrollTop);
   if(id&&id!==familyId&&showFamily(id)){familyId=id;scroll.delete(family)}
   const onFamily=!v&&!!id&&id===familyId;
-  viewer.hidden=!v;family.hidden=!onFamily;arsenal.hidden=!onArsenal;liste.hidden=!onListe;soldats.hidden=!onSoldats||!!v;stats.hidden=!onStats;menu.hidden=!onMenu||!!v;accueil.hidden=!!v||onMenu||onSoldats||onFamily||onArsenal||onListe||onStats;
-  if(onMenu&&!v){const[,n,d]=location.hash.split('/').map(s=>s&&decodeURIComponent(s));if(location.hash!==lastMenu)showFamily.preset(n==='all'?'':n||'',({'blindé':'Blindé',aerien:'Aérien',naval:'Naval'})[d]||'');sessionStorage.setItem('lastMenu',lastMenu=location.hash)}
+  viewer.hidden=!v;family.hidden=!onFamily;liste.hidden=!onListe;soldats.hidden=!onSoldats||!!v;stats.hidden=!onStats;menu.hidden=!onMenu||!!v;accueil.hidden=!!v||onMenu||onSoldats||onFamily||onListe||onStats;
+  if(onMenu&&!v){const[,n,d]=location.hash.split('/').map(s=>s&&decodeURIComponent(s));if(location.hash!==lastMenu)showFamily.preset(n==='all'?'':n||'',({'blindé':'Blindé',armement:'Armement',aerien:'Aérien',naval:'Naval'})[d]||'');sessionStorage.setItem('lastMenu',lastMenu=location.hash)}
   if(onSoldats&&!v&&location.hash!==lastSoldats){const n=decodeURIComponent(location.hash.split('/')[1]||'');initMenu.soldats(n==='all'?'':n,'');sessionStorage.setItem('lastSoldats',lastSoldats=location.hash)}
-  for(const page of [accueil,menu,family,arsenal,liste,soldats,stats])if(!page.hidden)page.scrollTop=scroll.get(page)||0;
+  for(const page of [accueil,menu,family,liste,soldats,stats])if(!page.hidden)page.scrollTop=scroll.get(page)||0;
   if(v){key=v.m;male=v.male;show();return}
   setSpin(false);
-  document.title=onFamily?family.querySelector('h1').textContent:onArsenal?'Armement':onSoldats?'Soldats et uniformes':onListe?'Liste des véhicules':onStats?'Statistiques':'Encyclopédie militaire';
+  document.title=onFamily?family.querySelector('h1').textContent:onSoldats?'Soldats et uniformes':onListe?'Liste des véhicules':onStats?'Statistiques':'Encyclopédie militaire';
 }
 addEventListener('hashchange',route);
 route();

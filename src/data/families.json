@@ -10,6 +10,7 @@
     ]
   },
   "wam": {"history": ["En 1915, Ségur et Lorfeuvre habillent d’une caisse blindée un châssis de camion américain White : une vingtaine d’automitrailleuses portent dans la même tourelle un canon de 37 mm et une mitrailleuse. La production reprend en 1917, avec environ 230 voitures à deux postes de conduite, livrées à partir de 1918 par Berliet puis Renault.", "Principale automitrailleuse de la cavalerie française jusqu’au début des années 1930, elle sert au Maroc, au Levant et en Indochine.", "Les caisses sont ensuite reportées sur un châssis Laffly de 50 ch (AMD 50, à partir de 1932). L’AMD 80, à caisse neuve des ateliers de Vincennes et canon-mitrailleuse de 13,2 mm, suit en 1933 à 28 exemplaires."], "sources": [["Wikipédia (en) : White AM armoured car", "https://en.wikipedia.org/wiki/White_AM_armoured_car"], ["Wikipédia (fr) : White TBC", "https://fr.wikipedia.org/wiki/Automitrailleuse_White_TBC"], ["Wikipédia (fr) : Laffly 50 AM", "https://fr.wikipedia.org/wiki/Laffly_50_AM"], ["Wikipédia (fr) : Laffly 80 AM", "https://fr.wikipedia.org/wiki/Laffly_80_AM"], ["Tank Encyclopedia : White-Laffly AMD 50", "https://tank-afv.com/ww2/france/White_Laffly_AMD-50.php"]]},
+  "jep": {"history": ["Le Jeffery Quad est un camion américain à quatre roues motrices. La Russie en achète en 1915 ; le premier arrive en novembre à la 26e section d’automitrailleuses, que commande le capitaine en second Victor Poplavko. Celui-ci en tire une voiture de soutien blindée, le « Tcharodeï », à laquelle il ajoute ensuite un treuil, des grappins et des passerelles, essayés un 27 janvier, puis un avant-bec en cornières.", "Poplavko propose ensuite de produire en série une voiture capable de franchir les barbelés et d’emmener de l’infanterie. Trente exemplaires sont commandés à l’usine d’Ijora le 8 août 1916 et assemblés fin septembre ; la seconde commande, de 90 voitures en janvier 1917, n’est pas menée à bien avec la révolution.", "Réunies en un détachement spécial envoyé sur le front du Sud-Ouest, les voitures sont engagées à l’été 1917. Cinq sont perdues en juillet près de Tarnopol, deux sous le feu de l’artillerie et trois sabordées par leurs équipages. L’Armée rouge, la Légion tchécoslovaque, les Allemands et les Polonais en réutilisent ensuite quelques-unes."], "sources": [["Wikipédia (ru) : « Джеффери » Поплавко", "https://ru.wikipedia.org/wiki/%C2%AB%D0%94%D0%B6%D0%B5%D1%84%D1%84%D0%B5%D1%80%D0%B8%C2%BB_%D0%9F%D0%BE%D0%BF%D0%BB%D0%B0%D0%B2%D0%BA%D0%BE"], ["World Of Man Dreams : Джеффри-Поплавко", "https://wofmd.com/2018/05/15/dzheffri-poplavko/"]]},
   "wh17": {"history": ["La White Motor Company de Cleveland construit des automitrailleuses depuis 1915. Pour le modèle 1917, elle s’associe aux forges Van Dorn : la caisse porte à l’arrière une petite tourelle tournante servie par un seul homme.", "Les sources divergent sur sa suite : une trentaine d’exemplaires pour l’une, aucune série pour l’autre, le dessin évoluant vers la White AEF de 1918."], "sources": [["Wikipédia (en) : White armored car", "https://en.wikipedia.org/wiki/White_armored_car"], ["Tank Encyclopedia : White Armoured Car", "https://tank-afv.com/ww1/USA/White-Armoured-Car.php"]]},
   "gc1": {"history": ["En 1916, le major Gregg, de la firme Metropolitan, et Walter Wilson dessinent un porte-canon à partir de la mécanique du char Mark I. L’artillerie n’en veut pas, mais Lloyd George passe outre et en commande 50. Le canon est treuillé à reculons sur la plate-forme avant, ses roues déposées et accrochées aux flancs.", "Les premiers engagements datent de la troisième bataille d’Ypres, en 1917. En 1918, les compagnies de porte-canons deviennent des compagnies de ravitaillement : elles transportent munitions et vivres, notamment au Hamel et à Amiens.", "Deux exemplaires sont convertis en engins de relevage : kiosques supprimés, plate-forme couverte et grue à main. Un Mark II, à plate-forme arrière, n’a existé qu’à l’état de maquette."], "sources": [["Wikipédia (en) : Gun Carrier Mark I", "https://en.wikipedia.org/wiki/Gun_Carrier_Mark_I"]]},
   "ev4": {
@@ -73,7 +74,7 @@
     "history": [
       "Dès l’été 1916, les Forges et Chantiers de la Méditerranée reçoivent la commande d’un char lourd, restée longtemps sans suite. L’équipe de Renault apporte son aide, et une maquette en bois est présentée en janvier 1917.",
       "Développé pendant la guerre, le 2C n’est construit qu’en 1921, à dix exemplaires. Par ses dimensions, c’est le plus grand char jamais mis en service.",
-      "En 1940, son intérêt est surtout de propagande : évacués devant l’avance allemande, les chars ne peuvent atteindre leur refuge et sont sabordés.",
+      "En 1940, son intérêt est surtout de propagande : évacués devant l’avance allemande, les chars ne peuvent atteindre leur refuge et sont sabordés, sauf le Champagne, capturé par les Allemands.",
       "Deux versions dérivées existent. Pour le 2C bis, le ministre prescrit en décembre 1922 d’étudier un canon court de 155 mm : le Champagne reçoit un Schneider 155 S en tourelle moulée. Les essais durent jusqu’en 1934 selon Wikipédia, d’autres sources parlant d’une conversion annulée dès 1926 ; la tourelle est réemployée sur la ligne Mareth. Fin 1939, un char devenu le Lorraine est surblindé à 90 mm à l’avant et 65 mm sur les flancs, pour environ 75 t."
     ],
     "sources": [
@@ -154,7 +155,7 @@
   "willie": {
     "history": [
       "En juillet 1915, le Landship Committee commande à William Tritton, de la firme Foster de Lincoln, un engin capable de franchir une tranchée de 2,4 m. La construction commence le 11 août, et la « Number 1 Lincoln Machine » fait son premier essai le 9 septembre dans la cour de l’usine.",
-      "Ses chenilles posant problème, Tritton en dessine un nouveau modèle en tôle emboutie, repris ensuite sur la plupart des chars britanniques. La machine ainsi modifiée, rebaptisée Little Willie, est essayée à Lincoln vers décembre 1915, tandis que le prototype « Mother » prend la relève.",
+      "Ses chenilles posant problème, Tritton en dessine un nouveau modèle en tôle emboutie, repris ensuite sur la plupart des chars britanniques. La machine n° 1, à chenilles Bullock, avait porté une tourelle factice ; celle-ci est retirée lors de la reconstruction. La machine ainsi modifiée, rebaptisée Little Willie, est essayée à Lincoln vers décembre 1915, tandis que le prototype « Mother » prend la relève.",
       "Little Willie n’a jamais combattu. Premier prototype de char achevé, il est aujourd’hui exposé au Tank Museum de Bovington."
     ],
     "sources": [
@@ -295,7 +296,7 @@
   "fcm1a": {
     "history": [
       "En 1916, le général Mourret confie aux Forges et Chantiers de la Méditerranée, près de Toulon, l’étude d’un char lourd ; l’équipe de Renault apporte son aide. Le prototype FCM 1A, présenté en 1917, porte un canon de 105 court dans une tourelle et deux mitrailleuses. Il est essayé à La Seyne-sur-Mer les 21 et 22 décembre 1917 et franchit des tranchées de 3,5 m, mais il se dirige mal et son moteur chauffe.",
-      "Le prototype reçoit ensuite un canon long, dont le calibre est discuté (75 mm selon certains auteurs), et un tourelleau rond. La commande envisagée de 100 exemplaires n’est pas passée : la version la plus lourde étudiée mène au char 2C."
+      "Le prototype reçoit ensuite un canon long, dont le calibre est discuté (47 ou 75 mm selon les auteurs), et un tourelleau rond. La commande envisagée de 100 exemplaires n’est pas passée : la version la plus lourde étudiée mène au char 2C."
     ],
     "sources": [
       [
@@ -355,7 +356,7 @@
   "sc1": {
     "history": [
       "Concurrent du Schneider, le Saint-Chamond est commandé à 400 exemplaires en avril 1916. Il reçoit un canon de 75 mm et une transmission essence-électrique, au prix d’une caisse très longue sur des chenilles courtes.",
-      "Lourd et peu à l’aise pour franchir les tranchées, il combat à partir du 5 mai 1917 et sert surtout de canon d’assaut en 1918. Le toit passe à deux pentes à partir du 151e exemplaire."
+      "Lourd et peu à l’aise pour franchir les tranchées, il combat à partir du 5 mai 1917 et sert surtout de canon d’assaut en 1918. Le toit passe à deux pentes à partir du 151e exemplaire. Le canon de 75 modèle 1897 ne remplace le 75 Saint-Chamond qu’après le 210e char : les nos 151 à 210 ont donc le nouveau toit avec l’ancien canon."
     ],
     "sources": [
       [
@@ -414,7 +415,7 @@
   "obs": {
     "history": [
       "À la fin de la guerre, les Allemands cherchent un char d’assaut plus léger et plus rapide. Le projet de W. A. Th. Müller est retenu au milieu de 1918.",
-      "Deux prototypes sont commandés en octobre 1918 mais aucun n’est terminé ; seules des maquettes en bois ont été présentées."
+      "En octobre 1918, deux paires de prototypes sont envisagées, l’une à train de roulement Orion (Wagen I), l’autre à train d’A7V (Wagen II) ; aucun char n’est terminé, seules des maquettes en bois sont présentées. Une version améliorée, l’Oberschlesien II, reste à l’état d’étude."
     ],
     "sources": [
       [
@@ -426,24 +427,33 @@
   "fi2": {
     "history": [
       "Après l’achat d’un char français Schneider pour évaluation, Fiat développe un engin d’environ 40 tonnes armé d’un canon de 65 mm. L’armée italienne lui préfère finalement le Renault FT.",
-      "Un exemplaire est envoyé en Libye en 1919, où il se révèle trop lent. Des volontaires en ont construit une réplique roulante."
+      "Un exemplaire est envoyé en Libye en 1919, où il se révèle trop lent. Des volontaires en ont construit une réplique roulante.",
+      "Le 3 septembre 1934, un Fiat 2000 repeint en gris-vert est présenté au Campo Dux, à Rome, avec deux canons de 37/40 Vickers-Terni à la place des mitrailleuses avant."
     ],
     "sources": [
       [
         "Wikipédia (en) : Fiat 2000",
         "https://en.wikipedia.org/wiki/Fiat_2000"
+      ],
+      [
+        "Wikipédia (it) : Fiat 2000",
+        "https://it.wikipedia.org/wiki/Fiat_2000"
       ]
     ]
   },
   "f21": {
     "history": [
       "Dérivé du Renault FT, le Fiat 3000 est le premier char italien produit en série. La commande de 1 400 exemplaires est annulée à la fin de la guerre et 100 modèles 21 sont livrés.",
-      "Le modèle 30, armé d’un canon de 37 mm, est adopté en 1930. Le type combat en Libye, en Éthiopie, en Albanie et reste en service jusqu’au débarquement en Sicile."
+      "Le modèle 30, armé d’un canon de 37 mm, est adopté en 1930 ; une partie de ces chars garde les deux mitrailleuses. Le type combat en Libye, en Éthiopie, en Albanie et reste en service jusqu’au débarquement en Sicile."
     ],
     "sources": [
       [
         "Wikipédia (en) : Fiat 3000",
         "https://en.wikipedia.org/wiki/Fiat_3000"
+      ],
+      [
+        "Wikipédia (it) : Fiat 3000",
+        "https://it.wikipedia.org/wiki/Fiat_3000"
       ]
     ]
   },
@@ -472,13 +482,54 @@
       ]
     ]
   },
+  "strv21": {
+    "history": [
+      "L’Allemagne n’ayant pas le droit de détenir des chars depuis le traité de Versailles, la Suède lui achète en 1921, discrètement, les pièces de dix LK II allemands, importées comme pièces de tracteur ou de chaudière. Assemblés à Stockholm, ils forment le premier parc de chars suédois ; désignés d’abord fm/22 ou fm/21, ils deviennent Stridsvagn m/21 en novembre 1924. Ils portent une mitrailleuse en tourelle et une en caisse. À l’automne 1923, le n° 5 essaie un canon Puteaux de 37 mm repris d’un Renault FT.",
+      "Cinq chars sont transformés en m/21-29 à partir de 1929-1930, trois par NOHAB et deux par Landsverk : moteur Scania-Vabis de 85 ch, dynamo, démarreur et éclairage électrique, petites retouches de la plaque avant. Ils servent jusqu’à la fin des années 1930. Des exemplaires sont conservés à l’Arsenalen de Strängnäs et au musée des blindés de Munster."
+    ],
+    "sources": [
+      [
+        "Wikipedia (sv) : Stridsvagn fm/21",
+        "https://sv.wikipedia.org/wiki/Stridsvagn_fm/21"
+      ],
+      [
+        "Wikipedia (sv) : Stridsvagn m/21-29",
+        "https://sv.wikipedia.org/wiki/Stridsvagn_m/21-29"
+      ],
+      [
+        "ointres.se : Strv m/21",
+        "https://www.ointres.se/strv_m_21.htm"
+      ],
+      [
+        "Wikipedia (en) : LK II",
+        "https://en.wikipedia.org/wiki/LK_II"
+      ]
+    ]
+  },
   "t18": {
     "history": [
       "Premier char de conception soviétique, le T-18 (ou MS-1, « petit char d’accompagnement ») part du Renault FT, dont l’Armée rouge avait déjà tiré une copie, le « Russki Reno ». Il reçoit surtout une suspension à ressorts verticaux. Le prototype T-16, essayé en 1926, précède la version de série.",
-      "Environ 960 exemplaires sortent de 1928 à 1931. Une compagnie combat en 1929 sur le chemin de fer d’Extrême-Orient. Retiré de la première ligne en 1932, le T-18 sert à l’instruction puis dans les régions fortifiées ; certains reçoivent un canon de 45 mm en 1941.",
+      "Environ 960 exemplaires sortent de 1928 à 1931. La 2e série de 1929 (modèle 1929, 85 chars) remplace les deux Fedorov par une mitrailleuse DT, porte la dotation à 104 obus et retouche légèrement l’avant de la caisse. Le modèle 1930 reçoit un moteur de 40 ch et une niche à l’arrière de la tourelle, prévue pour une radio qui, selon Wikipédia (ru), n’a jamais été montée. Une compagnie combat en 1929 sur le chemin de fer d’Extrême-Orient. Retiré de la première ligne en 1932, le T-18 sert à l’instruction puis dans les régions fortifiées, où 160 chars sont déjà transférés de 1934 à 1937, comme postes de tir fixes ou comme chars. À partir de 1938, leur réarmement à des mitrailleuses jumelées ou au canon de char de 45 mm modèle 1932 est prévu ; selon Wikipédia (en), il a lieu après l’invasion allemande de juin 1941.",
+      "En 1937-1938, un T-18 de série devient à l’usine n° 37 le prototype T-18M : moteur GAZ-M1 et boîte du char amphibie T-38, nouvelles roues, deux rouleaux porteurs au lieu de quatre, tourelle sans niche à couvercle conique, plus de queue. Aux essais de mars 1938, il n’atteint que 24,3 km/h au lieu des 30 à 35 prévus, et son centre de gravité reculé le fait déraper et peiner en côte : la modernisation est abandonnée. Selon aviArmor, il garde le 37 mm Hotchkiss et une DT ; Wikipédia (ru) indique un 37 mm B-3 ou un 45 mm 20-K, et Wikireading un 45 mm.",
       "Le SU-18, étudié à partir de 1929, place un canon de 76,2 mm dans une casemate en pyramide tronquée sur ce châssis. Trop haut, trop étroit et avec trop peu de munitions, il est abandonné."
     ],
     "sources": [
+      [
+        "aviArmor (ru) : Т-18 / МС-1 et profils des versions (copie archivée)",
+        "https://web.archive.org/web/20181218003659/http://aviarmor.net/tww2/tanks/ussr/t-18.htm"
+      ],
+      [
+        "Wikireading (ru) : Т-18М",
+        "https://tech.wikireading.ru/7426"
+      ],
+      [
+        "losthistory.net : histoire du T-18 et plan du modèle 1930",
+        "https://losthistory.net/vif2/t18_1.html"
+      ],
+      [
+        "Википедия (ru) : 20-К",
+        "https://ru.wikipedia.org/wiki/20-%D0%9A"
+      ],
       [
         "Wikipedia – T-18 tank",
         "https://en.wikipedia.org/wiki/T-18_tank"
@@ -521,7 +572,7 @@
   "spad13": {
     "history": [
       "Le SPAD S.XIII est un chasseur français dessiné par Louis Béchereau, successeur du SPAD S.VII avec deux mitrailleuses au lieu d’une. Il vole pour la première fois le 4 avril 1917 et arrive en unités à partir de mai ; 8 472 exemplaires sont construits, sur environ 10 000 commandés, le reste étant annulé à l’armistice.",
-      "Il équipe presque toutes les escadrilles de chasse françaises et reste en service jusqu’en 1923. Les États-Unis en achètent 893 ; à l’armistice, 15 de leurs 16 escadrons de chasse opérationnels en sont dotés. Des Britanniques, des Italiens et des Belges l’emploient aussi.",
+      "Il équipe presque toutes les escadrilles de chasse françaises et reste en service après la guerre. Les États-Unis en achètent 893 ; à l’armistice, 15 de leurs 16 escadrons de chasse opérationnels en sont dotés. Des Britanniques, des Italiens et des Belges l’emploient aussi.",
       "La S.XVII reçoit un moteur de 300 ch et sert à une vingtaine d’exemplaires. Les prototypes S.XXI (ailerons sur les deux ailes) et S.XXII (ailes en flèche) n’ont pas de suite."
     ],
     "sources": [
@@ -577,6 +628,8 @@
         "Wikipédia (en) : Nieuport 17",
         "https://en.wikipedia.org/wiki/Nieuport_17"
       ],
+      ["Wikipédia (en) : Nieuport 21","https://en.wikipedia.org/wiki/Nieuport_21"],
+      ["History of War : Nieuport 17","https://www.historyofwar.org/articles/weapons_nieuport_17.html"],
       [
         "Wikipédia (fr) : Nieuport 17",
         "https://fr.wikipedia.org/wiki/Nieuport_17"
@@ -712,13 +765,15 @@
     "history": [
       "Le Fokker Dr.I (Dreidecker, « triplan ») est un chasseur allemand conçu par Reinhold Platz chez Fokker-Flugzeugwerke. Son premier vol a lieu le 5 juillet 1917 ; 320 exemplaires sont construits, la production s’arrêtant en mai 1918. Il est armé de deux mitrailleuses fixes LMG 08/15 de 7,92 mm et mû par un rotatif de 110 ch.",
       "Les deux pré-séries F.I (102/17 et 103/17) arrivent au front fin août 1917, aux Jasta 10 et 11. Fin octobre 1917, des ruptures d’ailes tuent Gontermann puis Pastor ; l’Idflieg cloue au sol tous les triplans le 2 novembre et les autorise à voler de nouveau le 28 novembre. Le type atteint 171 appareils au front fin avril 1918, mais seules 14 escadrilles l’ont eu comme matériel principal.",
-      "Le triplan rouge de Manfred von Richthofen, n° 425/17, est l’exemplaire le plus célèbre du type. Richthofen est tué le 21 avril 1918 sur un Dr.I ; les pages consultées ne donnent pas le numéro de série de cet appareil, ni le détail de la peinture du 425/17 au-delà de « rouge »."
+      "Le triplan rouge de Manfred von Richthofen, n° 425/17, est l’exemplaire le plus célèbre du type. Richthofen est tué le 21 avril 1918 à bord du 425/17."
     ],
     "sources": [
       [
         "Wikipédia (en) : Fokker Dr.I",
         "https://en.wikipedia.org/wiki/Fokker_Dr.I"
       ],
+      ["Wikipédia (en) : Manfred von Richthofen","https://en.wikipedia.org/wiki/Manfred_von_Richthofen"],
+      ["Wikimedia Commons : photo d’un Dr.I rouge au sol","https://commons.wikimedia.org/wiki/File:Fokker_Dr1_on_the_ground.jpg"],
       [
         "Wikipédia (fr) : Fokker Dr.I",
         "https://fr.wikipedia.org/wiki/Fokker_Dr.I"

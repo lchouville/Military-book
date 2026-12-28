@@ -1,5 +1,6 @@
 // Fiche d'une arme (#armes/<id>), dans le même cadre que la page d'une famille. La liste (#armes) est dans menu.js.
 import { WEAPONS, mounts, PAINT } from './data/weapons.js';
+import { AMMO, ammoOf } from './data/ammo.js';
 import { usersGrid } from './data/flags.js';
 import { weaponPlanTags } from './data/plans.js';
 import { FAMILY } from './data/tanks.js';
@@ -142,6 +143,7 @@ function row(id, versions) {
         : [el('dt', {}, label), el('dd', {}, arm[field])])),
       el('p', { className: 'tags' }, ...weaponPlanTags(id).map(([text, kind]) => el('span', { className: `tag ${kind}` }, text))),
       el('p', {}, arm.history),
+      ...ammoOf(id).map(a => el('p', { className: 'tags' }, 'Munitions : ', el('a', { className: 'tag', href: `#munition/${a}` }, AMMO[a].name), ` ${AMMO[a].types.map(t => t[0]).join(', ')}`)),
       ...(users.length ? [el('p', { className: 'tags' }, arm.planned ? 'Prévu sur :' : 'Monté sur :')] : []),
       ...mountGroups(id, users).map(({ note, frac, items }) => {
         const first = items[0].v;
@@ -156,6 +158,34 @@ function row(id, versions) {
       }),
       el('p', { className: 'note' }, 'Sources : ', ...arm.sources.map(([label, href]) => el('a', { href, target: '_blank', rel: 'noopener' }, `${label} `)))),
     ...(positions.length ? [el('div', { className: 'gallery' }, ...positions.map(mode => { const caption = mode === 'batterie' ? `${WEAPONS[id].name}, ${ARTY_CAPTIONS[USAGE[id].cat][0].toLowerCase()}${ARTY_CAPTIONS[USAGE[id].cat].slice(1)}` : POSITIONS[mode] + (USAGE[id].crew?.includes(mode) ? ', avec son servant' : ''); return el('figure', {}, ...spinning(id, mode, caption), el('figcaption', {}, caption)); }))] : []));
+}
+
+// Fiche d'une famille de munitions (#munition/<id>) : ses types (modèle 3D et précisions), ses cotes et les armes qui la tirent.
+const CHARGES = { fixed: 'douille sertie à l’obus, capsule au culot', case: 'douille métallique séparée de l’obus', 'case?': 'douille séparée (supposée, sans source)', bag: 'gargousse de poudre (pièce BL, sans douille)', 'bag?': 'gargousse de poudre (supposée, sans source)' };
+export function showAmmo(page, path) {
+  const id = path.split('/')[0], ammo = AMMO[id];
+  if (!ammo) return;
+  const mm = v => `${String(v).replace('.', ',')} mm`, d = ammo.dims;
+  const charge = !d && !ammo.bomb && (ammo.charge || (ammo.shell.case ? 'fixed' : ''));
+  const rows = [['Nature', ammo.kind], ['Conception', ammo.designed], ['Étui', ammo.rim], ['Charge', CHARGES[charge]],
+    ...(d ? [['Diamètre de la balle', mm(d.d)], ['Diamètre au collet', mm(d.n)], ...(d.s && !ammo.noShoulder ? [['À l’épaulement', mm(d.s)]] : []), ['À la base', mm(d.b)], ['Au bourrelet', mm(d.r)], ['Longueur d’étui', mm(d.c)], ['Longueur totale', mm(d.l)]]
+      : [['Calibre', mm(ammo.shell.d)]])].filter(([, value]) => value);
+  page.querySelector('h1').textContent = ammo.name;
+  page.querySelector('p').textContent = `${ammo.kind} · ${ammo.types.length} type${ammo.types.length > 1 ? 's' : ''}`;
+  page.querySelector('.history').replaceChildren();
+  page.querySelector('.note').hidden = false;
+  page.querySelector('.sources').hidden = true;
+  page.querySelector('.rows').replaceChildren(
+    el('li', {}, el('div', {},
+      el('dl', {}, ...rows.flatMap(([label, value]) => [el('dt', {}, label), el('dd', {}, value)])),
+      el('p', { className: 'note' }, d ? 'Couleur de pointe : celle citée dans le texte du type ; sinon un repère (rouge traçante, noir perforante, bleu incendiaire, jaune explosive).' : 'Modèles 3D schématiques : formes, couleurs et bandes ne sont pas sourcées.'),
+      ...(ammo.history ? [el('p', {}, ammo.history)] : []),
+      el('p', { className: 'tags' }, 'Tirés par :', ...ammo.arms.map(a => el('a', { className: 'tag', href: `#armes/${a}` }, WEAPONS[a].name))),
+      ...(ammo.sources.length ? [el('p', { className: 'note' }, 'Sources : ', ...ammo.sources.map(([label, href]) => el('a', { href, target: '_blank', rel: 'noopener' }, `${label} `)))] : []))),
+    ...ammo.types.map(([name, text], i) => el('li', {},
+      el('div', { className: 'picture' }, ...turntable(weaponFaces(`ammo-${id}-${i}`), PAINT.France, `${ammo.name}, ${name}`, 900, 360)),
+      el('div', {}, el('h2', {}, name), ...(text ? [el('p', {}, text)] : [])))));
+  return ammo.name;
 }
 
 export function showWeapon(page, versions, id) {

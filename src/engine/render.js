@@ -84,7 +84,7 @@ export function view(yawD,pitchD,k,ox,oy,root,id,ghost,thin=1){
   const R=[ca,0,sa],U=[sa*sp,cp,-ca*sp],V=[-sa*cp,sp,ca*cp];
   const xy=q=>(ox+dot(R,q)*k).toFixed(1)+' '+(oy-dot(U,q)*k).toFixed(1);
   const L=[-.35,.6,.72];
-  const pal=PALETTES[nation(id)];
+  const pal=PALETTES[id]||PALETTES[nation(id)];
   const colors=new Map([[HULL,pal[0]],[HULL2,pal[1]],[BELT,pal[2]],[FRAME,pal[3]],[WOOD,pal[4]],[GUN,pal[5]],[PLATE,pal[0]],[RIVET,pal[1].map(v=>v*.55)]]);
   let out='',group='',fill='',edged=false;
   const pieces=new Map();

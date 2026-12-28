@@ -9,7 +9,7 @@
 
         "manufacturer":"Fosters of Lincoln",
         "built":"1",
-        "period":["1915/08","1915/09"],
+        "period":"août – décembre 1915",
         "service": "jamais en service", "users": "aucun (prototype)",
 
         "width":"2.87",
@@ -19,9 +19,9 @@
         "armour":"tôle de chaudière (10 mm prévus)",
         "speed":"3.2",
 
-        "engine":"Foster-Daimler Knight sleeve valve petrol, 105 ch",
-        "transmission":"Two-speed forwards, one reverse final drive by Renolds chains",
-        "suspension":"Unsprung"
+        "engine":"Foster-Daimler Knight sans soupapes, 105 ch",
+        "transmission":"2 vitesses avant, 1 arrière ; transmission finale par chaînes Renold",
+        "suspension":"aucune"
     },
     "panels":{
         "left":[

@@ -23,6 +23,13 @@ const ICONS = {
   'Prototype': stroke('M3 2h19l5 5v11H3zM22 2v5h5', 1.4) + stroke('M7 14h15M9 11h11l-2-2h-7zM14 9V7h4v2M9 8H6M7 16.500h15M7 15.500v2M22 15.500v2', 1),
   'Canon': stroke('M13 11L3 5', 3) + path('M12 9l8 2 8 6h-3l-9-4z') + wheel(15, 13, 4.5),
   'Pistolet': path('M3 6h21v5H3zM15 11h7l3 12h-7z') + stroke('M10 11v4h5'),
+  // Fusil à verrou : long canon, crosse, levier à boule ; mortier : tube dressé, bipied, plaque d'appui
+  'Fusil': path('M1 8h13v1.300H1zM13 8h8v3h-8zM21 8.500l8 3v4l-9-4.500z') + stroke('M17 8l2-3') + '<circle cx="19.300" cy="4.600" r="1.400"/>',
+  'Mortier': stroke('M9 3l10 13', 4) + stroke('M12.500 7.500L5 18M12.500 7.500l1 10.500', 1.400) + path('M15 17h10v2H15z'),
+  // Balle : deux cartouches debout ; obus : un seul, avec sa ceinture et sa douille
+  'Balle': path('M6 19V9q0-5 3.500-8 3.500 3 3.500 8v10zM17 19V9q0-5 3.500-8 3.500 3 3.500 8v10z'),
+  'Obus': path('M10.500 10q0-6 4.500-9 4.500 3 4.500 9v1.500h-9zM10 12.500h10V14H10zM10.500 14.800h9V19h-9z'),
+  'Arme automatique': path('M9 7h16v4H9zM2 8h7v2H2zM24 7h6l1 8h-5zM15 11h4l1 8h-4z'),
   'Mitrailleuse': path('M11 6h13v5H11zM3 7.500h8V9H3zM24 7h4v6h-2l-2-3z') + stroke('M17 11l-6 7M18 11l6 7M18 11v7'),
   // Infanterie : la coiffure dit le rôle
   'Tankiste': man('<circle cx="15" cy="8" r="3.300"/>' + stroke('M11.700 7.500h6.600', 1.100).replace('currentColor', 'var(--btn, #fff)') + '<circle cx="13.400" cy="7.700" r="1.100" fill="var(--btn, #fff)"/><circle cx="16.600" cy="7.700" r="1.100" fill="var(--btn, #fff)"/>') + stroke('M5 14l3-1.500', 1.600),
@@ -65,7 +72,7 @@ export const typeIcon = type => ICONS[type] && `<svg class="icon" viewBox="0 0 3
 // Ordre des boutons : celui des icônes (les chars du plus léger au plus lourd)
 export const typeRank = type => Object.keys(ICONS).indexOf(type);
 
-// Types regroupés dans la rangée de filtres : les chars (par défaut), l'infanterie, les armes
-const GROUPS = [['Véhicules', null], ['Infanterie', ['Tankiste', 'Fantassin', 'Aviateur', 'Officier']], ['Aérien', ['Avion de chasse', 'Bombardier']], ['Armes', ['Arme', 'Artillerie', 'Canon', 'Mitrailleuse', 'Pistolet', 'Bombe']]];
+// Types regroupés dans la rangée de filtres : les chars (par défaut), l’infanterie, les armes personnelles, les pièces (servies ou montées)
+const GROUPS = [['Véhicules', null], ['Infanterie', ['Tankiste', 'Fantassin', 'Aviateur', 'Officier']], ['Aérien', ['Avion de chasse', 'Bombardier']], ['Armes personnelles', ['Arme', 'Pistolet', 'Fusil', 'Arme automatique']], ['Pièces', ['Artillerie', 'Canon', 'Mortier', 'Mitrailleuse']], ['Munitions', ['Balle', 'Obus', 'Bombe']]];
 export const typeGroups = types => GROUPS.map(([name, members]) => [name, (members ? types.filter(t => members.includes(t)).sort((a, b) => members.indexOf(a) - members.indexOf(b))
   : types.filter(t => !GROUPS.some(([, m]) => m?.includes(t))).sort((a, b) => typeRank(a) - typeRank(b)))]).filter(([, list]) => list.length);
